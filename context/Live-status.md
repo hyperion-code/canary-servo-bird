@@ -1,6 +1,6 @@
 # Live collaboration status
 
-Last updated: **2026-12-19 12:38 CST**
+Last updated: **2026-12-19 12:42 CST**
 
 ## Git state
 
@@ -63,8 +63,16 @@ Create quick, geometry-derived concept renders for:
 - A pivot-only draft is being validated in `work/servo_pivot_concept.py`; it is
   now reproducibly exporting valid single solids, watertight STLs, STEP, an
   annotated render, and a validation report. It is a local bearing proxy, not
-  yet integrated into the full bird.
-- `work/enclosure_concept.py` is also being validated independently.
+  yet integrated into the full bird. Published checkpoint: `5718940`. QA found
+  that this checkpoint still needs positive anti-rotation between the round
+  wing shaft and drive cup, plus compliance/alignment tolerance so a fixed
+  servo cannot side-load a tilted wing. A revision is in progress.
+- `work/enclosure_concept.py` is being corrected before publication. Do not use
+  its uncommitted outputs: an initial draft accidentally used a 61 mm Teensy
+  4.1-length placeholder and shortened SG90. The required correction is Teensy
+  4.0 at 35.56 × 17.78 × 1.57 mm and the full 30.3 mm SG90 envelope. QA also
+  requires zero unintended layout intersections, a larger/shaped pivot recess,
+  a thicker counterbore roof, and gusseted screw bosses before publication.
 - The temporary environment has conflicting VTK distributions from CadQuery and
   PyVista. Concept scripts must export geometry with CadQuery and render via
   `trimesh` + Matplotlib/Pillow without importing PyVista/VTK in the same process.
@@ -77,5 +85,5 @@ Create quick, geometry-derived concept renders for:
 
 ## Next checkpoint
 
-Push the independently generated enclosure/electronics layout, then integrate
-the validated pivot stack and archived bird into one exploded assembly render.
+Push corrected pivot and enclosure/electronics checkpoints with their new QA
+checks, then regenerate the archived-bird integrated exploded assembly render.
