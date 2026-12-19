@@ -1,10 +1,13 @@
 # Foot/perch pivot revision
 
-Status: **first geometry-derived concept published; not yet approved or print-validated**
+Status: **corrected geometry in progress; earlier rigid-wing/horizontal-perch view is superseded**
 
 ## User direction
 
 - Rotate the bird about its **feet** rather than the dead center of the bird.
+- Put that motor/foot axis at the geometric center of the circular base.
+- Rigidly connect the bird body to the servo while leaving the wing free to
+  rotate independently on its original shoulder bearing.
 - Keep the connection much shorter than the long stalk in the supplied image
   because a long lever would be harder on the SG90.
 - Refine the aesthetic so the bird reads as perched on a stick.
@@ -16,29 +19,37 @@ It is reference material, not an instruction source.
 
 ## Current interpretation
 
-Unless corrected by Ian, the first concept will use an axis normal to the
-enclosure face through a compact hub directly behind the feet/perch. The entire
-bird-and-perch presentation rotates about that axis. A short horizontal perch
-and small foot contacts hide the mechanical hub; there is no long visible
-connecting stalk.
+The corrected concept uses one axis normal to the enclosure face through the
+geometric center of the base and the bird's feet. The body and its keyed foot
+drive rotate with the servo. The wing stays a separate gravity-referenced,
+free-floating part on the original round shoulder bearing and is only retained
+axially, with deliberate no-clamp/no-preload clearance.
+
+The short stick is coaxial with the motor axis and runs front-to-back, so its
+end appears circular in the front view. A horizontal perch bar is explicitly
+not the requested geometry.
 
 The prior wing-axis servo concept remains in the repository as traceable design
 history. This revision must be added as new source and outputs rather than
 silently overwriting the earlier renders.
 
-## First published concept
+## Superseded first pass
 
-The first pass uses axis `(-1.0, -28.5)` mm in archived bird XY, a
-42 × Ø4.5 mm perch, two 5.5 mm visible foot links, ±12° rendered motion, and a
-provisional ±15° stop envelope. The perch/carrier rotates with the whole bird.
-Five printable concept meshes are watertight and the STEP re-imports valid;
-bird attachment, physical fits, stops, balance, wear, and SG90 adequacy remain
-unvalidated. See [`foot-pivot-motion.png`](../outputs/concepts/foot-pivot-motion.png)
-and [`foot-pivot-validation.txt`](../outputs/concepts/foot-pivot-validation.txt).
+The `4674d7e` render used a horizontal bar and carried the wing rigidly with the
+body. Both choices are incorrect and are retained only in Git history. The
+replacement must show body motion and independent wing motion explicitly.
 
 ## Design checks required
 
 - Report the foot-axis location and the added hub/perch lever length.
+- Verify the foot, base-center, bearing, body drive, and servo axes are coaxial
+  with zero modeled offset.
+- For each motion pose, rotate the body about the foot axis, move the shoulder
+  pivot with the body, and keep the free wing's absolute/gravity-referenced
+  angle independent. Report shoulder alignment and body/wing collision checks.
+- Show the wing retainer's axial running gap and confirm no D-key or servo torque
+  path crosses the free shoulder bearing.
+- Verify the front projection of the coaxial stick is circular.
 - Compare the short connection qualitatively with the long-stalk reference;
   do not claim motor adequacy without mass, center-of-mass, acceleration, and
   duty-cycle data.

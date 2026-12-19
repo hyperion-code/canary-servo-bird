@@ -25,12 +25,13 @@
 
 ## Current mechanical direction
 
-- The newest motion direction supersedes the earlier shoulder/center-axis
-  presentation: rotate the whole bird about a hidden axis at its feet/perch.
-  Keep the foot-to-axis connection substantially shorter than the supplied
-  long-stalk reference and make the silhouette read as a bird perched on a
-  stick. Preserve the earlier concept as design history rather than overwriting
-  it.
+- The newest motion direction places the servo axis at the geometric center of
+  the circular base and through the bird's feet. Rigidly key the body to that
+  drive, but keep the wing as a separate free-floating shoulder part retained
+  axially with running clearance. Never carry servo torque through or clamp the
+  wing bearing. The short stick runs front-to-back on the same axis, so its
+  front projection is circular; a horizontal perch bar is incorrect. Preserve
+  superseded concepts only as Git history.
 - The archived bayonet joint deliberately releases when its key aligns with the
   slot. Replace that release behavior with a screw-retained coaxial pivot.
 - Treat the requested Ø2.9 mm axial feature as the thread-engaging pilot in the
