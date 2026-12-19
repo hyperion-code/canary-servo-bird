@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*.bak
+*.tmp
+*.autosave
+*.swp
+Thumbs.db
+.DS_Store
+
+# Local slicer working state
+*.3mf~
+
+# Scratch render output should be promoted deliberately into outputs/.
+tmp/
+scratch/

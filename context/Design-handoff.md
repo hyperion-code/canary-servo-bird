@@ -1,0 +1,48 @@
+# Design handoff
+
+## Verified facts from the archived model
+
+- Folded assembly envelope: approximately 52.05 × 80.00 × 16.60 mm.
+- Body thickness: 11.20 mm.
+- Wing face thickness: 4.80 mm.
+- Pivot axis is normal to the bird's side profile.
+- Current rotating shaft: 7.0 mm diameter.
+- Current body bore: 7.6 mm diameter, giving 0.30 mm radial clearance per side.
+- Current key and insertion slot are 4.6 mm and 5.4 mm wide.
+- The archived validation intentionally reports zero pull-out obstruction at the
+  180-degree insertion angle. The reported fall-out is therefore inherent to
+  the bayonet design, not an accidental mesh defect.
+
+## Provisional design direction
+
+This is a starting point for visualization, not approved CAD:
+
+1. Preserve a round bearing between the wing shaft and body.
+2. Replace the alignment-dependent bayonet retention with a coaxial,
+   screw-retained feature using the requested 2.9 mm axial hole and a counterbore
+   on the retainer side.
+3. Transmit servo torque through a separate, one-orientation adapter and
+   non-radially-symmetric drive pocket rather than relying on screw friction.
+4. Give the adapter its own positive insertion stop and leave axial/radial relief
+   around the wing retainer, so a slightly tipped wing cannot be pinched or
+   preloaded by the servo coupling.
+5. Keep the SG90 output axis coaxial with the wing pivot for the first concept.
+6. Support the bird independently at the enclosure top so servo hardware is not
+   the structural support and the visible bird cannot rub the base.
+
+## Open questions that must remain visible in renders
+
+- Is the 2.9 mm hole intended as an M3 printed pilot, a tapped hole, or a close
+  clearance hole?
+- What screw head diameter and depth should set the counterbore?
+- Which SG90 horn and hole pattern will be used?
+- What exact press-fit allowance, material, printer, and process are intended?
+- Does `STCC4` refer to a bare sensor or a particular breakout board, and what
+  are its exact dimensions and ventilation requirements?
+- What are the exact dimensions of the short USB micro-to-USB-C adapter?
+- What circular enclosure diameter, thickness, mounting orientation, and screw
+  size are desired?
+- What wing travel and servo neutral angle are required?
+
+All dimensions introduced while answering these questions should be called out
+as provisional until measured or explicitly confirmed.

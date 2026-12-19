@@ -1,0 +1,103 @@
+# Canary: printable bird with a moving wing
+
+An 80 mm printable canary with a separate wing that pivots along the side of
+the body. This repository preserves the complete original release, source
+scripts, validation artifacts, conversation history, and the active brief for
+the next servo-driven revision.
+
+![Two positions of the Canary wing](outputs/Canary%20-%20Wing%20Motion.png)
+
+## Project status
+
+- **Archived release:** two printable parts with a bayonet-style wing pivot.
+- **Known issue:** the wing is intentionally removable when its key aligns with
+  the insertion slot, so it can fall out at that angle.
+- **Next revision:** a screw-retained coaxial pivot, a one-orientation SG90
+  adapter, and a circular electronics enclosure.
+- **Visualization rule:** every 3D-model change must include a geometry-derived
+  render or section before it is treated as approved.
+
+The archived release is complete. The servo/enclosure revision is a design
+brief, not yet a validated model.
+
+## Start here
+
+| Need | Open |
+| --- | --- |
+| Current redesign requirements | [Current redesign brief](context/Current-redesign-brief.md) |
+| Original request, verbatim | [Current request](context/Current-request-verbatim.md) |
+| Context order and document roles | [Context index](context/README.md) |
+| Handoff facts and open questions | [Design handoff](context/Design-handoff.md) |
+| Agent working constraints | [AGENTS.md](AGENTS.md) |
+| Complete prior conversation | [Archived conversation](context/Conversation.md) |
+| Original dimensions and verification | [Project notes](context/Project-notes.md) |
+| Browser-friendly archive landing page | [START HERE.html](START%20HERE.html) |
+
+## Released model files
+
+- [Bambu Studio print layout](outputs/Canary%20-%20Pivot%20Wing.3mf) — body
+  and wing as separate objects. The file contains geometry only; choose the
+  appropriate printer, filament, and process settings when opening it.
+- [Combined print STL](outputs/Canary%20-%20Print%20Both.stl) — both parts
+  arranged on one plate.
+- [Assembled STEP](outputs/Canary%20-%20Assembled.step) — two CAD solids in the
+  folded position, without a motion constraint.
+- [Pivot animation](outputs/Canary%20-%20How%20the%20pivot%20works.gif) —
+  insertion, rotation, and retention from three viewpoints.
+- Separate meshes: [body](work/body.stl) and [wing](work/wing.stl).
+
+## Archived release dimensions
+
+The assembled bird is approximately **52 × 80 × 16.6 mm**. The source image
+provided no physical scale, so the 80 mm height was a design choice.
+
+| Feature | Nominal value |
+| --- | ---: |
+| Body | 52.05 × 80 × 11.2 mm |
+| Wing, including post | 25.55 × 52.37 × 16.15 mm |
+| Wing face thickness | 4.8 mm |
+| Pivot shaft / body bore | 7.0 / 7.6 mm |
+| Radial pivot clearance | 0.30 mm per side |
+| Existing key / slot width | 4.6 / 5.4 mm |
+
+See [Project notes](context/Project-notes.md) for the full dimensional table,
+test results, and rebuild commands.
+
+## Print and assemble the archived release
+
+1. Print the body with its flat back on the build plate. Print the wing face
+   down with its post pointing upward, keeping both parts at the same scale.
+2. Turn the wing over, point the wing tip toward the bird's head, and align the
+   retaining tab with the narrow slot.
+3. Seat the post fully so the tab reaches the round recess behind the body.
+4. Swing the wing toward the tail. Returning it to the insertion angle allows
+   it to be removed—and is the release behavior targeted by the next revision.
+
+Digital checks found closed meshes and clear sampled motion. Physical fit,
+wear, and print quality remain untested.
+
+## Repository layout
+
+```text
+.
+├── AGENTS.md       project-specific guidance for future agents
+├── context/        transcript, briefs, handoff, dimensions, and checks
+├── outputs/        released STEP, STL, 3MF, render, and animation
+├── reference/      original reference image
+├── work/           editable Python/CadQuery sources and working artifacts
+├── SHA256SUMS.txt  integrity hashes for every tracked project file except itself
+└── START HERE.html offline/browser landing page from the original archive
+```
+
+## Reproducibility and integrity
+
+The original parametric source is in `work/bird.py` and `work/pivot.py`; render,
+packaging, and joint-check scripts are retained beside it. The recorded original
+environment is in [context/environment.txt](context/environment.txt).
+
+`SHA256SUMS.txt` covers every tracked project file except the checksum file
+itself. The supplied archive was verified before publication, and the checksum
+list was extended for the repository documentation added afterward.
+
+No print job was sent during the original work. Treat all fit claims as digital
+checks until confirmed with a physical prototype.

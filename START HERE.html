@@ -1,0 +1,158 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Canary | Project archive</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f9f8f3;color:#1c3034;font:17px/1.58 "Segoe UI",system-ui,sans-serif}
+main{max-width:990px;margin:auto;padding:24px 30px 90px}header,nav{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+header{justify-content:space-between;border-bottom:2px solid #26383b;padding:0 0 18px}header strong{letter-spacing:.1em;font-size:13px}
+a{color:#006471;text-underline-offset:3px}nav a{font-size:15px;font-weight:600}h1,h2{line-height:1.12;letter-spacing:-.03em}
+h1{font-size:clamp(32px,5vw,50px);margin:.75em 0 .4em}h2{font-size:24px;margin:1.5em 0 .55em}p{margin:0 0 1em}
+section{margin-top:32px;border-top:4px solid #e8bd21;padding-top:6px}li{margin-bottom:9px}
+img{max-width:100%;height:auto;display:block;border-radius:10px}.photos{display:grid;grid-template-columns:1.85fr 1fr;gap:15px;margin:24px 0}
+figure{margin:0}figcaption{font-size:14px;color:#51646a;margin-top:6px}.photos img{width:100%;height:clamp(120px,30vw,305px);object-fit:cover}
+.photos figure:first-child img{object-fit:contain;background:#e2e0d9}table{width:100%;font-size:16px;border-collapse:collapse}td,th{padding:9px;border-bottom:1px solid #c5cfcf;text-align:left}
+pre{background:#1a3136;color:#fff;border-radius:8px;padding:18px;overflow:auto;font-size:14px}code{overflow-wrap:anywhere}
+#chat h2{font-size:14px;text-transform:uppercase;color:#00717a;letter-spacing:.06em;margin:22px 0 7px}#chat h2.user{color:#895500}
+#chat p{max-width:80ch}footer{border-top:1px solid #bdcccc;padding-top:16px;margin-top:36px;font-size:14px}
+@media(max-width:620px){main{padding:16px}.photos{grid-template-columns:1fr}.photos img{object-fit:contain;height:auto;max-height:240px}nav{gap:12px}}
+</style></head><body><main><header><strong>CANARY &nbsp; / &nbsp; PROJECT ARCHIVE</strong><nav><a href="#print">Print</a><a href="#joint">Assembly</a><a href="#chat">Conversation</a><a href="#notes">Project notes</a></nav></header><h1>Canary with a pivoting wing</h1>
+<p>The final design has two printed parts. The wing swings up and down along the bird’s side. Its post and retaining tab print with the wing, so assembly needs no extra hardware.</p>
+<div class="photos"><figure><img alt="Yellow bird in two wing positions" src="outputs/Canary%20-%20Wing%20Motion.png"><figcaption>Final design in two positions</figcaption></figure><figure><img alt="Original photo" src="reference/codex-clipboard-682b629c-97f3-4dc5-981c-6d2d0dd162c3.jpg"><figcaption>Original photograph</figcaption></figure></div><h2 id="print">Which file to open</h2>
+<ul>
+<li><strong><a href="outputs/Canary%20-%20Pivot%20Wing.3mf">Bambu Studio print layout</a></strong> contains the body and wing as separate objects. Bambu Studio showed a configuration warning on import. Choose <strong>OK</strong> to load the geometry and use your own printer and filament settings. This 3MF contains geometry only.</li>
+<li><strong><a href="outputs/Canary%20-%20Print%20Both.stl">Combined STL</a></strong> has both pieces arranged on one plate. The standalone <a href="work/body.stl">body</a> and <a href="work/wing.stl">wing</a> are available too.</li>
+<li><strong><a href="outputs/Canary%20-%20Assembled.step">Assembled STEP</a></strong> contains two CAD solids in the folded position. Use it for inspection or editing. The file has no motion constraint.</li>
+<li><strong><a href="outputs/Canary%20-%20How%20the%20pivot%20works.gif">Animation</a></strong> shows insertion, rotation and retention from three viewpoints. The blue wing makes the joint easier to follow. The <a href="outputs/Canary%20-%20Wing%20Motion.png">yellow render</a> shows the intended appearance in two positions.</li>
+</ul>
+<h2 id="joint">Print and assemble</h2>
+<ol>
+<li>Print the body with its flat back down. Leave the wing face down with its post pointing up, as shown in the print layout. Keep both pieces at the same scale.</li>
+<li>Turn the wing over so its post faces the body. Aim the pointed wing tip toward the head and line up the tab with the narrow slot.</li>
+<li>Seat the post fully. The tab must reach the round recess at the back of the bird.</li>
+<li>Swing the wing down toward the tail. To remove it, turn it back to the insertion position and lift it out.</li>
+</ol>
+<p>The design measures about <strong>52 × 80 × 16.6 mm</strong> with the wing folded. The photo provided no scale, so the 80 mm height is a design choice. The model passed digital checks. Physical fit, wear and print quality remain untested.</p>
+<img src="outputs/Canary%20-%20How%20the%20pivot%20works.gif" alt="Animated views of the wing, shaft and rear recess"><h2>Project history</h2>
+<p>The <a href="reference/codex-clipboard-682b629c-97f3-4dc5-981c-6d2d0dd162c3.jpg">original photo</a> shows the bird on a stand. Only the bird was modeled. The <a href="work/initial-fixed-wing/Canary.png">first version</a> had a fixed wing. The user requested a separate moving wing and selected a pivot that swings along the side. A later question about how it rotates led to the cross-section animation.</p>
+<p>Read the <a href="context/Conversation.md">conversation</a> for the exchange and the <a href="context/Project-notes.md">project notes</a> for dimensions, verification and rebuild steps. The original source and working files retain their relative folder layout. The checksum list covers every archived file except itself.</p><section id="chat"><h1>Canary project conversation</h1>
+<p>This transcript covers the user and assistant messages through the ZIP request. It includes progress updates and the motion question. The original spelling is preserved. Attachment and file links point to the copies in this archive. The separate project notes summarize the work done with tools.</p>
+<h2 class="user">User</h2>
+<p><a href="reference/codex-clipboard-682b629c-97f3-4dc5-981c-6d2d0dd162c3.jpg">Original reference photograph</a></p>
+<p>make me a 3d model of the bird part of this and open it in bambu</p>
+<h2>Assistant</h2>
+<p>I’ll check how the bird is shaped and whether Bambu Studio is installed. Then I’ll build a printable model of just the bird and open it there.</p>
+<h2>Assistant</h2>
+<p>I found an unsaved project open in Bambu Studio, so I’ll use a separate window and the computer-use skill to verify the import. I’ll leave out the stand and base. With no scale in the photo, I’m using 80 mm from crown to tail.</p>
+<h2>Assistant</h2>
+<p>The first model passed the mesh checks as one closed solid. It has a raised wing, a through-hole eye, and a flat back for printing. I’ll render it from the front and at an angle to check the outline and how the wing meets the body.</p>
+<h2>Assistant</h2>
+<p>The render matches the photo’s rounded head, short beak, and two overlapping points at the tail. I’ve saved the STL and an editable STEP file. I’ll open the STL in Bambu Studio now and check how it sits on the plate.</p>
+<h2 class="user">User</h2>
+<p>close. I wanted the wing a seperate piece on a joint</p>
+<h2>Assistant</h2>
+<p>I’ll separate the wing and give it a working pivot so it can swing away from the body. I’ll keep the same outline and set the parts out separately in Bambu for printing and assembly.</p>
+<h2>Assistant question</h2>
+<p>Which way should the wing move? I’ll proceed with a printed shoulder pivot unless you prefer a different motion.</p>
+<ul>
+<li>Swing up and down along the side of the bird</li>
+<li>Flap outward, away from the body</li>
+</ul>
+<h2>Assistant</h2>
+<p>I’m using a keyed pivot built into the wing. It will slide into the body with the wing pointing toward the head, then rotate down to stay in place. That keeps the front smooth and avoids a separate screw or pin.</p>
+<h2>Assistant</h2>
+<p>The joint cleared a full turn in the model, and the tab stayed captured through the normal swing. I also checked both parts at 0.20 and 0.24 mm layer heights. They’re oriented for support-free printing, though the fit hasn’t been tested on a physical print.</p>
+<h2 class="user">User answer</h2>
+<p>Swing up and down along the side of the bird</p>
+<h2>Assistant</h2>
+<p>The separate body and wing are now open side by side in Bambu Studio. The wing swings along the bird’s side as you requested. I’m checking the saved project so it will reopen with both pieces in their print positions.</p>
+<h2 class="user">User</h2>
+<p>dooesnt look like it can rotate</p>
+<h2>Assistant</h2>
+<p>Bambu is showing the wing face-down for printing, so the tab is visible but the pivot is hard to picture. The tab only lines up with the slot during insertion. Once it’s through, the round shaft rotates in the hole and the tab travels in a recess on the back. I’ll show that motion using the actual model.</p>
+<h2 class="user">User</h2>
+<p>got it</p>
+<h2>Assistant</h2>
+<p>The <strong>two-piece bird with a rotating wing</strong> is open in Bambu Studio. The joint requires no additional hardware.</p>
+<p><a href="outputs/Canary%20-%20Pivot%20Wing.3mf">3MF</a> · <a href="outputs/Canary%20-%20Print%20Both.stl">STL</a> · <a href="outputs/Canary%20-%20Assembled.step">STEP</a></p>
+<p>Rotation was verified digitally. Physical fit remains untested. I stopped desktop control when you pressed Escape.</p>
+<h2 class="user">User</h2>
+<p>give me the full conetxt and files of this chat as a zip</p></section><section id="notes"><h1>Project notes</h1>
+<h2>Model and joint</h2>
+<p>The supplied image was a single 224 × 224 pixel view. The profile follows the bird’s domed head, eye, short beak, raised wing and overlapping tail points. The post, base and background from the photograph are omitted. The back is flat. The depth and mechanism were designed for printing.</p>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Nominal value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Body, including tail</td>
+<td>52.05 × 80 × 11.2 mm</td>
+</tr>
+<tr>
+<td>Wing, including post</td>
+<td>25.55 × 52.37 × 16.15 mm</td>
+</tr>
+<tr>
+<td>Wing face thickness</td>
+<td>4.8 mm</td>
+</tr>
+<tr>
+<td>Eye diameter</td>
+<td>3.64 mm before edge rounding</td>
+</tr>
+<tr>
+<td>Shaft and bore diameters</td>
+<td>7.0 mm and 7.6 mm</td>
+</tr>
+<tr>
+<td>Radial clearance</td>
+<td>0.30 mm per side</td>
+</tr>
+<tr>
+<td>Tab and slot widths</td>
+<td>4.6 mm and 5.4 mm</td>
+</tr>
+<tr>
+<td>Wing stand-off at the shoulder</td>
+<td>0.60 mm</td>
+</tr>
+<tr>
+<td>Nominal axial travel before the tab catches</td>
+<td>About 0.45 mm</td>
+</tr>
+</tbody>
+</table>
+<p>The narrow slot allows the tab through during insertion. Once seated, the post rotates in the circular bore. The tab sweeps inside a tapered recess on the rear of the body, retaining the wing away from the insertion angle. The joint can turn fully and has no hard travel stop. Alignment with the slot allows release.</p>
+<h2>Verification</h2>
+<ul>
+<li>The 3MF reopened as two closed mesh objects. The STEP reopened as two valid solids. The combined print STL has two disconnected shells.</li>
+<li>The assembly was checked at 72 angles spaced 5 degrees apart. The aligned insertion path was checked at 48 positions. The parts cleared each other in these samples.</li>
+<li>With the wing folded, lifting by 0.44 mm produced no overlap. A 0.46 mm lift produced a small overlap as the tab engaged the seat. At the insertion angle of 180 degrees, the tab can exit.</li>
+<li>Sampled sections at 0.20 mm and 0.24 mm layer heights remained connected within each piece. No area extended beyond the previous section’s 45-degree allowance plus 0.012 mm numerical tolerance. These checks support the intended support-free layout.</li>
+<li>Bambu Studio displayed the two objects side by side after loading geometry. The software showed a Bambu Lab H2D profile and a 0.24 mm process during import. The supplied 3MF does not embed these settings. No print job was sent.</li>
+<li>The <a href="context/joint-checks.txt">joint check log</a> records a rerun against the archived meshes. Printed tolerances, friction and strength have not been measured.</li>
+</ul>
+<h2>File map</h2>
+<ul>
+<li><code>outputs/</code> contains the final moving-wing design, print layout, assembled CAD, render and assembly animation.</li>
+<li><code>reference/</code> contains the original JPEG. <code>work/detail.png</code> is the enlarged inspection view.</li>
+<li><code>work/body.stl</code> and <code>work/wing.stl</code> are individual print layouts. <code>work/folded.stl</code>, <code>work/open.stl</code> and <code>work/keyed.stl</code> are assembled examples at 0, 65 and 180 degrees. Use the print layout for fabrication.</li>
+<li><code>work/motion0.png</code> through <code>motion3.png</code> are assembly illustrations. <code>work/motion.png</code> is a copy of the final yellow render.</li>
+<li><code>work/initial-fixed-wing/</code> contains the superseded one-piece model. <code>work/Canary.stl</code>, <code>front.png</code>, <code>angle.png</code> and <code>canary.png</code> are earlier development files.</li>
+<li>The original Python scripts, rendering logs and Bambu CLI diagnostic files are retained. The two empty text files are the original empty CLI output streams. The diagnostic <code>result.json</code> is not a slicing report. Compiled Python caches were omitted.</li>
+</ul>
+<h2>Rebuilding the design</h2>
+<p>The supplied model files are ready to open. Rebuilding is optional. Use an extracted working copy because the scripts write files with the original names. Run the commands from the directory containing <code>work</code> and <code>outputs</code>.</p>
+<pre><code class="language-powershell">py work\pivot.py release
+py work\pack.py
+py work\test_joint.py
+py work\motion.py test
+py work\motion.py
+</code></pre>
+<p><code>bird.py</code> defines shared coordinates and the original one-piece version. <code>pivot.py</code> builds the moving parts, exports the STEP and STL files and generates the poses. <code>pack.py</code> writes the 3MF. <code>test_joint.py</code> checks the meshes and motion. <code>motion.py</code> uses Windows Segoe UI fonts and offscreen rendering to produce the assembly illustrations and GIF.</p>
+<p>To regenerate the yellow comparison render with Blender 4.4, adjust its executable path for your installation.</p>
+<pre><code class="language-powershell">&amp; 'C:\Program Files\Blender Foundation\Blender 4.4\blender.exe' -b --factory-startup --python-exit-code 1 -P work\look.py -- work\folded.stl motion hi
+Copy-Item -LiteralPath 'work\motion.png' -Destination 'outputs\Canary - Wing Motion.png'
+</code></pre>
+<p>The original environment used Windows, Python 3.13 and Blender 4.4.3. The <a href="context/environment.txt">package inventory</a> lists the main libraries for reference. A fresh installation was not tested.</p></section><footer><a href="SHA256SUMS.txt">File checksums</a> &nbsp; / &nbsp; <a href="#">Back to top</a></footer></main></body></html>

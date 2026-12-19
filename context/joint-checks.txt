@@ -1,0 +1,25 @@
+body 0.2 56 connected layers. Overhang outside 45deg offset plus 12um: 0.0 mm2
+body 0.24 47 connected layers. Overhang outside 45deg offset plus 12um: 0.0 mm2
+wing 0.2 81 connected layers. Overhang outside 45deg offset plus 12um: 0.0 mm2
+wing 0.24 67 connected layers. Overhang outside 45deg offset plus 12um: 0.0 mm2
+Free motion at 72 angles.
+Entry through aligned keyway passes in 48 steps.
+-90 pull-out obstruction at 1.5mm lift (mm3) 9.6998
+0 pull-out obstruction at 1.5mm lift (mm3) 9.6998
+45 pull-out obstruction at 1.5mm lift (mm3) 9.6998
+90 pull-out obstruction at 1.5mm lift (mm3) 9.6998
+120 pull-out obstruction at 1.5mm lift (mm3) 8.7815
+150 pull-out obstruction at 1.5mm lift (mm3) 4.0647
+170 pull-out obstruction at 1.5mm lift (mm3) 0.713
+180 pull-out obstruction at 1.5mm lift (mm3) 0.0
+Vertical engagement test:
+0 -0.0
+0.25 0.0
+0.4 0.0
+0.44 0.0
+0.46 0.09368
+0.55 0.93797
+1 5.15944
+2 13.41245
+3 17.25179
+4 17.46164
