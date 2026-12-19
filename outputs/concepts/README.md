@@ -10,6 +10,7 @@ preferred over generated concept art.
 | View | Purpose | Status |
 | --- | --- | --- |
 | [Enclosure underside](enclosure-underside-concept.png) | Show SG90, Teensy/header-wire volume, SEN0678 vent zone, USB-C side opening, screw bosses, two wall keyholes, and two command-strip guides | Geometry/export, envelope checks, and wall-mount separation checks passed; hardware verification pending |
+| [Enclosure diameter comparison](enclosure-diameter-comparison.png) | Compare the previous Ø110 layout with the repacked Ø105 layout using the same electronics and cable envelopes | Ø105 preserves at least 3.00 mm modeled inner-wall margin; physical hardware pending |
 | [Foot-axis motion](foot-pivot-motion.png) | Show the body rotating ±12° about the centered foot axis while the separate wing stays gravity-referenced | Six printable meshes and STEP validate; torque, bird attachment, stops, and physical fit pending |
 
 ## Proposed render legend
@@ -48,19 +49,23 @@ apply to the corrected mechanism.
 ## Enclosure concept files
 
 - [Annotated top and underside overview](enclosure-concept-overview.png)
+- [Ø110-to-Ø105 diameter comparison](enclosure-diameter-comparison.png)
 - [Top / bird-support view](enclosure-top-support-concept.png)
 - [Underside electronics view](enclosure-underside-concept.png)
 - [STEP assembly](enclosure-concept.step)
 - [Validation and overlap report](enclosure-validation.txt)
 - Source: [`work/enclosure_concept.py`](../../work/enclosure_concept.py)
 
-The compact pass is Ø110 × 40 mm. Its calculated minimum OD for the stated
-3.0 mm nominal inner-wall margin is 109.60 mm, with the enclosure bosses
-controlling at 3.20 mm. The unscaled 80 mm bird is translated so its foot axis
-lands at the exact base/SG90 center and intentionally overhangs the disk by
-13.48 mm. The full 20 mm Dupont/header keepout has 3.50 mm inner-wall clearance
-and 2.00 mm bottom clearance; the SG90 has 2.00 mm bottom and 2.50 mm deck
-clearance. These remain envelope checks, not recommended manufacturing fits.
+The repacked enclosure is Ø105 × 40 mm, down from Ø110 without shrinking the
+electronics or cable keepouts. Moving the Teensy/wire volume inward, moving the
+four screw bosses to an Ø85 mm pitch circle, using a provisional Ø7.4 mm boss,
+and shifting the command-strip guides inward preserves modeled inner-wall
+margins of 3.00 mm at the bosses, 3.29 mm at the full 20 mm Dupont/header
+keepout, and 3.32 mm at the SEN0678 envelope. The unscaled 80 mm bird is
+translated so its foot axis lands at the exact base/SG90 center and intentionally
+overhangs the smaller disk by 15.98 mm. The SG90 retains 2.00 mm bottom and
+2.50 mm deck clearance. These remain envelope checks, not recommended
+manufacturing fits.
 
 The source retains the actual Teensy 4.0 dimensions of 35.56 × 17.78 × 1.57 mm
 and reports its rotated axis-aligned box separately. The STCC4 carrier is the

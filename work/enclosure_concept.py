@@ -15,6 +15,7 @@ import cadquery as cq
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib.patches import Circle, Patch, Polygon
 from matplotlib.colors import to_rgb
 from mpl_toolkits.mplot3d.art3d import Poly3DCollection
 import numpy as np
@@ -30,10 +31,10 @@ OUT.mkdir(parents=True, exist_ok=True)
 @dataclass(frozen=True)
 class Dims:
     # All dimensions in this class are provisional unless explicitly inherited.
-    # Ø110 is the first rounded size in this packing study that preserves at
-    # least 3 mm nominal inner-wall margin around the non-wall component
-    # envelopes. The unchanged 80 mm bird is allowed to overhang it.
-    enclosure_od: float = 110.0
+    # Ø105 is the compact repacked study size.  The board envelopes and bosses
+    # are shifted inward rather than clipped; the unchanged 80 mm bird is
+    # allowed to overhang the disk.
+    enclosure_od: float = 105.0
     # 40 mm provides useful vertical assembly margin around the 30.3 mm SG90
     # and the full 20 mm Dupont/wire-bend volume.
     enclosure_height: float = 40.0
@@ -42,7 +43,7 @@ class Dims:
     bottom_thickness: float = 2.2
     bottom_radial_clearance: float = 0.25
     bottom_insert_depth: float = 2.4
-    bottom_bolt_circle: float = 44.0
+    bottom_bolt_circle: float = 42.5
     bottom_through_hole: float = 3.4
     bottom_counterbore: float = 6.4
     bottom_counterbore_depth: float = 1.0
@@ -57,13 +58,13 @@ class Dims:
     # These are shallow placement marks, not adhesive pockets.  The wide flat
     # land inside each outline remains coplanar with the wall-facing plate.
     command_strip_guide_x: float = 13.0
-    command_strip_guide_y: float = -15.0
+    command_strip_guide_y: float = -12.0
     command_strip_guide_width: float = 18.0
     command_strip_guide_height: float = 46.0
     command_strip_guide_line: float = 0.8
     command_strip_guide_depth: float = 0.2
     command_strip_guide_radius: float = 3.0
-    boss_od: float = 9.0
+    boss_od: float = 7.4
     boss_pilot: float = 2.8
     boss_web_width: float = 2.8
     bird_standoff: float = 1.2
@@ -119,7 +120,7 @@ R = D.enclosure_od / 2
 INNER_R = R - D.wall
 DECK_Z = D.enclosure_height - D.deck
 BOTTOM_R = INNER_R - D.bottom_radial_clearance
-TEENSY_CENTER = (-26.21, 18.35)
+TEENSY_CENTER = (-24.16498531, 16.92050487)
 TEENSY_ANGLE = 55.0
 SENSOR_CENTER = (26.21, 18.35)
 SENSOR_ANGLE = 125.0
@@ -902,6 +903,128 @@ def contact_sheet(top_path: Path, underside_path: Path, out_path: Path) -> None:
     sheet.save(out_path)
 
 
+def footprint_corners(
+    center: tuple[float, float], sx: float, sy: float, angle_deg: float
+) -> np.ndarray:
+    """Return plan-view corners for a rotated rectangular keepout."""
+
+    angle = math.radians(angle_deg)
+    ux = np.asarray((math.cos(angle), math.sin(angle)))
+    uy = np.asarray((-math.sin(angle), math.cos(angle)))
+    origin = np.asarray(center, dtype=float)
+    return np.asarray(
+        [
+            origin + sign_x * sx / 2 * ux + sign_y * sy / 2 * uy
+            for sign_x, sign_y in ((-1, -1), (1, -1), (1, 1), (-1, 1))
+        ]
+    )
+
+
+def render_diameter_comparison(path: Path) -> None:
+    """Show the geometry-derived Ø110-to-Ø105 plan-view repack."""
+
+    previous = {
+        "diameter": 110.0,
+        "teensy_center": (-26.21, 18.35),
+        "sensor_center": (26.21, 18.35),
+        "bolt_radius": 44.0,
+        "boss_od": 9.0,
+        "subtitle": "previous layout",
+    }
+    current = {
+        "diameter": D.enclosure_od,
+        "teensy_center": TEENSY_CENTER,
+        "sensor_center": SENSOR_CENTER,
+        "bolt_radius": D.bottom_bolt_circle,
+        "boss_od": D.boss_od,
+        "subtitle": "repacked layout",
+    }
+    colors = {
+        "Teensy + wires": "#2A8C70",
+        "SEN0678": "#B45B9D",
+        "SG90": "#267EA5",
+        "servo power": "#CE3F68",
+        "USB board": "#7954A4",
+        "bosses": "#E98D37",
+    }
+
+    fig, axes = plt.subplots(1, 2, figsize=(12, 6.4), dpi=150, facecolor="#F4F2EC")
+    for ax, layout in zip(axes, (previous, current), strict=True):
+        diameter = float(layout["diameter"])
+        radius = diameter / 2
+        inner_radius = radius - D.wall
+        ax.set_facecolor("#F4F2EC")
+        ax.add_patch(Circle((0, 0), radius, facecolor="#D6D6CC", edgecolor="#52646A", linewidth=1.8, alpha=0.55))
+        ax.add_patch(Circle((0, 0), inner_radius, facecolor="#F4F2EC", edgecolor="#8B999C", linewidth=1.0, linestyle="--"))
+
+        footprints = (
+            ("Teensy + wires", layout["teensy_center"], D.teensy_x + 2.0, D.teensy_y + 7.0, TEENSY_ANGLE),
+            ("SEN0678", layout["sensor_center"], D.sensor_x, D.sensor_y, SENSOR_ANGLE),
+            ("SG90", (D.pivot_x + 5.5, D.pivot_y), D.sg90_ears_x, D.sg90_y, 0.0),
+            ("servo power", POWER_CENTER, D.power_keepout_x, D.power_keepout_y, 0.0),
+            ("USB board", polar(USB_BOARD_RADIUS, USB_ANGLE), D.usb_board_x, D.usb_board_y, USB_ANGLE),
+        )
+        for name, center, sx, sy, angle in footprints:
+            ax.add_patch(
+                Polygon(
+                    footprint_corners(center, sx, sy, angle),
+                    closed=True,
+                    facecolor=colors[name],
+                    edgecolor="none",
+                    alpha=0.74,
+                    label=name,
+                )
+            )
+        for x, y in (
+            (layout["bolt_radius"], 0.0),
+            (0.0, layout["bolt_radius"]),
+            (-layout["bolt_radius"], 0.0),
+            (0.0, -layout["bolt_radius"]),
+        ):
+            ax.add_patch(
+                Circle(
+                    (x, y),
+                    layout["boss_od"] / 2,
+                    facecolor=colors["bosses"],
+                    edgecolor="none",
+                    alpha=0.80,
+                )
+            )
+        ax.plot([0], [0], marker="+", markersize=10, markeredgewidth=2, color="#B82457")
+        ax.set_xlim(-59, 59)
+        ax.set_ylim(-59, 59)
+        ax.set_aspect("equal", adjustable="box")
+        ax.axis("off")
+        ax.set_title(
+            f"Ø{diameter:.0f} × {D.enclosure_height:.0f} mm\n{layout['subtitle']}",
+            fontsize=17,
+            weight="bold",
+            color="#17333B",
+        )
+
+    fig.suptitle("ENCLOSURE DIAMETER REPACK — SAME COMPONENT ENVELOPES", fontsize=20, weight="bold", color="#17333B", y=0.98)
+    fig.legend(
+        handles=[Patch(facecolor=color, edgecolor="none", label=name) for name, color in colors.items()],
+        loc="lower center",
+        bbox_to_anchor=(0.5, 0.075),
+        ncol=6,
+        frameon=False,
+        fontsize=8.5,
+    )
+    fig.text(
+        0.5,
+        0.040,
+        "Ø105 preserves: bosses 3.00 mm, Teensy/wire 3.29 mm, SEN0678 3.32 mm inner-wall margins*",
+        ha="center",
+        fontsize=11,
+        color="#17333B",
+    )
+    fig.text(0.5, 0.014, "* Provisional packaging envelopes; verify physical hardware and assembly access", ha="center", fontsize=9.5, color="#A13C32")
+    fig.tight_layout(rect=(0.01, 0.11, 0.99, 0.93))
+    fig.savefig(path, dpi=150, facecolor=fig.get_facecolor())
+    plt.close(fig)
+
+
 def box_text(part: cq.Workplane) -> str:
     box = part.val().BoundingBox()
     return f"{box.xlen:.2f} × {box.ylen:.2f} × {box.zlen:.2f} mm"
@@ -1150,7 +1273,8 @@ def write_validation_report(
         f"- Counterbore roof: {counterbore_roof:.2f} mm",
         (
             f"- Four undersized top-boss thread pilots: Ø{D.boss_pilot:.2f} mm "
-            f"on Ø{D.bottom_bolt_circle:.2f} mm bolt circle"
+            f"at {D.bottom_bolt_circle:.2f} mm center radius / "
+            f"Ø{2 * D.bottom_bolt_circle:.2f} mm pitch circle"
         ),
         "- Fastener rule: receiving/thread-forming pilots are undersized; pass-through holes are oversized.",
         "- The Ø2.8/Ø3.4 values remain provisional until printed with the selected screw and process.",
@@ -1174,6 +1298,15 @@ def write_validation_report(
         f"- Strip guides ↔ four enclosure fastener cuts overlap: {strip_to_fastener_overlap:.6f} mm³",
         f"- Keyholes ↔ strip guides overlap: {keyhole_to_strip_overlap:.6f} mm³",
         f"- Full-height boss-to-wall/deck radial webs: {D.boss_web_width:.2f} mm thick",
+        f"- Repacked provisional boss OD: Ø{D.boss_od:.2f} mm around Ø{D.boss_pilot:.2f} mm pilot",
+        (
+            f"- Repacked Teensy/wire-envelope center: "
+            f"({TEENSY_CENTER[0]:.2f}, {TEENSY_CENTER[1]:.2f}) mm"
+        ),
+        (
+            f"- Command-strip guide center Y shifted inward to {D.command_strip_guide_y:.2f} mm "
+            "to preserve fastener separation"
+        ),
         f"- Three bird supports: Ø7.60 × {D.bird_standoff:.2f} mm standoff",
         (
             "- Archived bird source bounding box, unscaled: "
@@ -1254,9 +1387,10 @@ def write_validation_report(
         "- Exact drywall screw head/shank, wall stand-off, and command-strip SKU.",
         "- Final press fits, tolerances, wire bend radii, and measured assembly/tool access.",
         "",
-        "The earlier Ø120 × 36 mm study is superseded by this Ø110 × 40 mm packing pass.",
-        "The smaller diameter follows the electronics envelopes; the extra height creates",
-        "explicit 2 mm minimum vertical margins around the SG90 and below the wire keepout.",
+        "The Ø110 × 40 mm study is superseded by this repacked Ø105 × 40 mm pass.",
+        "The 5 mm diameter reduction comes from moving the Teensy/wire envelope inward,",
+        "repacking the four screw bosses, and shifting the strip guides without shrinking",
+        "the electronics or cable keepouts. Height and 2 mm vertical margins are unchanged.",
         "",
     ]
     with report_path.open("w", encoding="utf-8", newline="\n") as handle:
@@ -1351,6 +1485,8 @@ def main() -> None:
         underside_png,
     )
     contact_sheet(top_png, underside_png, OUT / "enclosure-concept-overview.png")
+    comparison_png = OUT / "enclosure-diameter-comparison.png"
+    render_diameter_comparison(comparison_png)
     validation_path = OUT / "enclosure-validation.txt"
     write_validation_report(
         top=top,
@@ -1379,6 +1515,7 @@ def main() -> None:
     print("wrote", top_png)
     print("wrote", underside_png)
     print("wrote", OUT / "enclosure-concept-overview.png")
+    print("wrote", comparison_png)
     print("wrote", validation_path)
 
 

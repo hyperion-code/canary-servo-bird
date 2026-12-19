@@ -51,9 +51,13 @@ Last updated: **2026-12-19 13:19 CST**
 
 ## Compact enclosure checkpoint
 
-- Published outer envelope is Ø110 × 40 mm with the drive axis at `(0, 0)`;
-  the calculated minimum for the stated 3.0 mm nominal inner-wall margin is
-  Ø109.60 mm.
+- Published outer envelope is now Ø105 × 40 mm with the drive axis at `(0, 0)`.
+  The 5 mm reduction comes from moving the Teensy/wire envelope inward,
+  repacking the four bosses on an Ø85 mm pitch circle, and shifting the
+  command-strip guides—not from shrinking component or cable keepouts.
+- Minimum modeled inner-wall margins are 3.00 mm at the bosses, 3.29 mm at the
+  Teensy/wire envelope, and 3.32 mm at SEN0678. The unchanged bird overhang is
+  15.98 mm.
 - Packaging retains the full 20 mm Teensy/Dupont wire keepout and adds a
   separate 20 × 14 × 10 mm servo-power keepout.
 - The DFRobot Gravity STCC4 carrier is `SEN0678`; its official PCB outline is
@@ -99,7 +103,9 @@ Last updated: **2026-12-19 13:19 CST**
 
 ## Next checkpoint
 
-Integrate the corrected foot-axis/body-drive/free-wing assembly with the Ø110
-enclosure. Before print approval, measure the real USB adapter, populated
+Integrate the corrected foot-axis/body-drive/free-wing assembly with the Ø105
+enclosure, enlarge the free wing slightly without scaling its pivot hardware,
+and shorten/reshape the circular foot feature so a dense motion sweep proves it
+cannot contact the wing. Before print approval, measure the real USB adapter, populated
 SEN0678 height/cable exit, SG90/horn, selected screws, and power-distribution
 hardware, and plan fit/tolerance coupons.

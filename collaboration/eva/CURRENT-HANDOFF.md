@@ -10,6 +10,10 @@
   key, clamp, or drive the wing with the servo.
 - Keep the visible connection short to reduce servo load and make the form read
   as a bird perched on a stick, not a bird on a long stalk.
+- Make the circular enclosure a little smaller by repacking its internals while
+  preserving practical component and wire clearances.
+- Make the visible free-wing face slightly larger without scaling its pivot
+  hardware, and keep the foot pivot out of the wing's full swept volume.
 - Make the perch a short circular rod running front-to-back on the rotation
   axis, with two small circular foot collars/claws wrapped concentrically around
   it. Its end must be circular in the bird-facing view; do not use a horizontal
@@ -37,13 +41,17 @@
   separation. Seven center references report 0.000 mm offset; the three motion
   poses report zero shoulder error and zero body/wing intersection.
 - The archived bird remains at its approximately 80 mm scale and may overhang
-  the base. The compact enclosure pass is complete at Ø110 × 40 mm; the bird is
-  translated only and intentionally overhangs it by 13.48 mm.
-- The Ø110 package retains 3.50 mm inner-wall clearance around the rotated
-  Teensy plus full 20 mm Dupont keepout, 5.82 mm around SEN0678, and a separate
-  20 × 14 × 10 mm servo-power input/distribution keepout. All checked unintended
-  placeholder overlaps are zero; top/bottom STLs are watertight single bodies
-  and STEP re-import has 21 valid solids.
+  the base. The enclosure is now repacked to Ø105 × 40 mm; the bird is
+  translated only and intentionally overhangs it by 15.98 mm.
+- The Ø105 package retains the full 20 mm Dupont keepout and separate
+  20 × 14 × 10 mm servo-power keepout. Minimum modeled inner-wall margins are
+  3.00 mm at the bosses, 3.29 mm at Teensy/wires, and 3.32 mm at SEN0678. All
+  checked unintended overlaps are zero; top/bottom STLs are watertight single
+  bodies and STEP re-import has 21 valid solids.
+- Ian next asked for a larger free wing and an even shorter, almost end-on
+  circular foot feature that remains clear of the wing throughout travel. That
+  combined wing/foot sweep is still being resolved; do not treat the current
+  Ø110 foot-pivot proxy render as the final integrated base view.
 - The removable bottom now has two Ø8-entry/4.2-neck keyholes and two shallow
   18 × 46 mm command-strip guides, all clear of its four enclosure fasteners.
 - The enclosure sensor envelope now uses the official 32 × 22 × 1.6 mm SEN0678

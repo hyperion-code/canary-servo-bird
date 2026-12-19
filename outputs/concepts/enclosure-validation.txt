@@ -6,7 +6,7 @@ Generator: work/enclosure_concept.py
 
 SOLID / EXPORT CHECKS
 - Top CadQuery shape: valid=True, solids=1
-- Top STL: watertight=True, volume=True, bodies=1, euler=-6
+- Top STL: watertight=True, volume=True, bodies=1, euler=-10
 - Bottom CadQuery shape: valid=True, solids=1
 - Bottom STL: watertight=True, volume=True, bodies=1, euler=-10
 - Assembly STEP re-import: valid=True, solids=21
@@ -48,38 +48,41 @@ INTENDED PRINTED / COUPLING CONTACTS
 - Zero overlap does not validate real-part fit, connectors, horn motion, wiring, tolerances, or assembly access.
 
 PROVISIONAL ENCLOSURE / INTERFACE DIMENSIONS
-- Top shell nominal OD × body height: 110.00 × 40.00 mm
-- Controlling calculated OD for the stated 3.00 mm inner-wall margin: 109.60 mm; selected first practical rounded size: Ø110 mm
-- Inner wall radius: 51.70 mm
-- Teensy + 20 mm Dupont/bend envelope radial extent / inner-wall margin: 48.20 / 3.50 mm
-- SEN0678 PCB outline radial extent / inner-wall margin: 45.88 / 5.82 mm
-- servo-power input/distribution keepout radial extent / inner-wall margin: 36.40 / 15.30 mm
-- SG90 full-width ear envelope radial extent / inner-wall margin: 22.49 / 29.21 mm
-- four enclosure bosses radial extent / inner-wall margin: 48.50 / 3.20 mm
-- Flush USB-adapter board radial extent / inner-wall margin: 50.25 / 1.45 mm (intentional wall-interface exception)
-- Top shell bounding box with bird supports: 110.07 × 110.09 × 41.25 mm
+- Top shell nominal OD × body height: 105.00 × 40.00 mm
+- Controlling calculated OD for the stated 3.00 mm inner-wall margin: 105.00 mm; selected first practical rounded size: Ø105 mm
+- Inner wall radius: 49.20 mm
+- Teensy + 20 mm Dupont/bend envelope radial extent / inner-wall margin: 45.91 / 3.29 mm
+- SEN0678 PCB outline radial extent / inner-wall margin: 45.88 / 3.32 mm
+- servo-power input/distribution keepout radial extent / inner-wall margin: 36.40 / 12.80 mm
+- SG90 full-width ear envelope radial extent / inner-wall margin: 22.49 / 26.71 mm
+- four enclosure bosses radial extent / inner-wall margin: 46.20 / 3.00 mm
+- Flush USB-adapter board radial extent / inner-wall margin: 50.25 / -1.05 mm (intentional wall-interface exception)
+- Top shell bounding box with bird supports: 105.06 × 105.07 × 41.24 mm
 - Wall / top deck: 3.30 / 3.00 mm
-- Bottom insert bounding box: 102.92 × 102.94 × 2.25 mm
+- Bottom insert bounding box: 97.92 × 97.93 × 2.24 mm
 - Bottom radial clearance: 0.25 mm/side
 - Four bottom pass-through holes / counterbores: Ø3.40 / Ø6.40 mm
 - Counterbore depth: 1.00 mm
 - Counterbore roof: 1.20 mm
-- Four undersized top-boss thread pilots: Ø2.80 mm on Ø44.00 mm bolt circle
+- Four undersized top-boss thread pilots: Ø2.80 mm at 42.50 mm center radius / Ø85.00 mm pitch circle
 - Fastener rule: receiving/thread-forming pilots are undersized; pass-through holes are oversized.
 - The Ø2.8/Ø3.4 values remain provisional until printed with the selected screw and process.
 - Two wall keyholes: Ø8.00 mm entry, 4.20 mm neck × 10.00 mm travel, 36.00 mm center spacing
-- Keyhole-to-plate-edge minimum margin: 12.89 mm
+- Keyhole-to-plate-edge minimum margin: 10.39 mm
 - Two command-strip guide outlines: 18.00 × 46.00 mm, 0.80 mm line, 0.20 mm deep
 - Flat adhesive land inside each outline: 16.40 × 44.40 mm; guide roof: 2.00 mm
-- Strip-guide-to-plate-edge minimum margin: 7.54 mm
+- Strip-guide-to-plate-edge minimum margin: 7.61 mm
 - Keyholes ↔ four enclosure fastener cuts overlap: 0.000000 mm³
 - Strip guides ↔ four enclosure fastener cuts overlap: 0.000000 mm³
 - Keyholes ↔ strip guides overlap: 0.000000 mm³
 - Full-height boss-to-wall/deck radial webs: 2.80 mm thick
+- Repacked provisional boss OD: Ø7.40 mm around Ø2.80 mm pilot
+- Repacked Teensy/wire-envelope center: (-24.16, 16.92) mm
+- Command-strip guide center Y shifted inward to -12.00 mm to preserve fastener separation
 - Three bird supports: Ø7.60 × 1.20 mm standoff
 - Archived bird source bounding box, unscaled: 52.05 × 80.00 × 16.60 mm
 - Bird XY translation only: (1.00, 28.50) mm; archived foot (-1.00, -28.50) → base center (0.00, 0.00)
-- Bird footprint radial extent / overhang beyond Ø110 base: 68.48 / 13.48 mm
+- Bird footprint radial extent / overhang beyond Ø105 base: 68.48 / 15.98 mm
 - Bird overhang is intentional; enclosure diameter is governed by internal packing, not the silhouette.
 - Hidden rear-feature recess: 36.00 × 24.00 × 1.80 mm
 - Rotating drive-cup envelope / diagonal: 16.00 × 12.00 / 20.00 mm
@@ -121,6 +124,7 @@ UNRESOLVED INPUTS
 - Exact drywall screw head/shank, wall stand-off, and command-strip SKU.
 - Final press fits, tolerances, wire bend radii, and measured assembly/tool access.
 
-The earlier Ø120 × 36 mm study is superseded by this Ø110 × 40 mm packing pass.
-The smaller diameter follows the electronics envelopes; the extra height creates
-explicit 2 mm minimum vertical margins around the SG90 and below the wire keepout.
+The Ø110 × 40 mm study is superseded by this repacked Ø105 × 40 mm pass.
+The 5 mm diameter reduction comes from moving the Teensy/wire envelope inward,
+repacking the four screw bosses, and shifting the strip guides without shrinking
+the electronics or cable keepouts. Height and 2 mm vertical margins are unchanged.
