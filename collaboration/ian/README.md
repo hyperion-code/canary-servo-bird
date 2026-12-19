@@ -8,6 +8,10 @@ Do not place duplicate CAD or renders here. Link to canonical files in `work/`,
 `outputs/`, and `context/`, and include the exact commit when handing work to
 Eva or another agent.
 
+Images intentionally placed anywhere under this lane appear in the
+[shared live gallery](https://hyperion-code.github.io/canary-servo-bird/) after
+their commit reaches `main`. Move approved canonical renders to `outputs/`.
+
 ## Imported hardware/firmware handoff
 
 - Original archive: [`Teensy_STCC4_Servo_agent_handoff.zip`](Teensy_STCC4_Servo_agent_handoff.zip)

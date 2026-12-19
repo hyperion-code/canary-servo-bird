@@ -1,6 +1,6 @@
 # Foot/perch pivot revision
 
-Status: **active design direction; geometry not yet approved**
+Status: **first geometry-derived concept published; not yet approved or print-validated**
 
 ## User direction
 
@@ -25,6 +25,16 @@ connecting stalk.
 The prior wing-axis servo concept remains in the repository as traceable design
 history. This revision must be added as new source and outputs rather than
 silently overwriting the earlier renders.
+
+## First published concept
+
+The first pass uses axis `(-1.0, -28.5)` mm in archived bird XY, a
+42 × Ø4.5 mm perch, two 5.5 mm visible foot links, ±12° rendered motion, and a
+provisional ±15° stop envelope. The perch/carrier rotates with the whole bird.
+Five printable concept meshes are watertight and the STEP re-imports valid;
+bird attachment, physical fits, stops, balance, wear, and SG90 adequacy remain
+unvalidated. See [`foot-pivot-motion.png`](../outputs/concepts/foot-pivot-motion.png)
+and [`foot-pivot-validation.txt`](../outputs/concepts/foot-pivot-validation.txt).
 
 ## Design checks required
 

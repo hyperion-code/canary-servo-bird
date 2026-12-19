@@ -73,6 +73,10 @@ The initial servo/enclosure concept is published. The active revision is to:
 - Ian requested frequent pushes so Eva and her agents can inspect work in
   parallel.
 - Ian requested direct verified integration to `main`, without draft PRs.
+- The auto-updating public gallery at
+  <https://hyperion-code.github.io/canary-servo-bird/> collects visualization
+  images from canonical outputs and both named lanes after every `main` push.
+  An open gallery polls the deployed commit and reloads when it changes.
 - Named handoff notes live in [`collaboration/ian/`](../collaboration/ian/) and
   [`collaboration/eva/`](../collaboration/eva/). Canonical project artifacts
   stay in their existing source, output, and context folders.

@@ -15,3 +15,10 @@ The requested workflow uses frequent verified integrations to `main`, with no
 draft-PR requirement. Fetch before editing, keep commits small, never
 force-push shared history, and record unresolved conflicts rather than choosing
 silently for the other lane.
+
+## Shared live gallery
+
+The [public visualization gallery](https://hyperion-code.github.io/canary-servo-bird/)
+rebuilds after every push to `main` and auto-reloads an open browser when a new
+deployment appears. It includes image files from canonical `outputs/` and both
+named lanes. Local, uncommitted files are not published.

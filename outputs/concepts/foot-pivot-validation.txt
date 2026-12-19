@@ -1,0 +1,62 @@
+CANARY FOOT-PIVOT CONCEPT VALIDATION
+====================================
+
+Status: geometry-derived provisional concept; not approved for print.
+Generator: work/foot_pivot_concept.py
+
+SOLID / MESH EXPORT CHECKS
+- carrier: valid single solid; STL watertight=True, volume=True, bodies=1; bbox=42.009 × 18.000 × 30.454 mm
+- bearing-block: valid single solid; STL watertight=True, volume=True, bodies=1; bbox=24.007 × 24.000 × 8.006 mm
+- drive-cup: valid single solid; STL watertight=True, volume=True, bodies=1; bbox=14.004 × 14.000 × 4.404 mm
+- adapter: valid single solid; STL watertight=True, volume=True, bodies=1; bbox=14.000 × 10.000 × 3.802 mm
+- horn: valid single solid; STL watertight=True, volume=True, bodies=1; bbox=28.200 × 8.202 × 1.302 mm
+- STEP re-import: valid=True, solids=11
+- Archived folded mesh: watertight=True, bodies=2, volume=30590.724 mm³
+
+ZERO-OVERLAP CHECKS (assembled nominal geometry)
+- moving carrier ↔ stationary bearing: 0.000000 mm³
+- stationary bearing ↔ drive cup: 0.000000 mm³
+- drive cup ↔ adapter: 0.000000 mm³
+- adapter ↔ horn: 0.000000 mm³
+- Result: no unintended overlap in the checked coaxial stack.
+- The carrier intentionally overlaps the archived bird attachment zone; final pockets/fusion are unresolved.
+
+PROVISIONAL MOTION / PRESENTATION
+- Foot axis: (-1.00, -28.50) mm in archived bird XY, normal to the face
+- Rendered motion: ±12.0°
+- Internal stop envelope: ±15.0°
+- Perch: 42.00 × Ø4.50 mm
+- Two visible foot links: 5.50 mm long × 2.40 mm wide
+- No long external stalk is present.
+- The perch/carrier rotates with the bird in this first-pass interpretation.
+- The archived wing is passive; a screw-head/shaft proxy carries forward the prior retention intent.
+- The proxy does not rewrite or validate the archived bayonet geometry in this isolated concept.
+
+BEARING / DRIVE / FASTENER ROLES
+- Moving shaft / stationary bore: Ø7.00 / Ø7.60 mm
+- Nominal radial bearing clearance: 0.30 mm/side
+- Stationary bearing length: 8.00 mm
+- Root support flange: Ø18.00 × 1.50 mm
+- Root-flange axial running gap: 0.20 mm
+- Drive cup / bearing axial gap: 0.20 mm
+- Receiving/thread pilot in moving carrier: Ø2.90 mm (undersized role)
+- Retainer screw pass-through in drive cup: Ø3.40 mm (oversized role)
+- Counterbore: Ø5.80 × 1.80 mm
+- Shaft/cup D-key engagement: 1.00 mm with 0.15 mm nominal profile clearance
+- Adapter engagement / nose gap: 1.80 / 0.75 mm
+- Adapter horn receiving pilots: Ø1.80 mm
+- Horn screw pass-through holes: Ø2.20 mm
+- The stationary enclosure bearing and root flange carry structural support; the SG90 does not.
+
+LOAD CONTEXT — NOT A MOTOR VALIDATION
+- Archived bird center of mass from folded mesh: (-0.797, 0.520, 6.902) mm
+- Bird COM-to-foot-axis in-plane lever: 29.02 mm
+- Solid-PLA mass illustration at 1.24 g/cm³: 37.9 g
+- Corresponding static wall-plane gravity moment illustration: 0.0108 N·m
+- Horizontal mounting has approximately zero gravity moment about the vertical servo axis.
+- Actual mass/infill, acceleration, duty cycle, backlash, friction, stops, and SG90 torque require measurement.
+
+UNVALIDATED
+- Bird-to-carrier attachment, printed thread formation, screw/head standard, counterbore fit, and access.
+- Adapter press fit, material shrink, horn/spline geometry, bearing wear, noise, and fatigue.
+- Internal stop construction, real balance, servo current/power integrity, and physical fit.

@@ -26,6 +26,7 @@ brief, not yet a validated model.
 
 | Need | Open |
 | --- | --- |
+| Auto-updating shared visualization gallery | [Live gallery](https://hyperion-code.github.io/canary-servo-bird/) |
 | Live branch handoff | [Live status](context/Live-status.md) |
 | Ian/Eva collaboration lanes | [Collaboration index](collaboration/README.md) |
 | Foot/perch pivot direction | [Foot-pivot revision](context/Foot-pivot-revision.md) |

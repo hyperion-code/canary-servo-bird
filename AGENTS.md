@@ -18,6 +18,10 @@
 - Prefer geometry-derived renders or sections. Clearly label conceptual views
   and provisional dimensions; do not present generated concept art as validated
   CAD.
+- The public live gallery is rebuilt automatically from image files under
+  `outputs/`, `collaboration/ian/`, and `collaboration/eva/` after each push to
+  `main`. Do not commit the generated `_site/` directory. Put shared approved
+  views in `outputs/`; use the named lanes for in-progress visual handoffs.
 
 ## Current mechanical direction
 
@@ -88,5 +92,9 @@
 - Use `collaboration/ian/` and `collaboration/eva/` for named handoff notes.
   Canonical CAD, renders, requirements, and validation remain in `work/`,
   `outputs/`, and `context/`; do not duplicate them into the handoff folders.
+- Update `collaboration/eva/CURRENT-HANDOFF.md` with short bullets on Ian's
+  high-level request and the active work whenever pushing a new checkpoint.
 - Push small, coherent checkpoints frequently so parallel agents can rebase or
   merge without losing work. Never force-push shared history.
+- A visualization becomes visible to both lanes after it is committed and
+  integrated to `main`; unsaved local files are intentionally not published.

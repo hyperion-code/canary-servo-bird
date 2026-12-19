@@ -43,6 +43,23 @@ class Dims:
     bottom_through_hole: float = 3.4
     bottom_counterbore: float = 6.4
     bottom_counterbore_depth: float = 1.0
+    # Provisional wall-mount features.  The keyhole's large entry passes a
+    # drywall-screw head; the narrow neck captures the shank after the plate is
+    # lowered.  Final values require the actual screw and wall stand-off.
+    wall_keyhole_spacing: float = 36.0
+    wall_keyhole_entry_y: float = 22.0
+    wall_keyhole_entry_diameter: float = 8.0
+    wall_keyhole_neck_width: float = 4.2
+    wall_keyhole_travel: float = 10.0
+    # These are shallow placement marks, not adhesive pockets.  The wide flat
+    # land inside each outline remains coplanar with the wall-facing plate.
+    command_strip_guide_x: float = 13.0
+    command_strip_guide_y: float = -15.0
+    command_strip_guide_width: float = 18.0
+    command_strip_guide_height: float = 46.0
+    command_strip_guide_line: float = 0.8
+    command_strip_guide_depth: float = 0.2
+    command_strip_guide_radius: float = 3.0
     boss_od: float = 9.0
     boss_pilot: float = 2.8
     boss_web_width: float = 2.8
@@ -70,9 +87,12 @@ class Dims:
     teensy_y: float = 17.78
     teensy_z: float = 1.57
     wire_clearance_z: float = 20.0
-    sensor_x: float = 30.0
+    # Official DFRobot SEN0678 PCB outline/thickness. Populated height and cable
+    # exit remain unmeasured, so the component volume above it is a keepout.
+    sensor_x: float = 32.0
     sensor_y: float = 22.0
-    sensor_z: float = 6.0
+    sensor_board_z: float = 1.6
+    sensor_component_keepout_z: float = 6.0
     usb_board_x: float = 20.0
     usb_board_y: float = 10.0
     usb_board_z: float = 3.0
@@ -185,8 +205,8 @@ def make_top() -> tuple[cq.Workplane, cq.Workplane, cq.Workplane]:
     )
     top = top.cut(recess).cut(pivot_hole)
 
-    # Parallel top vents define a gas path above the unidentified provisional
-    # STCC4 carrier volume; the exact carrier has not been supplied.
+    # Parallel top vents define a gas path above the identified SEN0678 PCB.
+    # The exact component/cable keepout still requires physical measurement.
     for x in (24.0, 30.0, 36.0, 42.0):
         vent = rounded_box(
             2.2,
@@ -225,8 +245,8 @@ def make_top() -> tuple[cq.Workplane, cq.Workplane, cq.Workplane]:
     return top, pads, usb_cradle
 
 
-def make_bottom() -> cq.Workplane:
-    bottom = at_z(0).circle(BOTTOM_R).extrude(D.bottom_thickness)
+def make_bottom_fastener_cuts() -> cq.Workplane:
+    cuts = None
     for x, y in bolt_points():
         through = (
             at_z(-0.1)
@@ -240,8 +260,81 @@ def make_bottom() -> cq.Workplane:
             .circle(D.bottom_counterbore / 2)
             .extrude(D.bottom_counterbore_depth + 0.1)
         )
-        bottom = bottom.cut(through).cut(counterbore)
-    return bottom.faces("<Z").edges().chamfer(0.35)
+        pair = through.union(counterbore)
+        cuts = pair if cuts is None else cuts.union(pair)
+    assert cuts is not None
+    return cuts
+
+
+def make_wall_keyhole_cuts() -> cq.Workplane:
+    cuts = None
+    half_spacing = D.wall_keyhole_spacing / 2
+    for x in (-half_spacing, half_spacing):
+        entry = (
+            at_z(-0.1)
+            .center(x, D.wall_keyhole_entry_y)
+            .circle(D.wall_keyhole_entry_diameter / 2)
+            .extrude(D.bottom_thickness + 0.2)
+        )
+        neck_center_y = D.wall_keyhole_entry_y + D.wall_keyhole_travel / 2
+        neck = rounded_box(
+            D.wall_keyhole_neck_width,
+            D.wall_keyhole_travel,
+            D.bottom_thickness + 0.2,
+            center=(x, neck_center_y),
+            z=-0.1,
+            radius=D.wall_keyhole_neck_width / 2 - 0.02,
+        )
+        terminal = (
+            at_z(-0.1)
+            .center(x, D.wall_keyhole_entry_y + D.wall_keyhole_travel)
+            .circle(D.wall_keyhole_neck_width / 2)
+            .extrude(D.bottom_thickness + 0.2)
+        )
+        keyhole = entry.union(neck).union(terminal)
+        cuts = keyhole if cuts is None else cuts.union(keyhole)
+    assert cuts is not None
+    return cuts
+
+
+def make_command_strip_guide_cuts() -> cq.Workplane:
+    cuts = None
+    for x in (-D.command_strip_guide_x, D.command_strip_guide_x):
+        outer = rounded_box(
+            D.command_strip_guide_width,
+            D.command_strip_guide_height,
+            D.command_strip_guide_depth + 0.02,
+            center=(x, D.command_strip_guide_y),
+            z=-0.01,
+            radius=D.command_strip_guide_radius,
+        )
+        inner = rounded_box(
+            D.command_strip_guide_width - 2 * D.command_strip_guide_line,
+            D.command_strip_guide_height - 2 * D.command_strip_guide_line,
+            D.command_strip_guide_depth + 0.04,
+            center=(x, D.command_strip_guide_y),
+            z=-0.02,
+            radius=D.command_strip_guide_radius - D.command_strip_guide_line,
+        )
+        outline = outer.cut(inner)
+        cuts = outline if cuts is None else cuts.union(outline)
+    assert cuts is not None
+    return cuts
+
+
+def make_bottom() -> cq.Workplane:
+    bottom = (
+        at_z(0)
+        .circle(BOTTOM_R)
+        .extrude(D.bottom_thickness)
+        .faces("<Z")
+        .edges()
+        .chamfer(0.35)
+    )
+    bottom = bottom.cut(make_bottom_fastener_cuts())
+    bottom = bottom.cut(make_wall_keyhole_cuts())
+    bottom = bottom.cut(make_command_strip_guide_cuts())
+    return bottom
 
 
 def make_sg90() -> cq.Workplane:
@@ -313,12 +406,12 @@ def make_wire_volume() -> cq.Workplane:
 
 def make_sensor() -> cq.Workplane:
     carrier_top = DECK_Z - 0.3
-    sensing_z = carrier_top - D.sensor_z
-    board_z = sensing_z - 1.8
+    sensing_z = carrier_top - D.sensor_component_keepout_z
+    board_z = sensing_z - D.sensor_board_z
     board = rounded_box(
         D.sensor_x,
         D.sensor_y,
-        1.8,
+        D.sensor_board_z,
         center=SENSOR_CENTER,
         z=board_z,
         radius=1.5,
@@ -326,7 +419,7 @@ def make_sensor() -> cq.Workplane:
     sensing_body = rounded_box(
         16.0,
         16.0,
-        D.sensor_z,
+        D.sensor_component_keepout_z,
         center=SENSOR_CENTER,
         z=sensing_z,
         radius=2.5,
@@ -565,7 +658,7 @@ def render_top(
             "Three-point bird support; 1.2 mm standoff*",
             f"Bird lifted {bird_lift:.0f} mm in this view to expose hidden features",
             "Hidden rear recess + Ø22 mm rotating-cup clearance + central retention*",
-            "Vent zone above the unidentified STCC4 carrier placeholder*",
+            "Vent zone above identified DFRobot SEN0678 32 × 22 mm PCB*",
         ],
         x=0.025,
         y=0.86,
@@ -579,6 +672,8 @@ def render_top(
 def render_underside(
     top: cq.Workplane,
     bottom: cq.Workplane,
+    keyhole_cuts: cq.Workplane,
+    strip_guide_cuts: cq.Workplane,
     sg90: cq.Workplane,
     teensy: cq.Workplane,
     rails: cq.Workplane,
@@ -595,6 +690,10 @@ def render_underside(
     plate_offset = np.asarray((-82.0, -8.0, -12.0))
     add_triangles(ax, cq_triangles(bottom) + plate_offset, "#65747B", 0.92)
     add_triangles(ax, cq_triangles(screws) + plate_offset, "#62676B")
+    # Overlay the exact subtraction volumes at the wall-facing surface so the
+    # two alternative mounting systems remain legible in the exploded render.
+    add_triangles(ax, cq_triangles(keyhole_cuts) + plate_offset, "#D95F42", 0.96)
+    add_triangles(ax, cq_triangles(strip_guide_cuts) + plate_offset, "#F2B134", 0.96)
     add_triangles(ax, cq_triangles(sg90), "#267EA5")
     add_triangles(ax, cq_triangles(teensy), "#347D5B")
     add_triangles(ax, cq_triangles(rails), "#E98D37")
@@ -612,7 +711,21 @@ def render_underside(
             (-5, -27, 12.0),
             (*SENSOR_CENTER, 24 + ELECTRONICS_Z_SHIFT),
             (56, -16, 14.5 + USB_Z_SHIFT),
-            (-82.0, -8.0, -10.0),
+            tuple(
+                np.asarray(
+                    (
+                        -D.wall_keyhole_spacing / 2,
+                        D.wall_keyhole_entry_y + D.wall_keyhole_travel / 2,
+                        -0.05,
+                    )
+                )
+                + plate_offset
+            ),
+            tuple(
+                np.asarray((D.command_strip_guide_x, D.command_strip_guide_y, -0.05))
+                + plate_offset
+            ),
+            tuple(np.asarray((*bolt_points()[3], -0.05)) + plate_offset),
             (D.pivot_x, D.pivot_y, DECK_Z - 1.2),
         ],
     )
@@ -622,14 +735,16 @@ def render_underside(
             "Sourced SG90 full envelope; output axis coaxial with wing pivot*",
             "Sourced Teensy 4.0 board in provisional removable edge rails*",
             "20 mm Dupont/header connector + wire routing volume*",
-            "Unidentified STCC4 carrier placeholder below the top vents*",
+            "SEN0678 32 × 22 mm PCB; populated height/cable keepout provisional*",
             "USB-C end flush to side opening with glue cradle*",
-            "Circular bottom insert + four recessed screws, exploded aside*",
+            "Two drywall-screw keyholes: Ø8 entry / 4.2 mm neck, 36 mm apart*",
+            "Two 18 × 46 mm command-strip placement outlines; 0.2 mm deep*",
+            "Four Ø3.4 pass-throughs; mating top pilots are Ø2.8 mm*",
             "Hidden central retention flange; three pads carry bird support*",
         ],
         x=0.025,
         y=0.87,
-        line_height=0.048,
+        line_height=0.043,
     )
     fig.text(0.025, 0.96, "UNDERSIDE / ELECTRONICS LAYOUT", fontsize=18, weight="bold", color="#17333B")
     fig.text(0.975, 0.962, "* PROVISIONAL ENVELOPES — VERIFY HARDWARE", fontsize=12, color="#A13C32", ha="right")
@@ -681,6 +796,9 @@ def write_validation_report(
     *,
     top: cq.Workplane,
     bottom: cq.Workplane,
+    bottom_fastener_cuts: cq.Workplane,
+    keyhole_cuts: cq.Workplane,
+    strip_guide_cuts: cq.Workplane,
     sg90: cq.Workplane,
     teensy: cq.Workplane,
     rails: cq.Workplane,
@@ -706,6 +824,28 @@ def write_validation_report(
     sg90_deck_gap = DECK_Z - sg90_box.zmax
     drive_cup_diagonal = math.hypot(D.drive_cup_x, D.drive_cup_y)
     counterbore_roof = D.bottom_thickness - D.bottom_counterbore_depth
+    strip_guide_roof = D.bottom_thickness - D.command_strip_guide_depth
+    strip_flat_width = D.command_strip_guide_width - 2 * D.command_strip_guide_line
+    strip_flat_height = D.command_strip_guide_height - 2 * D.command_strip_guide_line
+    keyhole_edge_margin = BOTTOM_R - math.hypot(
+        D.wall_keyhole_spacing / 2,
+        D.wall_keyhole_entry_y
+        + D.wall_keyhole_travel
+        + D.wall_keyhole_neck_width / 2,
+    )
+    strip_edge_margin = BOTTOM_R - math.hypot(
+        D.command_strip_guide_x + D.command_strip_guide_width / 2,
+        abs(D.command_strip_guide_y) + D.command_strip_guide_height / 2,
+    )
+    keyhole_to_fastener_overlap = overlap_volume(keyhole_cuts, bottom_fastener_cuts)
+    strip_to_fastener_overlap = overlap_volume(strip_guide_cuts, bottom_fastener_cuts)
+    keyhole_to_strip_overlap = overlap_volume(keyhole_cuts, strip_guide_cuts)
+    assert keyhole_to_fastener_overlap < 1e-7
+    assert strip_to_fastener_overlap < 1e-7
+    assert keyhole_to_strip_overlap < 1e-7
+    assert strip_guide_roof >= 1.5
+    assert keyhole_edge_margin >= 5.0
+    assert strip_edge_margin >= 5.0
     overlaps = {
         "top shell ↔ bottom insert": overlap_volume(top, bottom),
         "top shell ↔ SG90 placeholder": overlap_volume(top, sg90),
@@ -713,14 +853,14 @@ def write_validation_report(
         "top shell ↔ Teensy placeholder": overlap_volume(top, teensy),
         "bottom insert ↔ wire keepout": overlap_volume(bottom, wire_volume),
         "top shell ↔ wire keepout": overlap_volume(top, wire_volume),
-        "top shell ↔ STCC4 carrier placeholder": overlap_volume(top, sensor),
+        "top shell ↔ SEN0678 carrier placeholder": overlap_volume(top, sensor),
         "top shell ↔ USB adapter placeholder": overlap_volume(top, usb),
         "USB cradle ↔ USB adapter placeholder": overlap_volume(usb_cradle, usb),
         "top shell ↔ hidden bird-retention coupling": overlap_volume(top, retention),
         "bottom insert ↔ hidden bird-retention coupling": overlap_volume(bottom, retention),
         "SG90 placeholder ↔ Teensy placeholder": overlap_volume(sg90, teensy),
-        "SG90 placeholder ↔ STCC4 carrier placeholder": overlap_volume(sg90, sensor),
-        "Teensy placeholder ↔ STCC4 carrier placeholder": overlap_volume(teensy, sensor),
+        "SG90 placeholder ↔ SEN0678 carrier placeholder": overlap_volume(sg90, sensor),
+        "Teensy placeholder ↔ SEN0678 carrier placeholder": overlap_volume(teensy, sensor),
     }
     intended_contacts = {
         "top shell ↔ printed USB cradle/hangers": overlap_volume(top, usb_cradle),
@@ -771,10 +911,37 @@ def write_validation_report(
         f"- Wall / top deck: {D.wall:.2f} / {D.deck:.2f} mm",
         f"- Bottom insert bounding box: {box_text(bottom)}",
         f"- Bottom radial clearance: {D.bottom_radial_clearance:.2f} mm/side",
-        f"- Bottom through-hole / counterbore: Ø{D.bottom_through_hole:.2f} / Ø{D.bottom_counterbore:.2f} mm",
+        (
+            f"- Four bottom pass-through holes / counterbores: "
+            f"Ø{D.bottom_through_hole:.2f} / Ø{D.bottom_counterbore:.2f} mm"
+        ),
         f"- Counterbore depth: {D.bottom_counterbore_depth:.2f} mm",
         f"- Counterbore roof: {counterbore_roof:.2f} mm",
-        f"- Four top-boss pilot holes: Ø{D.boss_pilot:.2f} mm on Ø{D.bottom_bolt_circle:.2f} mm bolt circle",
+        (
+            f"- Four undersized top-boss thread pilots: Ø{D.boss_pilot:.2f} mm "
+            f"on Ø{D.bottom_bolt_circle:.2f} mm bolt circle"
+        ),
+        "- Fastener rule: receiving/thread-forming pilots are undersized; pass-through holes are oversized.",
+        "- The Ø2.8/Ø3.4 values remain provisional until printed with the selected screw and process.",
+        (
+            f"- Two wall keyholes: Ø{D.wall_keyhole_entry_diameter:.2f} mm entry, "
+            f"{D.wall_keyhole_neck_width:.2f} mm neck × {D.wall_keyhole_travel:.2f} mm travel, "
+            f"{D.wall_keyhole_spacing:.2f} mm center spacing"
+        ),
+        f"- Keyhole-to-plate-edge minimum margin: {keyhole_edge_margin:.2f} mm",
+        (
+            f"- Two command-strip guide outlines: {D.command_strip_guide_width:.2f} × "
+            f"{D.command_strip_guide_height:.2f} mm, {D.command_strip_guide_line:.2f} mm line, "
+            f"{D.command_strip_guide_depth:.2f} mm deep"
+        ),
+        (
+            f"- Flat adhesive land inside each outline: {strip_flat_width:.2f} × "
+            f"{strip_flat_height:.2f} mm; guide roof: {strip_guide_roof:.2f} mm"
+        ),
+        f"- Strip-guide-to-plate-edge minimum margin: {strip_edge_margin:.2f} mm",
+        f"- Keyholes ↔ four enclosure fastener cuts overlap: {keyhole_to_fastener_overlap:.6f} mm³",
+        f"- Strip guides ↔ four enclosure fastener cuts overlap: {strip_to_fastener_overlap:.6f} mm³",
+        f"- Keyholes ↔ strip guides overlap: {keyhole_to_strip_overlap:.6f} mm³",
         f"- Full-height boss-to-wall/deck radial webs: {D.boss_web_width:.2f} mm thick",
         f"- Three bird supports: Ø7.60 × {D.bird_standoff:.2f} mm standoff",
         (
@@ -811,15 +978,17 @@ def write_validation_report(
         f"- Keepout height: {D.wire_clearance_z:.2f} mm",
         f"- Keepout to bottom-insert top clearance: {bottom_clearance:.2f} mm",
         f"- Keepout to Teensy-board underside gap: {board_gap:.2f} mm",
-        f"- Unidentified STCC4 carrier placeholder: {box_text(sensor)}",
+        f"- DFRobot SEN0678 official PCB outline: {D.sensor_x:.2f} × {D.sensor_y:.2f} × {D.sensor_board_z:.2f} mm",
+        f"- SEN0678 PCB + provisional populated keepout: {box_text(sensor)}",
         f"- USB adapter placeholder: {box_text(usb)}",
         f"- Printed USB cradle/hanger envelope: {box_text(usb_cradle)}",
         "",
         "UNRESOLVED INPUTS",
-        "- Exact STCC4 carrier/breakout and its ventilation requirements.",
+        "- SEN0678 populated height, Gravity connector/cable exit, clamp locations, and final ventilation clearance.",
         "- Detailed SG90 mounting-tab, spline, and horn geometry beyond the sourced envelope.",
         "- Exact short micro-USB-to-USB-C adapter geometry.",
         "- Screw standard, head geometry, insert/pilot strategy, material, and print process.",
+        "- Exact drywall screw head/shank, wall stand-off, and command-strip SKU.",
         "- Final press fits, tolerances, wire bend radii, and enclosure diameter/height.",
         "",
         "The enclosure body height was increased from the first 30 mm sketch to",
@@ -833,6 +1002,9 @@ def write_validation_report(
 
 def main() -> None:
     top, pads, usb_cradle = make_top()
+    bottom_fastener_cuts = make_bottom_fastener_cuts()
+    keyhole_cuts = make_wall_keyhole_cuts()
+    strip_guide_cuts = make_command_strip_guide_cuts()
     bottom = make_bottom()
     sg90 = make_sg90()
     teensy, rails = make_teensy_and_rails()
@@ -848,7 +1020,7 @@ def main() -> None:
     validate("Teensy 4.0 sourced board", teensy, 1)
     validate("Teensy rails", rails, 2)
     validate("wire clearance volume", wire_volume, 1)
-    validate("unidentified STCC4 carrier placeholder", sensor, 1)
+    validate("DFRobot SEN0678 carrier placeholder", sensor, 1)
     validate("USB adapter placeholder", usb, 1)
     validate("printed USB cradle/hangers", usb_cradle, 1)
     validate("hidden central bird-retention coupling", retention, 1)
@@ -875,7 +1047,7 @@ def main() -> None:
     assembly.add(teensy, name="Teensy 4.0 sourced board - mounting provisional", color=cq.Color(0.14, 0.48, 0.31))
     assembly.add(rails, name="Teensy edge rails - concept", color=cq.Color(0.91, 0.48, 0.13))
     assembly.add(wire_volume, name="Dupont wire keep-out - 20 mm provisional", color=cq.Color(0.28, 0.72, 0.78, 0.30))
-    assembly.add(sensor, name="Unidentified STCC4 carrier placeholder", color=cq.Color(0.68, 0.24, 0.58))
+    assembly.add(sensor, name="DFRobot SEN0678 carrier and populated keepout", color=cq.Color(0.68, 0.24, 0.58))
     assembly.add(usb, name="USB adapter placeholder - flush side placement", color=cq.Color(0.42, 0.25, 0.63))
     assembly.add(retention, name="Hidden central bird-retention coupling - provisional", color=cq.Color(0.74, 0.24, 0.17))
     assembly.add(screws, name="Bottom screw placeholders", color=cq.Color(0.32, 0.34, 0.35))
@@ -888,6 +1060,8 @@ def main() -> None:
     render_underside(
         top,
         bottom,
+        keyhole_cuts,
+        strip_guide_cuts,
         sg90,
         teensy,
         rails,
@@ -904,6 +1078,9 @@ def main() -> None:
     write_validation_report(
         top=top,
         bottom=bottom,
+        bottom_fastener_cuts=bottom_fastener_cuts,
+        keyhole_cuts=keyhole_cuts,
+        strip_guide_cuts=strip_guide_cuts,
         sg90=sg90,
         teensy=teensy,
         rails=rails,

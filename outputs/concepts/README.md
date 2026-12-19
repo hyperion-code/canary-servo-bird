@@ -1,16 +1,17 @@
 # Servo/enclosure concept gallery
 
 All files in this folder are **concepts with provisional dimensions** until a
-specific fastener, SG90 horn, STCC4 module, USB adapter, printer, and enclosure
-size are confirmed. Geometry-derived renders should be preferred over generated
-concept art.
+specific fastener, SG90 horn, SEN0678 populated height/cable exit, USB adapter,
+printer, and enclosure size are confirmed. Geometry-derived renders should be
+preferred over generated concept art.
 
 ## Planned views
 
 | View | Purpose | Status |
 | --- | --- | --- |
 | [Pivot section/detail](pivot-detail.png) | Show screw retention, Ø2.9 mm receiving pilot, Ø3.4 mm mating clearance, counterbore, keyed drive pocket, adapter stop, and no-contact gap | Geometry and export checks passed; physical fit pending |
-| [Enclosure underside](enclosure-underside-concept.png) | Show SG90, Teensy/header-wire volume, sensor vent zone, USB-C side opening, and screw bosses | Geometry/export and 14 zero-overlap checks passed; hardware verification pending |
+| [Enclosure underside](enclosure-underside-concept.png) | Show SG90, Teensy/header-wire volume, SEN0678 vent zone, USB-C side opening, screw bosses, two wall keyholes, and two command-strip guides | Geometry/export, envelope checks, and wall-mount separation checks passed; hardware verification pending |
+| [Foot-axis motion](foot-pivot-motion.png) | Show the whole bird rotating ±12° about a short hidden feet/perch axis with no long stalk | Five printable meshes and STEP validate; torque, bird attachment, stops, and physical fit pending |
 | [Exploded assembly](integrated-exploded.png) | Show assembly order from wing through adapter/horn/servo and top/bottom housing | Complete concept render; real-hardware fit pending |
 | [Bird support section](integrated-side-cutaway.png) | Show the hidden recess and independent front supports that prevent rubbing | Complete clearance-intent render; physical validation pending |
 
@@ -61,6 +62,11 @@ manufacturing clearances. The STCC4 carrier is now identified as DFRobot
 SEN0678 (32 × 22 mm PCB), but its populated height/cable exit and the USB
 adapter remain unmeasured.
 
+The removable bottom now includes two provisional Ø8 mm-entry/4.2 mm-neck
+keyholes and two shallow 18 × 46 mm command-strip placement outlines. They do
+not overlap each other or the four Ø3.4 mm enclosure pass-throughs. Actual wall
+screws, stand-off, adhesive-strip SKU, and wall-load testing remain unresolved.
+
 ## Integrated concept files
 
 - [Combined integrated overview](integrated-overview.png)
@@ -73,3 +79,20 @@ The integrated views use the actual archived two-shell bird mesh and the current
 pivot/enclosure concept meshes. Exploded spacing is illustrative. These renders
 do not add a new integrated collision, thermal, airflow, screw, press-fit, or
 physical-print validation claim.
+
+## Foot/perch pivot files
+
+- [Assembled foot-axis concept](foot-pivot-assembled.png)
+- [Three-position ±12° motion view](foot-pivot-motion.png)
+- [Bearing and fastener half-section](foot-pivot-section.png)
+- [Exploded assembly](foot-pivot-exploded.png)
+- [STEP assembly](foot-pivot-concept.step)
+- [Validation report](foot-pivot-validation.txt)
+- Five printable concept STLs: carrier, bearing block, drive cup, adapter, horn
+- Source: [`work/foot_pivot_concept.py`](../../work/foot_pivot_concept.py)
+
+This first pass places the axis at `(-1.0, -28.5)` mm in archived bird XY,
+uses a 42 × Ø4.5 mm perch and 5.5 mm visible foot links, and assumes the perch
+rotates with the bird. The enclosure bearing carries structural load; the SG90
+does not. Motor adequacy, printed interfaces, attachment, and stops remain
+unvalidated.

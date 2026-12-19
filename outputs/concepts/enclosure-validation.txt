@@ -8,7 +8,7 @@ SOLID / EXPORT CHECKS
 - Top CadQuery shape: valid=True, solids=1
 - Top STL: watertight=True, volume=True, bodies=1, euler=-16
 - Bottom CadQuery shape: valid=True, solids=1
-- Bottom STL: watertight=True, volume=True, bodies=1, euler=-6
+- Bottom STL: watertight=True, volume=True, bodies=1, euler=-10
 - Assembly STEP re-import: valid=True, solids=20
 
 PLACEHOLDER-ENVELOPE ZERO-OVERLAP CHECKS
@@ -18,14 +18,14 @@ PLACEHOLDER-ENVELOPE ZERO-OVERLAP CHECKS
 - top shell ↔ Teensy placeholder: 0.000000 mm³
 - bottom insert ↔ wire keepout: 0.000000 mm³
 - top shell ↔ wire keepout: 0.000000 mm³
-- top shell ↔ STCC4 carrier placeholder: 0.000000 mm³
+- top shell ↔ SEN0678 carrier placeholder: 0.000000 mm³
 - top shell ↔ USB adapter placeholder: 0.000000 mm³
 - USB cradle ↔ USB adapter placeholder: 0.000000 mm³
 - top shell ↔ hidden bird-retention coupling: 0.000000 mm³
 - bottom insert ↔ hidden bird-retention coupling: 0.000000 mm³
 - SG90 placeholder ↔ Teensy placeholder: 0.000000 mm³
-- SG90 placeholder ↔ STCC4 carrier placeholder: 0.000000 mm³
-- Teensy placeholder ↔ STCC4 carrier placeholder: 0.000000 mm³
+- SG90 placeholder ↔ SEN0678 carrier placeholder: 0.000000 mm³
+- Teensy placeholder ↔ SEN0678 carrier placeholder: 0.000000 mm³
 - Result: no unintended overlap among the checked placeholder envelopes.
 
 INTENDED PRINTED / COUPLING CONTACTS
@@ -42,10 +42,20 @@ PROVISIONAL ENCLOSURE / INTERFACE DIMENSIONS
 - Wall / top deck: 3.30 / 3.00 mm
 - Bottom insert bounding box: 112.93 × 112.94 × 2.25 mm
 - Bottom radial clearance: 0.25 mm/side
-- Bottom through-hole / counterbore: Ø3.40 / Ø6.40 mm
+- Four bottom pass-through holes / counterbores: Ø3.40 / Ø6.40 mm
 - Counterbore depth: 1.00 mm
 - Counterbore roof: 1.20 mm
-- Four top-boss pilot holes: Ø2.80 mm on Ø45.00 mm bolt circle
+- Four undersized top-boss thread pilots: Ø2.80 mm on Ø45.00 mm bolt circle
+- Fastener rule: receiving/thread-forming pilots are undersized; pass-through holes are oversized.
+- The Ø2.8/Ø3.4 values remain provisional until printed with the selected screw and process.
+- Two wall keyholes: Ø8.00 mm entry, 4.20 mm neck × 10.00 mm travel, 36.00 mm center spacing
+- Keyhole-to-plate-edge minimum margin: 17.89 mm
+- Two command-strip guide outlines: 18.00 × 46.00 mm, 0.80 mm line, 0.20 mm deep
+- Flat adhesive land inside each outline: 16.40 × 44.40 mm; guide roof: 2.00 mm
+- Strip-guide-to-plate-edge minimum margin: 12.54 mm
+- Keyholes ↔ four enclosure fastener cuts overlap: 0.000000 mm³
+- Strip guides ↔ four enclosure fastener cuts overlap: 0.000000 mm³
+- Keyholes ↔ strip guides overlap: 0.000000 mm³
 - Full-height boss-to-wall/deck radial webs: 2.80 mm thick
 - Three bird supports: Ø7.60 × 1.20 mm standoff
 - Hidden rear-feature recess: 36.00 × 24.00 × 1.80 mm
@@ -69,15 +79,17 @@ PROVISIONAL COMPONENT / KEEPOUT ENVELOPES
 - Keepout height: 20.00 mm
 - Keepout to bottom-insert top clearance: 4.00 mm
 - Keepout to Teensy-board underside gap: 0.40 mm
-- Unidentified STCC4 carrier placeholder: 30.00 × 22.00 × 7.80 mm
+- DFRobot SEN0678 official PCB outline: 32.00 × 22.00 × 1.60 mm
+- SEN0678 PCB + provisional populated keepout: 32.00 × 22.00 × 7.60 mm
 - USB adapter placeholder: 22.40 × 12.00 × 6.60 mm
 - Printed USB cradle/hanger envelope: 22.20 × 16.60 × 17.60 mm
 
 UNRESOLVED INPUTS
-- Exact STCC4 carrier/breakout and its ventilation requirements.
+- SEN0678 populated height, Gravity connector/cable exit, clamp locations, and final ventilation clearance.
 - Detailed SG90 mounting-tab, spline, and horn geometry beyond the sourced envelope.
 - Exact short micro-USB-to-USB-C adapter geometry.
 - Screw standard, head geometry, insert/pilot strategy, material, and print process.
+- Exact drywall screw head/shank, wall stand-off, and command-strip SKU.
 - Final press fits, tolerances, wire bend radii, and enclosure diameter/height.
 
 The enclosure body height was increased from the first 30 mm sketch to
