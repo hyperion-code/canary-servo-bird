@@ -38,10 +38,13 @@ class Dimensions:
     wing_boss_diameter: float = 19.1
     wing_boss_thickness: float = 0.82
 
-    # User-specified dimension.
-    axial_hole_diameter: float = 2.9
+    # User-specified receiving pilot. It is intentionally distinct from the
+    # mating pass-through clearance so the two roles cannot be confused.
+    thread_pilot_diameter: float = 2.9
 
     # Provisional concept dimensions.
+    screw_major_diameter: float = 3.0
+    screw_clearance_diameter: float = 3.4
     body_proxy_diameter: float = 28.0
     retainer_diameter: float = 12.0
     body_retainer_clearance: float = 0.55
@@ -111,10 +114,11 @@ def model() -> dict[str, cq.Workplane]:
         key_rear,
         D.shaft_key_engagement,
     )
-    # A 2.9 mm pilot is shown in the wing shaft without assigning a thread form.
+    # The receiving wing uses Ian's Ø2.9 mm undersized pilot. A physical coupon
+    # still needs to decide whether the printed part is thread-formed or tapped.
     pilot = (
         cq.Workplane("XY", origin=(0, 0, key_rear - 0.1))
-        .circle(D.axial_hole_diameter / 2)
+        .circle(D.thread_pilot_diameter / 2)
         .extrude(9.5)
     )
     boss = (
@@ -146,7 +150,7 @@ def model() -> dict[str, cq.Workplane]:
     cup = cup.cut(socket)
     through_hole = (
         cq.Workplane("XY", origin=(0, 0, cup_rim - 0.2))
-        .circle(D.axial_hole_diameter / 2)
+        .circle(D.screw_clearance_diameter / 2)
         .extrude(cup_front - (cup_rim - 0.2) + 0.2)
     )
     counterbore = (
@@ -213,7 +217,11 @@ def model() -> dict[str, cq.Workplane]:
         cq.Workplane("XY", origin=(0, 0, cup_floor + 0.10))
         .circle(2.8)
         .extrude(1.55)
-        .union(cq.Workplane("XY", origin=(0, 0, cup_floor + 1.65)).circle(1.35).extrude(9.7))
+        .union(
+            cq.Workplane("XY", origin=(0, 0, cup_floor + 1.65))
+            .circle(D.screw_major_diameter / 2)
+            .extrude(9.7)
+        )
     )
 
     # Two generic horn screws help communicate the assembly sequence.
@@ -426,7 +434,7 @@ def face_key_diagram(out: Path) -> None:
         font=font(16, True),
         spacing=3,
     )
-    draw.text((800, 500), "Ø2.9 center hole retained; anti-rotation is geometric, not screw-clamp friction.  *Provisional.", anchor="mm", fill="#8A3A18", font=font(17, True))
+    draw.text((800, 500), "Ø2.9 receiving pilot + Ø3.4 mating clearance; anti-rotation remains geometric.  *Provisional.", anchor="mm", fill="#8A3A18", font=font(17, True))
     canvas.save(out)
 
 
@@ -458,8 +466,8 @@ def contact_sheet(exploded: Path, installed_section: Path, out: Path) -> None:
         x += 245 if "gap" not in label else 330
 
     notes = (
-        "ARCHIVED: Ø7.0 shaft / Ø7.6 bore  |  USER: Ø2.9 retention hole  |  "
-        "PROVISIONAL: 1.0 mm D-key, 1.8 mm split adapter, ±2° intent, counterbore/fits/horn"
+        "ARCHIVED: Ø7.0 shaft / Ø7.6 bore  |  USER: Ø2.9 receiving pilot  |  "
+        "PROVISIONAL: Ø3.4 clearance, 1.0 mm D-key, 1.8 mm split adapter, ±2° intent, fits/horn"
     )
     draw.text((820, 842), notes, anchor="mm", fill="#8A3A18", font=font(17, True))
     canvas.save(out)
@@ -468,6 +476,12 @@ def contact_sheet(exploded: Path, installed_section: Path, out: Path) -> None:
 def validate_and_export(parts: dict[str, cq.Workplane]) -> list[str]:
     OUT.mkdir(parents=True, exist_ok=True)
     report: list[str] = []
+    assert D.thread_pilot_diameter < D.screw_major_diameter < D.screw_clearance_diameter
+    report.append(
+        f"fastener diameters: Ø{D.thread_pilot_diameter:.3f} mm receiving pilot < "
+        f"Ø{D.screw_major_diameter:.3f} mm nominal screw < "
+        f"Ø{D.screw_clearance_diameter:.3f} mm mating pass-through (provisional)"
+    )
 
     printed_names = ["body", "wing", "drive_cup", "adapter", "horn"]
     for name in printed_names:
@@ -516,6 +530,7 @@ def validate_and_export(parts: dict[str, cq.Workplane]) -> list[str]:
             f"intended misalignment accommodation=±{D.intended_angular_compliance_deg:.1f} degrees angular / "
             f"±{D.intended_lateral_compliance:.2f} mm lateral; not structurally validated",
             f"body/retainer axial clearance={D.body_retainer_clearance:.3f} mm (provisional)",
+            "Receiving pilots are undersized and pass-through holes oversized by role; offsets remain print/process dependent.",
             "No thread form, screw standard, material shrink, flexure stress, fatigue, or physical press fit has been validated.",
         ]
     )
