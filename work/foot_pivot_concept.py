@@ -1,7 +1,7 @@
-"""Build and render a provisional Canary coaxial foot-stick pivot concept.
+"""Build and render a provisional Canary coaxial circular-foot pivot concept.
 
 The archived bird remains unchanged.  This script adds a separate short foot
-carrier with two circular foot collars around a short axial rod, an
+carrier with two same-plane circular toe arcs around a thin round nub, an
 enclosure-supported bearing, keyed drive cup, one-orientation adapter, horn,
 and SG90 envelope around a new axis at the bird's feet.  All new fit, stop,
 fastener, and load dimensions are visualization assumptions pending hardware
@@ -24,6 +24,8 @@ from mpl_toolkits.mplot3d.art3d import Poly3DCollection
 import numpy as np
 import trimesh as tm
 
+from larger_wing_concept import make_larger_wing
+
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "outputs" / "concepts"
@@ -34,7 +36,9 @@ OUT.mkdir(parents=True, exist_ok=True)
 class Dims:
     # Archived / measured geometry.
     bird_foot_axis_local_x: float = -1.0
-    bird_foot_axis_local_y: float = -28.5
+    # True perched-foot location: just below the archived body ymin≈-40.05,
+    # rather than the earlier arbitrary -28.5 point inside the wing silhouette.
+    bird_foot_axis_local_y: float = -43.0
     archived_wing_axis_local_x: float = -1.27411675
     archived_wing_axis_local_y: float = 4.68323994
     # The entire bird is translated so the foot axis lands exactly at the
@@ -53,18 +57,36 @@ class Dims:
 
     # Provisional coaxial foot-stick presentation.  The stick runs front/back
     # along the rotation axis and therefore appears circular in the front view.
-    foot_stick_axial_length: float = 8.0
+    # Latest user correction: the visible perch is one ultra-thin front-plane
+    # circle, not a projecting stick.  The nub sits entirely in front of the
+    # active wing's front with at least 0.5 mm axial running clearance.  Its
+    # 1.0 mm thickness, rather than its absolute z position, controls the short
+    # end-on appearance.
+    foot_stick_axial_length: float = 1.0
     foot_stick_diameter: float = 5.0
-    foot_stick_front_z: float = 21.8
-    foot_stem_diameter: float = 5.4
+    foot_stick_front_z: float = 18.15
+    foot_stem_diameter: float = 5.6
     foot_stem_back_z: float = 0.6
-    foot_collar_outer_diameter: float = 9.2
-    foot_collar_inner_diameter: float = 5.2
-    foot_collar_axial_width: float = 2.0
-    rear_foot_collar_back_z: float = 14.2
-    front_foot_collar_back_z: float = 18.2
+    foot_stem_front_setback: float = 0.8
+    minimum_free_wing_clearance: float = 0.5
+    foot_collar_outer_diameter: float = 8.0
+    foot_collar_inner_diameter: float = 5.4
+    foot_collar_axial_width: float = 1.0
+    foot_toe_back_z: float = 17.15
+    right_toe_start_degrees: float = 25.0
+    right_toe_end_degrees: float = 80.0
+    left_toe_start_degrees: float = 100.0
+    left_toe_end_degrees: float = 155.0
     hidden_hub_x: float = 14.0
     hidden_hub_y: float = 10.0
+    # At the true foot axis the archived body's lowest point is offset from
+    # center.  A thin hidden diagonal bridge reaches the lower-body attachment
+    # zone behind the free wing instead of leaving the centered hub floating.
+    body_bridge_anchor_x: float = 5.5
+    body_bridge_anchor_y: float = 7.5
+    body_bridge_width: float = 6.0
+    body_bridge_z: float = 0.0
+    body_bridge_thickness: float = 1.8
     root_flange_diameter: float = 18.0
     root_flange_thickness: float = 1.5
 
@@ -99,7 +121,7 @@ class Dims:
     internal_stop_degrees: float = 15.0
 
     # Existing enclosure envelope used only for context.
-    enclosure_diameter: float = 110.0
+    enclosure_diameter: float = 105.0
     enclosure_deck_thickness: float = 3.0
 
 
@@ -180,8 +202,44 @@ def chamfered_prism(sx: float, sy: float, chamfer: float, z: float, height: floa
     return at_axis(z).polyline(chamfered_rect_points(sx, sy, chamfer)).close().extrude(height)
 
 
+def annular_sector(
+    outer_diameter: float,
+    inner_diameter: float,
+    start_degrees: float,
+    end_degrees: float,
+    z: float,
+    height: float,
+) -> cq.Workplane:
+    """Create a printable annular-sector toe in the bird-facing XY plane."""
+
+    if not 0 < inner_diameter < outer_diameter:
+        raise ValueError((inner_diameter, outer_diameter))
+    if end_degrees <= start_degrees:
+        raise ValueError((start_degrees, end_degrees))
+    outer_radius = outer_diameter / 2
+    inner_radius = inner_diameter / 2
+    sample_count = max(12, int(math.ceil(end_degrees - start_degrees)) + 1)
+    outer_angles = np.linspace(start_degrees, end_degrees, sample_count)
+    inner_angles = np.linspace(end_degrees, start_degrees, sample_count)
+    points = [
+        (
+            outer_radius * math.cos(math.radians(float(angle))),
+            outer_radius * math.sin(math.radians(float(angle))),
+        )
+        for angle in outer_angles
+    ]
+    points.extend(
+        (
+            inner_radius * math.cos(math.radians(float(angle))),
+            inner_radius * math.sin(math.radians(float(angle))),
+        )
+        for angle in inner_angles
+    )
+    return at_axis(z).polyline(points).close().extrude(height)
+
+
 def make_carrier() -> cq.Workplane:
-    """One moving printed part: drive shaft, stem, two collars, and axial rod."""
+    """One moving printed part: drive shaft, stem, two toe arcs, and round nub."""
 
     # The shaft runs in the stationary 7.6 mm bore.  Its rear D stub transmits
     # torque geometrically; the axial screw only retains the cup.
@@ -209,32 +267,67 @@ def make_carrier() -> cq.Workplane:
         z=-0.75,
         radius=2.0,
     )
+    bridge_length = math.hypot(D.body_bridge_anchor_x, D.body_bridge_anchor_y)
+    bridge_angle = math.degrees(
+        math.atan2(D.body_bridge_anchor_y, D.body_bridge_anchor_x)
+    )
+    bridge_bar = (
+        cq.Workplane("XY", origin=(0, 0, D.body_bridge_z))
+        .rect(bridge_length, D.body_bridge_width)
+        .extrude(D.body_bridge_thickness)
+        .rotate((0, 0, D.body_bridge_z), (0, 0, D.body_bridge_z + 1), bridge_angle)
+        .translate((D.body_bridge_anchor_x / 2, D.body_bridge_anchor_y / 2, 0))
+    )
+    bridge_ends = (
+        at_axis(D.body_bridge_z)
+        .pushPoints(
+            [
+                (0.0, 0.0),
+                (D.body_bridge_anchor_x, D.body_bridge_anchor_y),
+            ]
+        )
+        .circle(D.body_bridge_width / 2)
+        .extrude(D.body_bridge_thickness)
+    )
+    body_bridge = bridge_bar.union(bridge_ends)
 
     # A hidden round stem carries the body load directly back to the hub while
     # keeping every foot feature concentric with the drive axis.  It overlaps
-    # both collars by 0.10 mm radially, making one rigid printable carrier.
+    # both toe arcs radially, making one rigid printable carrier.
     stem = (
         at_axis(D.foot_stem_back_z)
         .circle(D.foot_stem_diameter / 2)
-        .extrude(D.foot_stick_front_z - D.foot_stem_back_z - 0.8)
+        .extrude(
+            D.foot_stick_front_z
+            - D.foot_stem_back_z
+            - D.foot_stem_front_setback
+        )
     )
 
-    # Two axially separated annular collars read as individual circular feet
-    # wrapped around the rod.  Their clear center exposes the Ø5 rod end in
-    # front view; oblique and exploded views reveal both distinct collars.
-    feet = None
-    for back_z in (D.rear_foot_collar_back_z, D.front_foot_collar_back_z):
-        collar = (
-            at_axis(back_z)
-            .circle(D.foot_collar_outer_diameter / 2)
-            .circle(D.foot_collar_inner_diameter / 2)
-            .extrude(D.foot_collar_axial_width)
-        )
-        feet = collar if feet is None else feet.union(collar)
-    assert feet is not None
+    # Two upper-left / upper-right annular-sector toes share the same ultra-thin
+    # front plane as the circular nub.  They read as two little feet hugging a
+    # rod rather than as full rings stacked along the rotation axis.
+    right_foot = annular_sector(
+        D.foot_collar_outer_diameter,
+        D.foot_collar_inner_diameter,
+        D.right_toe_start_degrees,
+        D.right_toe_end_degrees,
+        D.foot_toe_back_z,
+        D.foot_collar_axial_width,
+    )
+    left_foot = annular_sector(
+        D.foot_collar_outer_diameter,
+        D.foot_collar_inner_diameter,
+        D.left_toe_start_degrees,
+        D.left_toe_end_degrees,
+        D.foot_toe_back_z,
+        D.foot_collar_axial_width,
+    )
+    feet = right_foot.union(left_foot)
 
-    # This short front rod is coaxial with the Z rotation axis.  Its front cap
-    # is intentionally visible as an end-on circle in the front view.
+    # This ultra-thin front nub is coaxial with the Z rotation axis.  Its axial
+    # length is far smaller than its diameter, so it reads as a circle rather
+    # than a perch or stalk in the bird-facing view.
     foot_stick_back = D.foot_stick_front_z - D.foot_stick_axial_length
     foot_stick = (
         at_axis(foot_stick_back)
@@ -245,13 +338,64 @@ def make_carrier() -> cq.Workplane:
         .chamfer(0.35)
     )
 
-    carrier = shaft.union(key).union(flange).union(hub).union(stem).union(feet).union(foot_stick)
+    carrier = (
+        shaft
+        .union(key)
+        .union(flange)
+        .union(hub)
+        .union(body_bridge)
+        .union(stem)
+        .union(feet)
+        .union(foot_stick)
+    )
     receiving_pilot = (
         at_axis(cup_front - D.shaft_key_engagement - 0.2)
         .circle(D.receiving_pilot_diameter / 2)
         .extrude(D.bearing_length + D.shaft_key_engagement + D.root_flange_thickness + 3.4)
     )
     return carrier.cut(receiving_pilot)
+
+
+def make_visible_foot_feature_components() -> dict[str, cq.Workplane]:
+    """Return the exact compact rod/feet roles used for clearance and close-up views."""
+
+    rod_back = D.foot_stick_front_z - D.foot_stick_axial_length
+    rod = (
+        at_axis(rod_back)
+        .circle(D.foot_stick_diameter / 2)
+        .extrude(D.foot_stick_axial_length)
+        .faces(">Z")
+        .edges()
+        .chamfer(0.35)
+    )
+    stem_front = D.foot_stick_front_z - D.foot_stem_front_setback
+    stem = at_axis(rod_back).circle(D.foot_stem_diameter / 2).extrude(
+        stem_front - rod_back
+    )
+    right_foot = annular_sector(
+        D.foot_collar_outer_diameter,
+        D.foot_collar_inner_diameter,
+        D.right_toe_start_degrees,
+        D.right_toe_end_degrees,
+        D.foot_toe_back_z,
+        D.foot_collar_axial_width,
+    )
+    left_foot = annular_sector(
+        D.foot_collar_outer_diameter,
+        D.foot_collar_inner_diameter,
+        D.left_toe_start_degrees,
+        D.left_toe_end_degrees,
+        D.foot_toe_back_z,
+        D.foot_collar_axial_width,
+    )
+    fused = stem.union(rod).union(right_foot).union(left_foot)
+    return {
+        "fused": fused,
+        "stem": stem,
+        "rod": rod,
+        "right-foot": right_foot,
+        "left-foot": left_foot,
+    }
 
 
 def make_bearing_block() -> cq.Workplane:
@@ -540,9 +684,46 @@ def load_archived_components() -> dict[str, object]:
         "wing_mesh": wing_mesh,
         "body_shape": body_shape,
         "wing_shape": wing_shape,
+        "wing_source_label": "archived free wing",
         "body_layout_translation": body_layout_translation,
         "wing_layout_translation": wing_layout_translation,
     }
+
+
+def with_active_free_wing(
+    archived: dict[str, object],
+    active_wing_local: cq.Shape,
+    *,
+    source_label: str,
+) -> dict[str, object]:
+    """Replace the archived reference wing with an approved aligned concept wing."""
+
+    active_wing = active_wing_local.translate(tuple(BIRD_SHIFT))
+    if not active_wing.isValid() or len(active_wing.Solids()) != 1:
+        raise AssertionError(("active free wing", active_wing.isValid(), len(active_wing.Solids())))
+    active_mesh = cq_mesh(active_wing, tolerance=0.04)
+    # CadQuery tessellation duplicates seam vertices.  Trimesh's validated
+    # processing merges those coincident vertices before mesh integrity is
+    # assessed; the authoritative interference sweep still uses the BRep.
+    active_mesh.process(validate=True)
+    if (
+        not active_mesh.is_watertight
+        or not active_mesh.is_volume
+        or active_mesh.body_count != 1
+    ):
+        raise AssertionError(
+            (
+                "active free-wing mesh",
+                active_mesh.is_watertight,
+                active_mesh.is_volume,
+                active_mesh.body_count,
+            )
+        )
+    result = dict(archived)
+    result["wing_shape"] = active_wing
+    result["wing_mesh"] = active_mesh
+    result["wing_source_label"] = source_label
+    return result
 
 
 def rotate_about_foot(mesh: tm.Trimesh, degrees: float) -> tm.Trimesh:
@@ -576,6 +757,122 @@ def free_wing_pose(mesh: tm.Trimesh, body_degrees: float) -> tm.Trimesh:
     # Gravity-referenced wing: the shoulder center follows the body, but wing
     # absolute angle remains constant.  No body rotation is applied here.
     return translated(mesh, shoulder_position(body_degrees) - SHOULDER_NEUTRAL)
+
+
+def sample_carrier_to_wing_clearance(
+    parts: dict[str, cq.Workplane],
+    wing_shape: cq.Shape,
+) -> dict[str, float | int]:
+    """Dense fail-closed clearance sweep across the provisional ±15° stop range."""
+
+    sample_count = 61
+    angles = np.linspace(-D.internal_stop_degrees, D.internal_stop_degrees, sample_count)
+    carrier = solid(parts["carrier"])
+    visible_features = solid(parts["foot_features"])
+    carrier_static_box = carrier.BoundingBox()
+    feature_static_box = visible_features.BoundingBox()
+    wing_static_box = wing_shape.BoundingBox()
+    carrier_clearances: list[tuple[float, float]] = []
+    feature_clearances: list[tuple[float, float]] = []
+    carrier_overlaps: list[tuple[float, float]] = []
+    feature_overlaps: list[tuple[float, float]] = []
+
+    for sample_index, raw_angle in enumerate(angles, start=1):
+        angle = float(raw_angle)
+        shoulder = shoulder_position(angle)
+        delta = shoulder - SHOULDER_NEUTRAL
+        wing_pose = wing_shape.translate(tuple(delta))
+        carrier_pose = carrier.rotate((0, 0, 0), (0, 0, 1), angle)
+        feature_pose = visible_features.rotate((0, 0, 0), (0, 0, 1), angle)
+        carrier_box = carrier_pose.BoundingBox()
+        feature_box = feature_pose.BoundingBox()
+        wing_box = wing_pose.BoundingBox()
+
+        def box_separation(first: cq.BoundBox, second: cq.BoundBox) -> float:
+            dx = max(first.xmin - second.xmax, second.xmin - first.xmax, 0.0)
+            dy = max(first.ymin - second.ymax, second.ymin - first.ymax, 0.0)
+            dz = max(first.zmin - second.zmax, second.zmin - first.zmax, 0.0)
+            return float(math.sqrt(dx * dx + dy * dy + dz * dz))
+
+        carrier_lower_bound = box_separation(carrier_box, wing_box)
+        feature_lower_bound = box_separation(feature_box, wing_box)
+        if carrier_lower_bound > 0:
+            carrier_distance = carrier_lower_bound
+            carrier_overlap = 0.0
+        else:
+            carrier_distance = float(carrier_pose.distance(wing_pose))
+            carrier_overlap = (
+                0.0
+                if carrier_distance > 1e-6
+                else float(carrier_pose.intersect(wing_pose).Volume())
+            )
+        if feature_lower_bound > 0:
+            # AABB separation is a conservative lower bound.  Here the visible
+            # nub/toes sit in a front z plane, so this invariant proves they
+            # cannot hit the wing at any sampled XY pose.
+            feature_distance = feature_lower_bound
+            feature_overlap = 0.0
+        else:
+            feature_distance = float(feature_pose.distance(wing_pose))
+            feature_overlap = (
+                0.0
+                if feature_distance > 1e-6
+                else float(feature_pose.intersect(wing_pose).Volume())
+            )
+        carrier_clearances.append((carrier_distance, angle))
+        feature_clearances.append((feature_distance, angle))
+        carrier_overlaps.append((carrier_overlap, angle))
+        feature_overlaps.append((feature_overlap, angle))
+        if sample_index == 1 or sample_index % 10 == 0 or sample_index == sample_count:
+            print(
+                f"clearance sweep {sample_index:02d}/{sample_count}: body={angle:+.1f}° "
+                f"carrier={carrier_distance:.3f} mm visible={feature_distance:.3f} mm",
+                flush=True,
+            )
+
+    carrier_minimum, carrier_minimum_angle = min(carrier_clearances)
+    feature_minimum, feature_minimum_angle = min(feature_clearances)
+    carrier_maximum_overlap, carrier_overlap_angle = max(carrier_overlaps)
+    feature_maximum_overlap, feature_overlap_angle = max(feature_overlaps)
+    tolerance = 1e-6
+    if carrier_maximum_overlap > tolerance or feature_maximum_overlap > tolerance:
+        raise AssertionError(
+            (
+                "free-wing interference",
+                carrier_maximum_overlap,
+                carrier_overlap_angle,
+                feature_maximum_overlap,
+                feature_overlap_angle,
+            )
+        )
+    if carrier_minimum <= tolerance or feature_minimum <= tolerance:
+        raise AssertionError(
+            (
+                "non-positive free-wing clearance",
+                carrier_minimum,
+                carrier_minimum_angle,
+                feature_minimum,
+                feature_minimum_angle,
+            )
+        )
+    return {
+        "samples": sample_count,
+        "start-angle": float(angles[0]),
+        "end-angle": float(angles[-1]),
+        "step": float(angles[1] - angles[0]),
+        "carrier-minimum": carrier_minimum,
+        "carrier-minimum-angle": carrier_minimum_angle,
+        "features-minimum": feature_minimum,
+        "features-minimum-angle": feature_minimum_angle,
+        "carrier-maximum-overlap": carrier_maximum_overlap,
+        "features-maximum-overlap": feature_maximum_overlap,
+        "carrier-zmin": float(carrier_static_box.zmin),
+        "carrier-zmax": float(carrier_static_box.zmax),
+        "features-zmin": float(feature_static_box.zmin),
+        "features-zmax": float(feature_static_box.zmax),
+        "wing-zmin": float(wing_static_box.zmin),
+        "wing-zmax": float(wing_static_box.zmax),
+    }
 
 
 def moved_z(mesh: tm.Trimesh, offset: float) -> tm.Trimesh:
@@ -634,15 +931,15 @@ def common_axes(ax, *, front: bool = False) -> None:
     ax.set_axis_off()
     if front:
         ax.set_xlim(-68, 68)
-        ax.set_ylim(-65, 80)
+        ax.set_ylim(-65, 96)
         ax.set_zlim(-9, 22)
-        ax.set_box_aspect((136, 145, 31))
+        ax.set_box_aspect((136, 161, 31))
         ax.view_init(elev=90, azim=-90)
     else:
         ax.set_xlim(-68, 68)
-        ax.set_ylim(-65, 80)
+        ax.set_ylim(-65, 96)
         ax.set_zlim(-50, 24)
-        ax.set_box_aspect((136, 145, 74))
+        ax.set_box_aspect((136, 161, 74))
         ax.view_init(elev=68, azim=-90)
 
 
@@ -696,17 +993,23 @@ def render_assembled(
     fig.text(
         0.026,
         0.914,
-        "Archived 80 mm scale retained. Body is rigidly driven at base center; wing remains free on its shoulder bearing.",
+        "Archived body scale retained; approved +8% free wing remains independent on its shoulder bearing.",
         fontsize=10.5,
         color="#52646A",
     )
     notes = [
-        "1  local foot (-1.0, -28.5) translated exactly to base center (0, 0)",
-        "2  Ø5 × 8 mm axial rod + two Ø9.2 circular foot collars are coaxial*",
+        (
+            f"1  true local foot ({D.bird_foot_axis_local_x:.1f}, {D.bird_foot_axis_local_y:.1f}) "
+            "translated exactly to base center (0, 0)"
+        ),
+        (
+            f"2  compact Ø{D.foot_stick_diameter:g} × {D.foot_stick_axial_length:g} mm circular nub "
+            f"+ two Ø{D.foot_collar_outer_diameter:g} same-plane toe arcs are coaxial*"
+        ),
         "3  BODY + orange circular-foot carrier rotate rigidly with the SG90",
         "4  WING is separate and free on the original round Ø7 / Ø7.6 bearing",
         "5  round wing retainer leaves 0.55 mm no-clamp axial gap*",
-        "6  base center = bearing = body drive = servo shaft = rod/collar center",
+        "6  base center = bearing = body drive = servo shaft = circular-nub center",
     ]
     for index, note in enumerate(notes):
         fig.text(
@@ -718,6 +1021,104 @@ def render_assembled(
             bbox={"boxstyle": "round,pad=0.30", "facecolor": "white", "alpha": 0.90, "edgecolor": "#C9D0D0"},
         )
     fig.text(0.026, 0.10, "* PROVISIONAL — geometry-derived visualization, not print- or torque-validated", fontsize=10, color="#A13C32")
+    fig.savefig(path, dpi=150, facecolor=fig.get_facecolor())
+    plt.close(fig)
+
+
+def render_feet_closeup(
+    parts: dict[str, cq.Workplane],
+    clearance: dict[str, float | int],
+    path: Path,
+) -> None:
+    """Prove the corrected perch reads as a short circle with two tiny feet."""
+
+    roles = make_visible_foot_feature_components()
+    fig = plt.figure(figsize=(12, 7), dpi=150, facecolor="#F5F3EE")
+    views = [
+        ("BIRD-FACING VIEW\nBASICALLY A CIRCLE", 90, -90),
+        ("OBLIQUE VIEW\nTWO LITTLE TOES HUG THE NUB", 24, -58),
+    ]
+    for index, (title, elev, azim) in enumerate(views, start=1):
+        ax = fig.add_subplot(1, 2, index, projection="3d", facecolor="#F5F3EE")
+        ax.set_proj_type("ortho")
+        ax.set_xlim(-5.2, 5.2)
+        ax.set_ylim(-5.2, 5.2)
+        ax.set_zlim(14.4, 18.5)
+        ax.set_box_aspect((10.4, 10.4, 4.1))
+        ax.view_init(elev=elev, azim=azim)
+        ax.set_axis_off()
+        add_mesh(ax, cq_mesh(roles["stem"]), "#C97520", 0.72)
+        add_mesh(ax, cq_mesh(roles["rod"]), "#82552D", 1.0)
+        add_mesh(ax, cq_mesh(roles["right-foot"]), "#E69B22", 1.0)
+        add_mesh(ax, cq_mesh(roles["left-foot"]), "#F4C43B", 1.0)
+        ax.scatter(
+            [D.foot_axis_x],
+            [D.foot_axis_y],
+            [D.foot_stick_front_z + 0.02],
+            s=54,
+            c=COLORS["axis"],
+            marker="+",
+            linewidths=1.6,
+            depthshade=False,
+        )
+        ax.set_title(title, fontsize=10.5, weight="bold", color="#17333B", pad=3)
+
+    wing_front_z = float(clearance["wing-zmax"])
+    projection = D.foot_stick_front_z - wing_front_z
+    axial_gap = D.foot_toe_back_z - wing_front_z
+    toe_angle_gap = D.left_toe_start_degrees - D.right_toe_end_degrees
+    fig.text(
+        0.03,
+        0.95,
+        "COMPACT CIRCULAR FEET — COAXIAL FOOT/DRIVE DETAIL",
+        fontsize=19,
+        weight="bold",
+        color="#17333B",
+    )
+    fig.text(
+        0.03,
+        0.905,
+        "Colors separate fused geometry roles for inspection; all centers remain on the exact servo/base axis.",
+        fontsize=10.2,
+        color="#52646A",
+    )
+    notes = [
+        f"circular nub: Ø{D.foot_stick_diameter:.1f} × {D.foot_stick_axial_length:.1f} mm",
+        (
+            f"two same-plane toe arcs: Ø{D.foot_collar_outer_diameter:.1f} / "
+            f"Ø{D.foot_collar_inner_diameter:.1f} × {D.foot_collar_axial_width:.1f} mm"
+        ),
+        f"toe separation at top: {toe_angle_gap:.0f}°; each toe spans 55°",
+        f"whole visible feature: z{D.foot_toe_back_z:.2f}–{D.foot_stick_front_z:.2f}; wing front z{wing_front_z:.2f}",
+        f"axial wing gap: {axial_gap:.1f} mm; total projection beyond wing front: {projection:.1f} mm",
+        (
+            f"free-wing sweep: {int(clearance['samples'])} samples over ±{D.internal_stop_degrees:.0f}°; "
+            f"minimum visible-feature clearance {float(clearance['features-minimum']):.2f} mm"
+        ),
+        "front projection: one small concentric circle, not a bar or stalk",
+    ]
+    for index, note in enumerate(notes):
+        fig.text(
+            0.03,
+            0.80 - index * 0.052,
+            note,
+            fontsize=9.5,
+            color="#243A42",
+            bbox={
+                "boxstyle": "round,pad=0.28",
+                "facecolor": "white",
+                "alpha": 0.91,
+                "edgecolor": "#C9D0D0",
+            },
+        )
+    fig.text(
+        0.03,
+        0.07,
+        "* PROVISIONAL — visual proportions require Ian review and a physical print-fit check",
+        fontsize=10,
+        color="#A13C32",
+    )
+    fig.subplots_adjust(left=0.34, right=0.99, top=0.86, bottom=0.08, wspace=0.02)
     fig.savefig(path, dpi=150, facecolor=fig.get_facecolor())
     plt.close(fig)
 
@@ -761,7 +1162,7 @@ def render_motion(
         # The annotation arrow terminates on the exact base/servo/foot center.
         ax.annotate(
             "BASE / SERVO / FOOT AXIS\n(0.000, 0.000) mm",
-            xy=(0.5, 65 / 145),
+            xy=(0.5, 65 / 161),
             xycoords=ax.transAxes,
             xytext=(0.5, 0.06),
             textcoords=ax.transAxes,
@@ -796,7 +1197,11 @@ def render_motion(
     plt.close(fig)
 
 
-def render_section(parts: dict[str, cq.Workplane], path: Path) -> None:
+def render_section(
+    parts: dict[str, cq.Workplane],
+    clearance: dict[str, float | int],
+    path: Path,
+) -> None:
     fig = plt.figure(figsize=(15, 8), dpi=150, facecolor="#F5F3EE")
     ax = fig.add_axes([0.61, 0.06, 0.37, 0.84], projection="3d", facecolor="#F5F3EE")
     ax.set_proj_type("ortho")
@@ -861,7 +1266,17 @@ def render_section(parts: dict[str, cq.Workplane], path: Path) -> None:
     fig.text(0.026, 0.914, "Right: base-center body drive. Middle: independent round shoulder bearing and no-clamp retainer.", fontsize=10.5, color="#52646A")
     notes = [
         "BODY DRIVEN",
-        "Base center / bearing / Ø7 body shaft / rod + collars / SG90: 0.000 mm offset",
+        "Base center / bearing / Ø7 body shaft / round nub + toe arcs / SG90: 0.000 mm offset",
+        (
+            f"Entire carrier clears wing by ≥{float(clearance['carrier-minimum']):.2f} mm; "
+            f"visible nub/toes by ≥{float(clearance['features-minimum']):.2f} mm "
+            f"({int(clearance['samples'])} poses over ±{D.internal_stop_degrees:.0f}°)"
+        ),
+        (
+            f"Visible nub/toes z{D.foot_toe_back_z:.1f}–{D.foot_stick_front_z:.1f}; "
+            f"wing front z{float(clearance['wing-zmax']):.2f}; axial gap "
+            f"{D.foot_toe_back_z - float(clearance['wing-zmax']):.2f} mm"
+        ),
         "Foot D-key carries servo torque; Ø2.9 pilot receives retention screw",
         "Foot drive cup uses separate Ø3.4 pass-through + Ø5.8 counterbore*",
         "WING FREE",
@@ -874,8 +1289,8 @@ def render_section(parts: dict[str, cq.Workplane], path: Path) -> None:
             0.026,
             0.82 - index * 0.072,
             note,
-            fontsize=9.5 if index not in (0, 4) else 10.5,
-            weight="bold" if index in (0, 4) else "normal",
+            fontsize=9.3 if index not in (0, 6) else 10.5,
+            weight="bold" if index in (0, 6) else "normal",
             color="#243A42",
             bbox={"boxstyle": "round,pad=0.28", "facecolor": "white", "alpha": 0.91, "edgecolor": "#C9D0D0"},
         )
@@ -894,9 +1309,9 @@ def render_exploded(
     ax = fig.add_axes([0.31, 0.03, 0.67, 0.91], projection="3d", facecolor="#F5F3EE")
     ax.set_proj_type("ortho")
     ax.set_xlim(-66, 66)
-    ax.set_ylim(-65, 80)
+    ax.set_ylim(-65, 96)
     ax.set_zlim(-82, 58)
-    ax.set_box_aspect((132, 145, 140))
+    ax.set_box_aspect((132, 161, 140))
     ax.view_init(elev=32, azim=-62)
     ax.set_axis_off()
     add_mesh(ax, moved_z(wing, 34.0), COLORS["wing"], 0.98)
@@ -913,11 +1328,11 @@ def render_exploded(
     add_mesh(ax, moved_z(cq_mesh(parts["servo"]), -42.0), COLORS["servo"], 0.82)
 
     fig.text(0.026, 0.95, "BODY DRIVE + FREE WING — EXPLODED", fontsize=20, weight="bold", color="#17333B")
-    fig.text(0.026, 0.914, "Archived body and wing remain separate at original 80 mm scale; exploded offsets are illustrative.", fontsize=10.5, color="#52646A")
+    fig.text(0.026, 0.914, "Archived body + approved +8% free wing remain separate; exploded offsets are illustrative.", fontsize=10.5, color="#52646A")
     notes = [
-        "1  WING FREE: separate archived wing + round retainer/screw",
+        "1  WING FREE: separate approved +8% wing + round retainer/screw",
         "2  BODY DRIVEN: separate archived body rigidly joined at feet",
-        "3  short coaxial rod + two circular foot collars / Ø7 drive shaft",
+        "3  ultra-thin coaxial round nub + two circular toe arcs / Ø7 drive shaft",
         "4  stationary base-center bearing and root support",
         "5  D-keyed body drive cup with Ø3.4 clearance + counterbore",
         "6  one-orientation foot adapter + SG90 horn",
@@ -937,11 +1352,16 @@ def render_exploded(
     plt.close(fig)
 
 
-def validate_and_export(parts: dict[str, cq.Workplane], archived: dict[str, object]) -> None:
+def validate_and_export(
+    parts: dict[str, cq.Workplane],
+    archived: dict[str, object],
+    clearance: dict[str, float | int],
+) -> None:
     body_mesh = archived["body_mesh"]
     wing_mesh = archived["wing_mesh"]
     body_shape = archived["body_shape"]
     wing_shape = archived["wing_shape"]
+    wing_source_label = str(archived.get("wing_source_label", "active free wing"))
     if not isinstance(body_mesh, tm.Trimesh) or not isinstance(wing_mesh, tm.Trimesh):
         raise TypeError("archived component mesh type")
     if not isinstance(body_shape, cq.Shape) or not isinstance(wing_shape, cq.Shape):
@@ -985,6 +1405,10 @@ def validate_and_export(parts: dict[str, cq.Workplane], archived: dict[str, obje
     cup = solid(parts["cup"])
     adapter = solid(parts["adapter"])
     horn = solid(parts["horn"])
+    carrier_box = carrier.BoundingBox()
+    wing_box = wing_shape.BoundingBox()
+    stem_front_z = D.foot_stick_front_z - D.foot_stem_front_setback
+    carrier_body_attachment = carrier.intersect(body_shape).Volume()
     carrier_bearing = carrier.intersect(bearing).Volume()
     bearing_cup = bearing.intersect(cup).Volume()
     cup_adapter = cup.intersect(adapter).Volume()
@@ -997,6 +1421,24 @@ def validate_and_export(parts: dict[str, cq.Workplane], archived: dict[str, obje
     }.items():
         if value > 1e-6:
             raise AssertionError((name, value))
+    if carrier_body_attachment <= 1.0:
+        raise AssertionError(("carrier/body attachment overlap", carrier_body_attachment))
+    if float(clearance["carrier-minimum"]) + 1e-6 < D.minimum_free_wing_clearance:
+        raise AssertionError(
+            (
+                "carrier/free-wing clearance below constraint",
+                clearance["carrier-minimum"],
+                D.minimum_free_wing_clearance,
+            )
+        )
+    if float(clearance["features-minimum"]) + 1e-6 < D.minimum_free_wing_clearance:
+        raise AssertionError(
+            (
+                "visible foot/free-wing clearance below constraint",
+                clearance["features-minimum"],
+                D.minimum_free_wing_clearance,
+            )
+        )
 
     radial_clearance = (D.bearing_bore_diameter - D.shaft_diameter) / 2
     if abs(radial_clearance - 0.30) > 1e-9:
@@ -1005,20 +1447,44 @@ def validate_and_export(parts: dict[str, cq.Workplane], archived: dict[str, obje
         raise AssertionError("clearance hole must exceed receiving pilot")
     if D.render_motion_degrees > D.internal_stop_degrees:
         raise AssertionError("rendered motion exceeds stop envelope")
-    rear_collar_front = D.rear_foot_collar_back_z + D.foot_collar_axial_width
-    collar_axial_gap = D.front_foot_collar_back_z - rear_collar_front
-    if collar_axial_gap <= 0:
-        raise AssertionError("circular foot collars must be axially distinct")
-    collar_stem_overlap = (D.foot_stem_diameter - D.foot_collar_inner_diameter) / 2
-    if collar_stem_overlap <= 0:
-        raise AssertionError("circular foot collars must overlap the rigid stem")
+    toe_stem_overlap = (D.foot_stem_diameter - D.foot_collar_inner_diameter) / 2
+    if toe_stem_overlap <= 0:
+        raise AssertionError("circular toe arcs must overlap the rigid stem")
+    right_toe_span = D.right_toe_end_degrees - D.right_toe_start_degrees
+    left_toe_span = D.left_toe_end_degrees - D.left_toe_start_degrees
+    toe_angular_gap = D.left_toe_start_degrees - D.right_toe_end_degrees
+    if right_toe_span <= 0 or left_toe_span <= 0 or toe_angular_gap <= 0:
+        raise AssertionError((right_toe_span, left_toe_span, toe_angular_gap))
+    rod_projection = D.foot_stick_front_z - wing_box.zmax
+    rod_aspect = D.foot_stick_axial_length / D.foot_stick_diameter
+    rod_to_collar_radial_gap = (
+        D.foot_collar_inner_diameter - D.foot_stick_diameter
+    ) / 2
+    toe_front = D.foot_toe_back_z + D.foot_collar_axial_width
+    if not 0 < rod_projection <= 1.6 + 1e-9:
+        raise AssertionError(("rod projection", rod_projection))
+    if rod_aspect >= 1.0:
+        raise AssertionError(("rod must read as an end-on circle", rod_aspect))
+    if rod_to_collar_radial_gap <= 0:
+        raise AssertionError(("rod/collar radial gap", rod_to_collar_radial_gap))
+    if abs(D.foot_stick_front_z - toe_front) > 1e-9:
+        raise AssertionError(("nub and toe arcs must share one front plane", toe_front))
+    visible_axial_gap = D.foot_toe_back_z - wing_box.zmax
+    if visible_axial_gap + 1e-9 < D.minimum_free_wing_clearance:
+        raise AssertionError(
+            (
+                "visible foot axial gap below constraint",
+                visible_axial_gap,
+                D.minimum_free_wing_clearance,
+            )
+        )
 
     # Every item below must resolve to the exact geometric base center.
     coaxial_points = {
         "circular-base center": np.asarray((0.0, 0.0)),
         "stationary foot bearing": np.asarray((D.foot_axis_x, D.foot_axis_y)),
         "rigid body-drive shaft": np.asarray((D.foot_axis_x, D.foot_axis_y)),
-        "coaxial rod and circular foot collars": np.asarray((D.foot_axis_x, D.foot_axis_y)),
+        "round nub and circular toe arcs": np.asarray((D.foot_axis_x, D.foot_axis_y)),
         "drive cup / adapter / horn": np.asarray((D.foot_axis_x, D.foot_axis_y)),
         "SG90 output shaft": np.asarray((D.foot_axis_x, D.foot_axis_y)),
         "translated bird foot axis": np.asarray(
@@ -1077,10 +1543,10 @@ def validate_and_export(parts: dict[str, cq.Workplane], archived: dict[str, obje
 
     assembly = cq.Assembly(name="Canary circular-foot pivot concept")
     assembly.add(body_shape, name="BODY DRIVEN - archived body at original scale", color=cq.Color(1.0, 0.80, 0.03))
-    assembly.add(wing_shape, name="WING FREE - archived separate wing", color=cq.Color(0.93, 0.60, 0.03))
+    assembly.add(wing_shape, name=f"WING FREE - {wing_source_label}", color=cq.Color(0.93, 0.60, 0.03))
     assembly.add(solid(parts["free_wing_retainer"]), name="Round free-wing retainer - no key", color=cq.Color(0.66, 0.68, 0.72))
     assembly.add(solid(parts["free_wing_screw"]), name="Free-wing retention screw envelope", color=cq.Color(0.58, 0.60, 0.64))
-    assembly.add(carrier, name="Rigid body drive with coaxial rod and two circular foot collars", color=cq.Color(0.91, 0.48, 0.09))
+    assembly.add(carrier, name="Rigid body drive with coaxial nub and two circular toe arcs", color=cq.Color(0.91, 0.48, 0.09))
     assembly.add(bearing, name="Stationary enclosure bearing", color=cq.Color(0.77, 0.79, 0.76))
     assembly.add(solid(parts["deck"]), name="Enclosure top proxy", color=cq.Color(0.80, 0.81, 0.78, 0.25))
     assembly.add(cup, name="D-keyed screw-retained drive cup", color=cq.Color(0.88, 0.29, 0.13))
@@ -1098,9 +1564,9 @@ def validate_and_export(parts: dict[str, cq.Workplane], archived: dict[str, obje
         [
             f"- STEP re-import: valid={imported.isValid()}, solids={len(imported.Solids())}",
             f"- Archived body.stl inverse-aligned: watertight={body_mesh.is_watertight}, bodies={body_mesh.body_count}, extents={body_mesh.extents[0]:.3f} × {body_mesh.extents[1]:.3f} × {body_mesh.extents[2]:.3f} mm",
-            f"- Archived wing.stl inverse-aligned: watertight={wing_mesh.is_watertight}, bodies={wing_mesh.body_count}, extents={wing_mesh.extents[0]:.3f} × {wing_mesh.extents[1]:.3f} × {wing_mesh.extents[2]:.3f} mm",
-            "- Kinematics use separate body.stl and wing.stl meshes; their print-layout transforms are explicitly inverted from work/pivot.py.",
-            "- Bird scale is unchanged from the archived approximately 80 mm-tall release.",
+            f"- {wing_source_label}: watertight={wing_mesh.is_watertight}, bodies={wing_mesh.body_count}, extents={wing_mesh.extents[0]:.3f} × {wing_mesh.extents[1]:.3f} × {wing_mesh.extents[2]:.3f} mm",
+            "- Kinematics keep separate body and free-wing shapes; the active wing is aligned to the unchanged archived shoulder center.",
+            "- Archived bird body scale is unchanged; the active free-wing face is uniformly enlarged by 8% in-plane.",
             "",
             "ZERO-OVERLAP CHECKS (assembled nominal geometry)",
             f"- moving carrier ↔ stationary bearing: {carrier_bearing:.6f} mm³",
@@ -1108,11 +1574,12 @@ def validate_and_export(parts: dict[str, cq.Workplane], archived: dict[str, obje
             f"- drive cup ↔ adapter: {cup_adapter:.6f} mm³",
             f"- adapter ↔ horn: {adapter_horn:.6f} mm³",
             "- Result: no unintended overlap in the checked coaxial stack.",
-            "- The carrier intentionally overlaps the archived bird attachment zone; final pockets/fusion are unresolved.",
+            f"- Intended hidden diagonal carrier bridge ↔ body overlap: {carrier_body_attachment:.6f} mm³.",
+            "- The bridge establishes a positive modeled body attachment; final pocket, fastener, and print strategy remain unresolved.",
             "",
             "COAXIALITY — ALL REFERENCED TO CIRCULAR-BASE CENTER (0, 0)",
             *[f"- {name}: offset={value:.3f} mm" for name, value in coaxial_offsets.items()],
-            "- Result: circular rod/collar center, foot pivot, bearing, body drive, drive cup, horn, SG90 shaft, and base center are one line.",
+            "- Result: round-nub/toe center, foot pivot, bearing, body drive, drive cup, horn, SG90 shaft, and base center are one line.",
             "",
             "BODY-DRIVEN / WING-FREE KINEMATICS",
             f"- Bird local foot axis ({D.bird_foot_axis_local_x:.3f}, {D.bird_foot_axis_local_y:.3f}) is translated by ({BIRD_SHIFT[0]:.3f}, {BIRD_SHIFT[1]:.3f}) mm to base center.",
@@ -1128,6 +1595,39 @@ def validate_and_export(parts: dict[str, cq.Workplane], archived: dict[str, obje
             "- BODY is rigidly keyed to the foot drive and follows the SG90.",
             "- WING receives pure shoulder translation only; it is not rotated by the body/servo transform.",
             "",
+            "DENSE CARRIER / ROUND-NUB / TOE-ARC ↔ FREE-WING CLEARANCE",
+            f"- Required minimum modeled clearance: {D.minimum_free_wing_clearance:.3f} mm.",
+            f"- Entire driven carrier z extent: {carrier_box.zmin:.3f} to {carrier_box.zmax:.3f} mm.",
+            f"- Hidden concentric stem z extent: {D.foot_stem_back_z:.3f} to {stem_front_z:.3f} mm.",
+            f"- Visible circular nub/toe plane z extent: {D.foot_toe_back_z:.3f} to {D.foot_stick_front_z:.3f} mm.",
+            f"- Active free-wing z extent: {wing_box.zmin:.3f} to {wing_box.zmax:.3f} mm.",
+            f"- Visible foot plane axial gap beyond wing front: {visible_axial_gap:.3f} mm.",
+            (
+                f"- Dense clearance sweep: {int(clearance['samples'])} samples from "
+                f"{float(clearance['start-angle']):+.1f}° to {float(clearance['end-angle']):+.1f}° "
+                f"in {float(clearance['step']):.1f}° increments."
+            ),
+            "- Method: conservative AABB separation when disjoint; exact OCC distance and Boolean overlap when bounding boxes overlap.",
+            (
+                f"- Entire rigid carrier minimum clearance to free wing: "
+                f"{float(clearance['carrier-minimum']):.3f} mm at body="
+                f"{float(clearance['carrier-minimum-angle']):+.1f}°."
+            ),
+            (
+                f"- Visible round nub + two toe arcs minimum clearance to free wing: "
+                f"{float(clearance['features-minimum']):.3f} mm at body="
+                f"{float(clearance['features-minimum-angle']):+.1f}°."
+            ),
+            (
+                f"- Maximum carrier/wing overlap: "
+                f"{float(clearance['carrier-maximum-overlap']):.6f} mm³."
+            ),
+            (
+                f"- Maximum visible-feature/wing overlap: "
+                f"{float(clearance['features-maximum-overlap']):.6f} mm³."
+            ),
+            "- Result: the compact carrier/nub/toe arcs do not hit the free wing anywhere in the sampled ±15° stop range.",
+            "",
             "FREE WING BEARING / RETENTION",
             f"- Original round wing shaft / body bore: Ø{D.shaft_diameter:.2f} / Ø{D.bearing_bore_diameter:.2f} mm",
             f"- Nominal shoulder radial clearance: {radial_clearance:.2f} mm/side",
@@ -1140,11 +1640,19 @@ def validate_and_export(parts: dict[str, cq.Workplane], archived: dict[str, obje
             "PROVISIONAL BODY-DRIVE PRESENTATION",
             f"- Body motion rendered: ±{D.render_motion_degrees:.1f}°",
             f"- Internal stop envelope: ±{D.internal_stop_degrees:.1f}°",
-            f"- Front coaxial rod segment: Ø{D.foot_stick_diameter:.2f} × {D.foot_stick_axial_length:.2f} mm axial length",
-            f"- Rod projection beyond archived bird front: {D.foot_stick_front_z - 16.6:.2f} mm",
-            f"- Two circular foot collars: Ø{D.foot_collar_outer_diameter:.2f} outer / Ø{D.foot_collar_inner_diameter:.2f} inner × {D.foot_collar_axial_width:.2f} mm each",
-            f"- Foot collar back faces: z={D.rear_foot_collar_back_z:.2f} and {D.front_foot_collar_back_z:.2f} mm; clear axial separation={collar_axial_gap:.2f} mm",
-            f"- Hidden concentric carrier stem: Ø{D.foot_stem_diameter:.2f} mm; radial collar overlap={collar_stem_overlap:.2f} mm",
+            f"- Front coaxial circular nub: Ø{D.foot_stick_diameter:.2f} × {D.foot_stick_axial_length:.2f} mm axial thickness",
+            f"- Nub front projection beyond active wing front: {rod_projection:.2f} mm",
+            f"- Rod length/diameter ratio: {rod_aspect:.2f}; it is shorter than its diameter and reads end-on as a circle.",
+            f"- Two same-plane circular toe arcs: Ø{D.foot_collar_outer_diameter:.2f} outer / Ø{D.foot_collar_inner_diameter:.2f} inner × {D.foot_collar_axial_width:.2f} mm axial thickness each",
+            f"- Toe angular spans / top separation: {right_toe_span:.1f}° and {left_toe_span:.1f}° / {toe_angular_gap:.1f}°.",
+            f"- Nub and toe arcs occupy the same z={D.foot_toe_back_z:.2f} to {toe_front:.2f} mm front plane.",
+            f"- Nub-to-toe radial clearance: {rod_to_collar_radial_gap:.2f} mm/side; toes fuse to the hidden Ø{D.foot_stem_diameter:.2f} stem.",
+            f"- Hidden concentric carrier stem: Ø{D.foot_stem_diameter:.2f} mm; radial toe overlap={toe_stem_overlap:.2f} mm",
+            (
+                f"- Hidden body bridge: {D.body_bridge_width:.2f} mm capsule to "
+                f"({D.body_bridge_anchor_x:.2f}, {D.body_bridge_anchor_y:.2f}) mm × "
+                f"{D.body_bridge_thickness:.2f} mm axial thickness."
+            ),
             "- No long external stalk is present.",
             f"- Circular base proxy: Ø{D.enclosure_diameter:.1f} mm, centered on the drive axis; size is an electronics-packaging placeholder, not a bird-fit boundary.",
             "- The bird intentionally may overhang the base; it was not scaled to fit the disk.",
@@ -1185,8 +1693,10 @@ def validate_and_export(parts: dict[str, cq.Workplane], archived: dict[str, obje
 
 
 def main() -> None:
+    foot_roles = make_visible_foot_feature_components()
     parts = {
         "carrier": make_carrier(),
+        "foot_features": foot_roles["fused"],
         "bearing": make_bearing_block(),
         "cup": make_drive_cup(),
         "adapter": make_adapter(),
@@ -1199,14 +1709,22 @@ def main() -> None:
         "shoulder_body_bearing": make_shoulder_body_bearing_proxy(),
         "shoulder_wing_shaft": make_shoulder_wing_shaft_proxy(),
     }
-    archived = load_archived_components()
+    archived = with_active_free_wing(
+        load_archived_components(),
+        make_larger_wing(include_foot_sweep_relief=False),
+        source_label="approved +8% full-profile free-wing concept (no relief)",
+    )
     body = archived["body_mesh"]
     wing = archived["wing_mesh"]
     assert isinstance(body, tm.Trimesh) and isinstance(wing, tm.Trimesh)
-    validate_and_export(parts, archived)
+    wing_shape = archived["wing_shape"]
+    assert isinstance(wing_shape, cq.Shape)
+    clearance = sample_carrier_to_wing_clearance(parts, wing_shape)
+    validate_and_export(parts, archived, clearance)
     render_assembled(parts, body, wing, OUT / "foot-pivot-assembled.png")
+    render_feet_closeup(parts, clearance, OUT / "foot-pivot-feet-closeup.png")
     render_motion(parts, body, wing, OUT / "foot-pivot-motion.png")
-    render_section(parts, OUT / "foot-pivot-section.png")
+    render_section(parts, clearance, OUT / "foot-pivot-section.png")
     render_exploded(parts, body, wing, OUT / "foot-pivot-exploded.png")
     print("wrote foot-pivot concept outputs to", OUT)
 

@@ -1,11 +1,11 @@
 # Live collaboration status
 
-Last updated: **2026-12-19 14:50 CST**
+Last updated: **2026-12-19 15:15 CST**
 
 ## Git state
 
 - Shared branch: `main`
-- Parent of the active checkpoint: `50f2ed2713182ca186f40748b9dc662c877d18e3`
+- Parent of the active checkpoint: `58bb440aa604466fd95d377b3b94e8c688ebce7c`
 - Remote: `hyperion-code/canary-servo-bird`
 - Verified concept checkpoints are integrated directly to `main`; draft pull
   requests are not part of the requested workflow.
@@ -24,16 +24,40 @@ Last updated: **2026-12-19 14:50 CST**
 - Keep the **wing** separate and gravity-referenced on the original round
   shoulder bearing. Its retainer must leave axial running clearance and must
   not key, clamp, or transmit servo torque to the wing.
-- The perch is a short circular rod along the rotation axis, not a horizontal
-  bar. Two small circular foot collars/claws wrap concentrically around it;
-  straight foot tabs are superseded.
+- The visible perch is a Ø5 × 1 mm almost end-on circular nub along the rotation
+  axis, with two same-plane Ø8/Ø5.4 × 1 mm toe/claw arcs around it. A hidden
+  6 mm-wide diagonal carrier bridge carries torque into the lower body. A
+  horizontal bar, long stalk, full axial collars, and straight foot tabs are
+  superseded.
+- The visible free-wing outline is uniformly 8% larger about its unchanged
+  shoulder center (+16.64% face area); its shaft, boss, and bearing hardware are
+  not scaled. The short foot pivot must remain outside its complete sweep.
 - Keep receiving/thread pilots slightly undersized and mating screw
   pass-throughs slightly oversized. The current provisional pivot pair is
   Ø2.9 / Ø3.4 mm.
 
+## True-foot / larger-wing checkpoint
+
+- The active free-wing outline is uniformly 8% larger about the unchanged
+  shoulder center. Mid-face planar area increases 16.64%; the Ø7 shaft, Ø19.1
+  boss, 4.8 mm face thickness, and body bearing remain unchanged.
+- The visible foot feature is a Ø5 × 1 mm end-on nub with two same-plane
+  Ø8/Ø5.4 × 1 mm toe arcs at `z=17.15–18.15 mm`. The enlarged wing's true front
+  is `z=16.613 mm`, leaving 0.537 mm axial separation.
+- A hidden 6 mm-wide, 1.8 mm-thick diagonal bridge joins the centered carrier to
+  the lower body so the body remains rigidly driven after the foot axis moved
+  below the wing silhouette.
+- The body rotates with the carrier; the free wing receives shoulder translation
+  only and remains at constant absolute angle. No notch, relief, key, or torque
+  path is added to the wing.
+- The fail-closed validation samples 61 body poses from −15° through +15° in
+  0.5° increments. Maximum carrier/wing and visible-feature/wing overlap are
+  both 0.000000 mm³; minimum distances are 0.659 mm for the complete carrier
+  and 0.550 mm for the visible nub/toes.
+
 ## Superseded published foot-axis checkpoint
 
-The following values describe commit `16a6bbd` and are being replaced by the
+The following values describe commit `16a6bbd` and were replaced by the
 true-foot/larger-wing pass. They remain listed only so parallel agents do not
 mistake those files for the active geometry.
 
@@ -109,11 +133,11 @@ mistake those files for the active geometry.
   Matplotlib/Pillow to avoid conflicting VTK distributions in the temporary
   environment.
 
-## Next checkpoint
+## Remaining physical validation
 
-Integrate the corrected foot-axis/body-drive/free-wing assembly with the Ø105
-enclosure, enlarge the free wing slightly without scaling its pivot hardware,
-and shorten/reshape the circular foot feature so a dense motion sweep proves it
-cannot contact the wing. Before print approval, measure the real USB adapter, populated
-SEN0678 height/cable exit, SG90/horn, selected screws, and power-distribution
-hardware, and plan fit/tolerance coupons.
+Before print approval, measure the real USB adapter, populated SEN0678
+height/cable exit, SG90/horn, selected screws, and power-distribution hardware.
+Print fit/tolerance coupons for the Ø2.9 mm receiving pilot, Ø3.4 mm pass-through,
+counterbore, bearing clearances, one-orientation adapter, and body/carrier
+attachment. Confirm actual mass, balance, acceleration, current draw, stops,
+wear, and fatigue on the assembled mechanism.

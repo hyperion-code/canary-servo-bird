@@ -8,14 +8,20 @@ the original coupled interpretation remains here as design history.
 
 - Keep the archived bird at its approximately 80 mm scale; it may overhang the
   enclosure.
-- Put the servo/body rotation axis at the geometric center of the circular base
-  and through the bird's feet.
+- Put the servo/body rotation axis at the geometric center of the Ø105 mm
+  circular base and through the bird's true local foot point `(-1, -43)`.
 - Rigidly drive the **body** at that foot axis.
 - Keep the **wing** separate and free on its original round shoulder bearing,
   retained axially with deliberate no-clamp running clearance.
-- Make the perch a short circular rod on the rotation axis, with two small
-  circular foot collars/claws around it. A horizontal bar or straight tabs are
+- Enlarge the complete visible wing outline uniformly by 8% about the unchanged
+  shoulder center without scaling its shaft, boss, or bearing hardware.
+- Make the visible perch an almost end-on circular nub on the rotation axis,
+  with two small same-plane circular toe/claw arcs around it. Carry body torque
+  through a hidden diagonal bridge from the centered carrier into the lower
+  body. A horizontal bar, long stalk, full axial collars, or straight tabs are
   not the requested geometry.
+- Keep the nub/pivot axially short and prove that the complete driven carrier
+  does not touch the enlarged free wing anywhere in the modeled travel.
 
 See [`Foot-pivot-revision.md`](Foot-pivot-revision.md) for the corrected
 kinematics, current provisional dimensions, renders, and checks.

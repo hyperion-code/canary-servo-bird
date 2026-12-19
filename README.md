@@ -13,15 +13,20 @@ the next servo-driven revision.
 - **Known issue:** the wing is intentionally removable when its key aligns with
   the insertion slot, so it can fall out at that angle.
 - **Current concept:** a screw-retained coaxial pivot, a one-orientation SG90
-  adapter, and a circular electronics enclosure, with geometry-derived renders.
-- **Active revision:** rotate the body about a short coaxial rod at its feet,
-  with two circular foot collars around the rod, while the separate wing stays
-  free on its original shoulder bearing.
+  adapter, and a Ø105 mm circular electronics enclosure, with geometry-derived
+  renders.
+- **Active revision:** rotate the body about the true local foot point
+  `(-1, -43)` at base center through a hidden carrier bridge. The visible perch
+  is a Ø5 × 1 mm front circular nub with two tiny same-plane toe arcs; the
+  separate wing remains free on its original shoulder bearing and its visible
+  outline is enlarged 8% without scaling the pivot hardware.
+- **Clearance rule:** the short foot pivot must remain outside the larger
+  free-wing envelope throughout the provisional ±15° body sweep.
 - **Visualization rule:** every 3D-model change must include a geometry-derived
   render or section before it is treated as approved.
 
-The archived release is complete. The servo/enclosure revision is a design
-brief, not yet a validated model.
+The archived release is complete. The servo/enclosure files are validated as a
+digital concept checkpoint, not as print-ready production CAD.
 
 ## Start here
 

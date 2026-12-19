@@ -11,7 +11,8 @@ preferred over generated concept art.
 | --- | --- | --- |
 | [Enclosure underside](enclosure-underside-concept.png) | Show SG90, Teensy/header-wire volume, SEN0678 vent zone, USB-C side opening, screw bosses, two wall keyholes, and two command-strip guides | Geometry/export, envelope checks, and wall-mount separation checks passed; hardware verification pending |
 | [Enclosure diameter comparison](enclosure-diameter-comparison.png) | Compare the previous Ø110 layout with the repacked Ø105 layout using the same electronics and cable envelopes | Ø105 preserves at least 3.00 mm modeled inner-wall margin; physical hardware pending |
-| [Foot-axis motion](foot-pivot-motion.png) | Show the body rotating ±12° about the centered foot axis while the separate wing stays gravity-referenced | Six printable meshes and STEP validate; torque, bird attachment, stops, and physical fit pending |
+| [Larger free wing](larger-wing-before-after.png) | Compare the archived wing with the full outline enlarged 8% about its unchanged shoulder center | Face area +16.64%; shaft, boss, and bearing hardware unchanged |
+| [Foot-axis motion](foot-pivot-motion.png) | Show the body rotating ±12° about the centered true-foot axis while the larger separate wing stays gravity-referenced | Dense 61-pose interference check and exports validate; torque, final attachment, stops, and physical fit pending |
 
 ## Proposed render legend
 
@@ -100,6 +101,7 @@ physical-print validation claim.
 ## Foot/perch pivot files
 
 - [Assembled foot-axis concept](foot-pivot-assembled.png)
+- [Circular nub/toe close-up](foot-pivot-feet-closeup.png)
 - [Three-position ±12° motion view](foot-pivot-motion.png)
 - [Bearing and fastener half-section](foot-pivot-section.png)
 - [Exploded assembly](foot-pivot-exploded.png)
@@ -109,16 +111,38 @@ physical-print validation claim.
   and wing retainer
 - Source: [`work/foot_pivot_concept.py`](../../work/foot_pivot_concept.py)
 
-This corrected pass translates the archived foot point `(-1.0, -28.5)` mm to
-the exact center of the base and SG90 axis. The body and circular-foot carrier
-rotate; the separate wing receives only the shoulder translation and remains at
-a constant gravity-referenced angle in the three-position proof. The perch is a
-short Ø5.0 × 8.0 mm coaxial rod, with two Ø9.2 OD / Ø5.2 ID × 2.0 mm annular
-foot collars separated axially by 2.0 mm. The front view therefore shows a
-circular rod/collar feature rather than a horizontal bar or straight tabs.
+This corrected pass translates the true local foot point `(-1.0, -43.0)` mm to
+the exact center of the Ø105 mm base and SG90 axis. The body and circular-foot
+carrier rotate; the separate wing receives only shoulder translation and stays
+at a constant gravity-referenced angle. A hidden 6 mm-wide diagonal bridge
+joins the centered carrier to the lower body. The visible perch is a provisional
+Ø5.0 × 1.0 mm circular nub with two same-plane Ø8.0 OD / Ø5.4 ID × 1.0 mm toe
+arcs. Its `z=17.15–18.15 mm` plane begins 0.537 mm ahead of the larger wing's
+true `z=16.613 mm` front limit, so it reads as little feet around a circle
+rather than a projecting stalk.
 
-All seven modeled axis references have 0.000 mm offset. At −12°, 0°, and +12°,
-the body/wing shoulder error and body/wing intersection are both zero; the wing
-retainer leaves a provisional 0.55 mm no-clamp gap. The enclosure bearing
-carries structural load; the SG90 does not. Motor adequacy, printed interfaces,
-body attachment, stops, wear, and physical fit remain unvalidated.
+All seven modeled axis references have 0.000 mm offset. The complete carrier and
+visible foot feature were checked against the larger free wing at 61 body poses
+from −15° through +15°. Both maximum overlap values are 0.000000 mm³; minimum
+clearances are 0.659 mm for the complete carrier and 0.550 mm for the visible
+nub/toes. At −12°, 0°, and +12°, shoulder error and body/wing intersection are
+zero; the wing retainer leaves a provisional 0.55 mm no-clamp gap. The enclosure
+bearing carries structural load; the SG90 does not. Motor adequacy, printed
+interfaces, final body attachment, stops, wear, and physical fit remain
+unvalidated.
+
+## Larger free-wing files
+
+- [Archived-versus-larger comparison](larger-wing-before-after.png)
+- [Body-drive/free-wing motion clearance](larger-wing-motion-clearance.png)
+- [Printable concept STL](larger-wing-free-concept.stl)
+- [Concept STEP](larger-wing-free-concept.step)
+- [Validation report](larger-wing-validation.txt)
+- Source: [`work/larger_wing_concept.py`](../../work/larger_wing_concept.py)
+
+The whole visible profile is scaled 1.08× around the unchanged shoulder center,
+raising its planar face area from 1042.631 to 1216.131 mm² (+16.64%). The Ø7
+shaft, Ø19.1 boss, 4.8 mm face thickness, lug, retainer axis, and body bearing
+remain unchanged. The standalone cross-check reports zero body/wing and compact
+nub/wing overlap across the same 61-pose ±15° sweep, with 0.659 mm minimum
+compact-nub distance. No notch, slot, relief, or forced wing angle is used.

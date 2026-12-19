@@ -5,7 +5,7 @@ Status: geometry-derived provisional concept; not approved for print.
 Generator: work/foot_pivot_concept.py
 
 SOLID / MESH EXPORT CHECKS
-- carrier: valid single solid; STL watertight=True, volume=True, bodies=1; bbox=18.006 × 18.000 × 32.803 mm
+- carrier: valid single solid; STL watertight=True, volume=True, bodies=1; bbox=18.006 × 19.501 × 29.153 mm
 - bearing-block: valid single solid; STL watertight=True, volume=True, bodies=1; bbox=24.007 × 24.000 × 8.006 mm
 - drive-cup: valid single solid; STL watertight=True, volume=True, bodies=1; bbox=14.004 × 14.000 × 4.404 mm
 - adapter: valid single solid; STL watertight=True, volume=True, bodies=1; bbox=14.000 × 10.000 × 3.802 mm
@@ -13,9 +13,9 @@ SOLID / MESH EXPORT CHECKS
 - wing-retainer: valid single solid; STL watertight=True, volume=True, bodies=1; bbox=12.004 × 12.000 × 1.604 mm
 - STEP re-import: valid=True, solids=12
 - Archived body.stl inverse-aligned: watertight=True, bodies=1, extents=52.047 × 79.999 × 11.200 mm
-- Archived wing.stl inverse-aligned: watertight=True, bodies=1, extents=25.551 × 52.369 × 16.150 mm
-- Kinematics use separate body.stl and wing.stl meshes; their print-layout transforms are explicitly inverted from work/pivot.py.
-- Bird scale is unchanged from the archived approximately 80 mm-tall release.
+- approved +8% full-profile free-wing concept (no relief): watertight=True, bodies=1, extents=27.595 × 56.557 × 16.150 mm
+- Kinematics keep separate body and free-wing shapes; the active wing is aligned to the unchanged archived shoulder center.
+- Archived bird body scale is unchanged; the active free-wing face is uniformly enlarged by 8% in-plane.
 
 ZERO-OVERLAP CHECKS (assembled nominal geometry)
 - moving carrier ↔ stationary bearing: 0.000000 mm³
@@ -23,26 +23,42 @@ ZERO-OVERLAP CHECKS (assembled nominal geometry)
 - drive cup ↔ adapter: 0.000000 mm³
 - adapter ↔ horn: 0.000000 mm³
 - Result: no unintended overlap in the checked coaxial stack.
-- The carrier intentionally overlaps the archived bird attachment zone; final pockets/fusion are unresolved.
+- Intended hidden diagonal carrier bridge ↔ body overlap: 38.945792 mm³.
+- The bridge establishes a positive modeled body attachment; final pocket, fastener, and print strategy remain unresolved.
 
 COAXIALITY — ALL REFERENCED TO CIRCULAR-BASE CENTER (0, 0)
 - circular-base center: offset=0.000 mm
 - stationary foot bearing: offset=0.000 mm
 - rigid body-drive shaft: offset=0.000 mm
-- coaxial rod and circular foot collars: offset=0.000 mm
+- round nub and circular toe arcs: offset=0.000 mm
 - drive cup / adapter / horn: offset=0.000 mm
 - SG90 output shaft: offset=0.000 mm
 - translated bird foot axis: offset=0.000 mm
-- Result: circular rod/collar center, foot pivot, bearing, body drive, drive cup, horn, SG90 shaft, and base center are one line.
+- Result: round-nub/toe center, foot pivot, bearing, body drive, drive cup, horn, SG90 shaft, and base center are one line.
 
 BODY-DRIVEN / WING-FREE KINEMATICS
-- Bird local foot axis (-1.000, -28.500) is translated by (1.000, 28.500) mm to base center.
-- Neutral shoulder center after translation: (-0.274117, 33.183240) mm
-- body=-12.0°: shoulder=(6.631057, 32.515099) mm; body/wing shoulder error=0.000000000 mm; body/wing intersection=0.000000 mm³; wing absolute angle=0.0°; relative wing angle=+12.0°
-- body=+0.0°: shoulder=(-0.274117, 33.183240) mm; body/wing shoulder error=0.000000000 mm; body/wing intersection=0.000000 mm³; wing absolute angle=0.0°; relative wing angle=+0.0°
-- body=+12.0°: shoulder=(-7.167310, 32.401114) mm; body/wing shoulder error=0.000000000 mm; body/wing intersection=0.000000 mm³; wing absolute angle=0.0°; relative wing angle=-12.0°
+- Bird local foot axis (-1.000, -43.000) is translated by (1.000, 43.000) mm to base center.
+- Neutral shoulder center after translation: (-0.274117, 47.683240) mm
+- body=-12.0°: shoulder=(9.645776, 46.698239) mm; body/wing shoulder error=0.000000000 mm; body/wing intersection=0.000000 mm³; wing absolute angle=0.0°; relative wing angle=+12.0°
+- body=+0.0°: shoulder=(-0.274117, 47.683240) mm; body/wing shoulder error=0.000000000 mm; body/wing intersection=0.000000 mm³; wing absolute angle=0.0°; relative wing angle=+0.0°
+- body=+12.0°: shoulder=(-10.182030, 46.584255) mm; body/wing shoulder error=0.000000000 mm; body/wing intersection=0.000000 mm³; wing absolute angle=0.0°; relative wing angle=-12.0°
 - BODY is rigidly keyed to the foot drive and follows the SG90.
 - WING receives pure shoulder translation only; it is not rotated by the body/servo transform.
+
+DENSE CARRIER / ROUND-NUB / TOE-ARC ↔ FREE-WING CLEARANCE
+- Required minimum modeled clearance: 0.500 mm.
+- Entire driven carrier z extent: -11.000 to 18.153 mm.
+- Hidden concentric stem z extent: 0.600 to 17.350 mm.
+- Visible circular nub/toe plane z extent: 17.150 to 18.150 mm.
+- Active free-wing z extent: 0.447 to 16.613 mm.
+- Visible foot plane axial gap beyond wing front: 0.537 mm.
+- Dense clearance sweep: 61 samples from -15.0° to +15.0° in 0.5° increments.
+- Method: conservative AABB separation when disjoint; exact OCC distance and Boolean overlap when bounding boxes overlap.
+- Entire rigid carrier minimum clearance to free wing: 0.659 mm at body=+15.0°.
+- Visible round nub + two toe arcs minimum clearance to free wing: 0.550 mm at body=-15.0°.
+- Maximum carrier/wing overlap: 0.000000 mm³.
+- Maximum visible-feature/wing overlap: 0.000000 mm³.
+- Result: the compact carrier/nub/toe arcs do not hit the free wing anywhere in the sampled ±15° stop range.
 
 FREE WING BEARING / RETENTION
 - Original round wing shaft / body bore: Ø7.00 / Ø7.60 mm
@@ -56,13 +72,17 @@ FREE WING BEARING / RETENTION
 PROVISIONAL BODY-DRIVE PRESENTATION
 - Body motion rendered: ±12.0°
 - Internal stop envelope: ±15.0°
-- Front coaxial rod segment: Ø5.00 × 8.00 mm axial length
-- Rod projection beyond archived bird front: 5.20 mm
-- Two circular foot collars: Ø9.20 outer / Ø5.20 inner × 2.00 mm each
-- Foot collar back faces: z=14.20 and 18.20 mm; clear axial separation=2.00 mm
-- Hidden concentric carrier stem: Ø5.40 mm; radial collar overlap=0.10 mm
+- Front coaxial circular nub: Ø5.00 × 1.00 mm axial thickness
+- Nub front projection beyond active wing front: 1.54 mm
+- Rod length/diameter ratio: 0.20; it is shorter than its diameter and reads end-on as a circle.
+- Two same-plane circular toe arcs: Ø8.00 outer / Ø5.40 inner × 1.00 mm axial thickness each
+- Toe angular spans / top separation: 55.0° and 55.0° / 20.0°.
+- Nub and toe arcs occupy the same z=17.15 to 18.15 mm front plane.
+- Nub-to-toe radial clearance: 0.20 mm/side; toes fuse to the hidden Ø5.60 stem.
+- Hidden concentric carrier stem: Ø5.60 mm; radial toe overlap=0.10 mm
+- Hidden body bridge: 6.00 mm capsule to (5.50, 7.50) mm × 1.80 mm axial thickness.
 - No long external stalk is present.
-- Circular base proxy: Ø110.0 mm, centered on the drive axis; size is an electronics-packaging placeholder, not a bird-fit boundary.
+- Circular base proxy: Ø105.0 mm, centered on the drive axis; size is an electronics-packaging placeholder, not a bird-fit boundary.
 - The bird intentionally may overhang the base; it was not scaled to fit the disk.
 
 FOOT BODY-DRIVE / FASTENER ROLES
@@ -83,10 +103,10 @@ FOOT BODY-DRIVE / FASTENER ROLES
 - The stationary enclosure bearing and root flange carry structural support; the SG90 does not.
 
 LOAD CONTEXT — NOT A MOTOR VALIDATION
-- Combined separate-mesh center of mass at neutral: (0.203, 29.020, 6.902) mm
-- Bird COM-to-foot-axis in-plane lever: 29.02 mm
-- Solid-PLA mass illustration at 1.24 g/cm³: 37.9 g
-- Corresponding static wall-plane gravity moment illustration: 0.0108 N·m
+- Combined separate-mesh center of mass at neutral: (0.248, 43.177, 7.093) mm
+- Bird COM-to-foot-axis in-plane lever: 43.18 mm
+- Solid-PLA mass illustration at 1.24 g/cm³: 39.0 g
+- Corresponding static wall-plane gravity moment illustration: 0.0165 N·m
 - Horizontal mounting has approximately zero gravity moment about the vertical servo axis.
 - Actual mass/infill, acceleration, duty cycle, backlash, friction, stops, and SG90 torque require measurement.
 

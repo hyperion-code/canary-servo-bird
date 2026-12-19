@@ -21,10 +21,10 @@
   preserving practical component and wire clearances.
 - Make the visible free-wing face slightly larger without scaling its pivot
   hardware, and keep the foot pivot out of the wing's full swept volume.
-- Make the perch a short circular rod running front-to-back on the rotation
-  axis, with two small circular foot collars/claws wrapped concentrically around
-  it. Its end must be circular in the bird-facing view; do not use a horizontal
-  bar or straight foot tabs.
+- Make the perch an almost end-on circular nub running front-to-back on the
+  rotation axis, with two small same-plane circular toe/claw arcs wrapped
+  concentrically around it. Its end must be circular in the bird-facing view;
+  do not use a long stalk, horizontal bar, full axial collars, or straight tabs.
 - Keep the wing screw-retained; use a non-radially-symmetric drive adapter so
   torque is geometric and the adapter cannot be inserted in multiple rotations.
 - Use slightly undersized receiving/thread pilots and slightly oversized
@@ -56,10 +56,11 @@
 - The first horizontal-perch/rigid-wing render is superseded. The corrected
   assembled/motion/section/exploded set now has the body driven, the wing
   gravity-referenced and free, and the motor/foot axis exactly at base center.
-- The current foot feature is a provisional Ø5.0 × 8.0 mm coaxial rod plus two
-  Ø9.2 OD / Ø5.2 ID × 2.0 mm annular foot collars with 2.0 mm clear axial
-  separation. Seven center references report 0.000 mm offset; the three motion
-  poses report zero shoulder error and zero body/wing intersection.
+- The active foot feature is a provisional Ø5.0 × 1.0 mm almost end-on circular
+  nub plus two same-plane Ø8.0 OD / Ø5.4 ID × 1.0 mm toe arcs. The visible plane
+  spans `z=17.15–18.15 mm`, 0.537 mm ahead of the enlarged wing's true front.
+  A hidden 6 mm-wide diagonal bridge gives the centered carrier a rigid lower-
+  body torque path; it does not cross the free shoulder bearing.
 - The archived bird remains at its approximately 80 mm scale and may overhang
   the base. The enclosure is now repacked to Ø105 × 40 mm; the bird is
   translated only. The corrected true-foot mapping moves local `(-1, -43)` to
@@ -69,11 +70,15 @@
   3.00 mm at the bosses, 3.29 mm at Teensy/wires, and 3.32 mm at SEN0678. All
   checked unintended overlaps are zero; top/bottom STLs are watertight single
   bodies and STEP re-import has 21 valid solids.
-- Ian next asked for a larger free wing and an even shorter, almost end-on
-  circular foot feature that remains clear of the wing throughout travel. The
-  earlier `(-1, -28.5)` point was inside the wing envelope, so it is superseded;
-  the true-foot `(-1, -43)` axis is the active mapping. Do not treat the current
-  Ø110 foot-pivot proxy render as the final integrated base view.
+- The larger free-wing checkpoint uniformly expands the complete visible
+  outline by 8% about its unchanged shoulder center (+16.64% planar face area)
+  while leaving the Ø7 shaft, Ø19.1 boss, 4.8 mm face thickness, and bearing
+  interface unchanged. It uses no notch, relief, or forced wing angle.
+- The earlier `(-1, -28.5)` point and Ø110 foot-pivot proxy are superseded. The
+  true-foot `(-1, -43)` axis, Ø105 base proxy, short nub/toes, and larger free
+  wing are integrated. A fail-closed 61-pose exact BRep sweep from −15° through
+  +15° reports 0.000000 mm³ maximum overlap, 0.659 mm complete-carrier minimum
+  clearance, and 0.550 mm visible-nub/toe minimum clearance.
 - The removable bottom now has two Ø8-entry/4.2-neck keyholes and two shallow
   18 × 46 mm command-strip guides, all clear of its four enclosure fasteners.
 - The enclosure sensor envelope now uses the official 32 × 22 × 1.6 mm SEN0678

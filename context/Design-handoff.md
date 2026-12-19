@@ -28,10 +28,17 @@ This is a starting point for visualization, not approved CAD:
 4. Keep the **wing free** on its original round shoulder bearing. Its round
    retainer leaves axial running clearance; no D-key, clamp, or servo torque
    path crosses that bearing.
-5. Put the SG90/body/foot axis at the geometric center of the circular base.
-   Use a short coaxial rod with circular foot collars rather than a horizontal
-   perch or straight tabs.
-6. Support the bird independently at the enclosure top so servo hardware is not
+5. Put the SG90/body/foot axis at the geometric center of the provisional
+   Ø105 mm circular base and map the bird's true local foot point `(-1, -43)`
+   onto it.
+6. Use a Ø5 × 1 mm almost end-on circular nub with two same-plane Ø8/Ø5.4 ×
+   1 mm toe arcs rather than a horizontal perch, long stalk, full axial collars,
+   or straight tabs. A hidden diagonal carrier bridge provides the rigid body
+   attachment.
+7. Enlarge the visible free-wing profile uniformly by 8% about the unchanged
+   shoulder center (+16.64% planar face area) without scaling its pivot hardware.
+   Keep the short driven foot pivot outside the wing's full modeled sweep.
+8. Support the bird independently at the enclosure top so servo hardware is not
    the structural support and the visible bird cannot rub the base.
 
 ## Open questions that must remain visible in renders
@@ -44,11 +51,12 @@ This is a starting point for visualization, not approved CAD:
 - What screw head diameter and depth should set the counterbore?
 - Which SG90 horn and hole pattern will be used?
 - What exact press-fit allowance, material, printer, and process are intended?
-- Does `STCC4` refer to a bare sensor or a particular breakout board, and what
-  are its exact dimensions and ventilation requirements?
+- Measure the identified DFRobot SEN0678 carrier's populated height,
+  Gravity-connector/cable exit, mounting features, and required airflow space.
 - What are the exact dimensions of the short USB micro-to-USB-C adapter?
-- What circular enclosure diameter, thickness, mounting orientation, and screw
-  size are desired?
+- The current packaging checkpoint is Ø105 × 40 mm. Confirm that envelope after
+  measuring the hardware, and select the final mounting orientation and screw
+  size.
 - What drywall screw-head and command-strip SKU should set the final bottom
   keyhole and placement-guide dimensions?
 - What wing travel and servo neutral angle are required?

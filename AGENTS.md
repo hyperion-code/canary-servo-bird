@@ -26,14 +26,19 @@
 ## Current mechanical direction
 
 - The newest motion direction places the servo axis at the geometric center of
-  the circular base and through the bird's feet. Rigidly key the body to that
-  drive, but keep the wing as a separate free-floating shoulder part retained
-  axially with running clearance. Never carry servo torque through or clamp the
-  wing bearing. The perch is a short circular rod running front-to-back on the
-  same axis, with two small circular foot collars/claws wrapped concentrically
-  around it. Its front projection is circular; a horizontal perch bar or
-  straight foot tabs are incorrect. Keep superseded concepts out of the live
-  gallery and label any retained artifacts as historical.
+  the Ø105 mm circular base and through the bird's true local foot point
+  `(-1, -43)`. Rigidly key the body to that drive through a hidden diagonal
+  carrier bridge, but keep the wing as a separate free-floating shoulder part
+  retained axially with running clearance. Never carry servo torque through or
+  clamp the wing bearing. The visible perch is an almost end-on circular nub
+  running front-to-back on that same axis, with two small same-plane circular
+  toe/claw arcs wrapped concentrically around it. Keep it axially short and
+  outside the full free-wing sweep. Its front projection is circular; a
+  horizontal perch bar, long stalk, full axial collars, or straight foot tabs
+  are incorrect. The current free-wing outline is uniformly 8% larger about
+  its unchanged shoulder center while its pivot hardware remains unscaled.
+  Keep superseded concepts out of the live gallery and label retained artifacts
+  as historical.
 - The archived bayonet joint deliberately releases when its key aligns with the
   slot. Replace that release behavior with a screw-retained coaxial pivot.
 - Treat the requested Ø2.9 mm axial feature as the thread-engaging pilot in the
