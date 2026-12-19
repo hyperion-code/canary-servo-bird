@@ -25,10 +25,10 @@ Sources: [DFRobot product page](https://www.dfrobot.com/product-3098.html),
 [DFRobot wiki](https://wiki.dfrobot.com/sen0678), and
 [official dimension drawing](https://dfimg.dfrobot.com/wiki/24074/SEN0678_gravity-stcc4-co2-sensor_dimension_V1.0.pdf).
 
-The current enclosure render predates this identification and uses a
-**30 × 22 × 6 mm** generic placeholder. That render remains valid only as
-design history; the next packaging render must use at least the official
-32 × 22 mm PCB outline plus a measured populated-height and cable keepout.
+The current Ø110 × 40 mm enclosure pass uses the official **32 × 22 × 1.6 mm**
+PCB outline plus a visibly provisional populated-height keepout. The actual
+populated height, Gravity connector/cable exit, and clamp geometry still require
+measurement before the carrier or ventilation layout can be finalized.
 
 **Concept rule:** expose the sensing and thermal-isolation region to airflow,
 provide a removable carrier strategy, and leave a cable-bend volume. Do not

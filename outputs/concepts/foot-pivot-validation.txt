@@ -5,13 +5,17 @@ Status: geometry-derived provisional concept; not approved for print.
 Generator: work/foot_pivot_concept.py
 
 SOLID / MESH EXPORT CHECKS
-- carrier: valid single solid; STL watertight=True, volume=True, bodies=1; bbox=42.009 × 18.000 × 30.454 mm
+- carrier: valid single solid; STL watertight=True, volume=True, bodies=1; bbox=18.006 × 18.000 × 32.803 mm
 - bearing-block: valid single solid; STL watertight=True, volume=True, bodies=1; bbox=24.007 × 24.000 × 8.006 mm
 - drive-cup: valid single solid; STL watertight=True, volume=True, bodies=1; bbox=14.004 × 14.000 × 4.404 mm
 - adapter: valid single solid; STL watertight=True, volume=True, bodies=1; bbox=14.000 × 10.000 × 3.802 mm
 - horn: valid single solid; STL watertight=True, volume=True, bodies=1; bbox=28.200 × 8.202 × 1.302 mm
-- STEP re-import: valid=True, solids=11
-- Archived folded mesh: watertight=True, bodies=2, volume=30590.724 mm³
+- wing-retainer: valid single solid; STL watertight=True, volume=True, bodies=1; bbox=12.004 × 12.000 × 1.604 mm
+- STEP re-import: valid=True, solids=12
+- Archived body.stl inverse-aligned: watertight=True, bodies=1, extents=52.047 × 79.999 × 11.200 mm
+- Archived wing.stl inverse-aligned: watertight=True, bodies=1, extents=25.551 × 52.369 × 16.150 mm
+- Kinematics use separate body.stl and wing.stl meshes; their print-layout transforms are explicitly inverted from work/pivot.py.
+- Bird scale is unchanged from the archived approximately 80 mm-tall release.
 
 ZERO-OVERLAP CHECKS (assembled nominal geometry)
 - moving carrier ↔ stationary bearing: 0.000000 mm³
@@ -21,18 +25,47 @@ ZERO-OVERLAP CHECKS (assembled nominal geometry)
 - Result: no unintended overlap in the checked coaxial stack.
 - The carrier intentionally overlaps the archived bird attachment zone; final pockets/fusion are unresolved.
 
-PROVISIONAL MOTION / PRESENTATION
-- Foot axis: (-1.00, -28.50) mm in archived bird XY, normal to the face
-- Rendered motion: ±12.0°
-- Internal stop envelope: ±15.0°
-- Perch: 42.00 × Ø4.50 mm
-- Two visible foot links: 5.50 mm long × 2.40 mm wide
-- No long external stalk is present.
-- The perch/carrier rotates with the bird in this first-pass interpretation.
-- The archived wing is passive; a screw-head/shaft proxy carries forward the prior retention intent.
-- The proxy does not rewrite or validate the archived bayonet geometry in this isolated concept.
+COAXIALITY — ALL REFERENCED TO CIRCULAR-BASE CENTER (0, 0)
+- circular-base center: offset=0.000 mm
+- stationary foot bearing: offset=0.000 mm
+- rigid body-drive shaft: offset=0.000 mm
+- coaxial rod and circular foot collars: offset=0.000 mm
+- drive cup / adapter / horn: offset=0.000 mm
+- SG90 output shaft: offset=0.000 mm
+- translated bird foot axis: offset=0.000 mm
+- Result: circular rod/collar center, foot pivot, bearing, body drive, drive cup, horn, SG90 shaft, and base center are one line.
 
-BEARING / DRIVE / FASTENER ROLES
+BODY-DRIVEN / WING-FREE KINEMATICS
+- Bird local foot axis (-1.000, -28.500) is translated by (1.000, 28.500) mm to base center.
+- Neutral shoulder center after translation: (-0.274117, 33.183240) mm
+- body=-12.0°: shoulder=(6.631057, 32.515099) mm; body/wing shoulder error=0.000000000 mm; body/wing intersection=0.000000 mm³; wing absolute angle=0.0°; relative wing angle=+12.0°
+- body=+0.0°: shoulder=(-0.274117, 33.183240) mm; body/wing shoulder error=0.000000000 mm; body/wing intersection=0.000000 mm³; wing absolute angle=0.0°; relative wing angle=+0.0°
+- body=+12.0°: shoulder=(-7.167310, 32.401114) mm; body/wing shoulder error=0.000000000 mm; body/wing intersection=0.000000 mm³; wing absolute angle=0.0°; relative wing angle=-12.0°
+- BODY is rigidly keyed to the foot drive and follows the SG90.
+- WING receives pure shoulder translation only; it is not rotated by the body/servo transform.
+
+FREE WING BEARING / RETENTION
+- Original round wing shaft / body bore: Ø7.00 / Ø7.60 mm
+- Nominal shoulder radial clearance: 0.30 mm/side
+- No D-key, flat, or other torque-transmitting feature crosses the free shoulder bearing.
+- Round wing retainer pass-through: Ø3.40 mm
+- Conceptual wing receiving pilot: Ø2.90 mm
+- Retainer/body no-clamp axial gap: 0.55 mm
+- Round retainer and screw travel with the free wing; they retain axially without clamping the body.
+
+PROVISIONAL BODY-DRIVE PRESENTATION
+- Body motion rendered: ±12.0°
+- Internal stop envelope: ±15.0°
+- Front coaxial rod segment: Ø5.00 × 8.00 mm axial length
+- Rod projection beyond archived bird front: 5.20 mm
+- Two circular foot collars: Ø9.20 outer / Ø5.20 inner × 2.00 mm each
+- Foot collar back faces: z=14.20 and 18.20 mm; clear axial separation=2.00 mm
+- Hidden concentric carrier stem: Ø5.40 mm; radial collar overlap=0.10 mm
+- No long external stalk is present.
+- Circular base proxy: Ø110.0 mm, centered on the drive axis; size is an electronics-packaging placeholder, not a bird-fit boundary.
+- The bird intentionally may overhang the base; it was not scaled to fit the disk.
+
+FOOT BODY-DRIVE / FASTENER ROLES
 - Moving shaft / stationary bore: Ø7.00 / Ø7.60 mm
 - Nominal radial bearing clearance: 0.30 mm/side
 - Stationary bearing length: 8.00 mm
@@ -46,10 +79,11 @@ BEARING / DRIVE / FASTENER ROLES
 - Adapter engagement / nose gap: 1.80 / 0.75 mm
 - Adapter horn receiving pilots: Ø1.80 mm
 - Horn screw pass-through holes: Ø2.20 mm
+- D-key exists only in this foot body-drive stack, never across the free wing bearing.
 - The stationary enclosure bearing and root flange carry structural support; the SG90 does not.
 
 LOAD CONTEXT — NOT A MOTOR VALIDATION
-- Archived bird center of mass from folded mesh: (-0.797, 0.520, 6.902) mm
+- Combined separate-mesh center of mass at neutral: (0.203, 29.020, 6.902) mm
 - Bird COM-to-foot-axis in-plane lever: 29.02 mm
 - Solid-PLA mass illustration at 1.24 g/cm³: 37.9 g
 - Corresponding static wall-plane gravity moment illustration: 0.0108 N·m
@@ -57,6 +91,7 @@ LOAD CONTEXT — NOT A MOTOR VALIDATION
 - Actual mass/infill, acceleration, duty cycle, backlash, friction, stops, and SG90 torque require measurement.
 
 UNVALIDATED
-- Bird-to-carrier attachment, printed thread formation, screw/head standard, counterbore fit, and access.
+- Rigid body-to-carrier attachment, printed thread formation, screw/head standard, counterbore fit, and access.
+- Free-wing retainer/screw proxy has not yet been integrated into production bird solids or physically tested.
 - Adapter press fit, material shrink, horn/spline geometry, bearing wear, noise, and fatigue.
 - Internal stop construction, real balance, servo current/power integrity, and physical fit.

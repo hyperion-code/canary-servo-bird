@@ -1,10 +1,26 @@
 # Current servo and enclosure redesign brief
 
-This brief records the user's current request after the archived two-piece
-moving-wing release. It is the active design direction; the older transcript and
-project notes remain historical context.
+This brief began with the user's request after the archived two-piece moving-wing
+release. The later foot-axis correction below is the active motion direction;
+the original coupled interpretation remains here as design history.
 
-## Wing pivot and servo coupling
+## Active foot-axis correction
+
+- Keep the archived bird at its approximately 80 mm scale; it may overhang the
+  enclosure.
+- Put the servo/body rotation axis at the geometric center of the circular base
+  and through the bird's feet.
+- Rigidly drive the **body** at that foot axis.
+- Keep the **wing** separate and free on its original round shoulder bearing,
+  retained axially with deliberate no-clamp running clearance.
+- Make the perch a short circular rod on the rotation axis, with two small
+  circular foot collars/claws around it. A horizontal bar or straight tabs are
+  not the requested geometry.
+
+See [`Foot-pivot-revision.md`](Foot-pivot-revision.md) for the corrected
+kinematics, current provisional dimensions, renders, and checks.
+
+## Original retention/coupling request
 
 1. The current wing can fall out when the bayonet key aligns with its insertion
    slot. Remove that failure mode.
@@ -14,14 +30,16 @@ project notes remain historical context.
    through uses a separate, slightly oversized clearance bore; do not reuse the
    pilot diameter for both functions.
 3. Provide enough surrounding geometry for a non-radially-symmetric pocket that
-   accepts a separate plastic adapter connected to an SG90 servo horn.
+   accepts a separate plastic adapter connected to an SG90 servo horn. In the
+   corrected mechanism this drives the body at the foot axis, not the wing.
 4. Intended assembly sequence:
    - screw the wing/pivot into place;
    - screw the servo horn to the SG90;
    - screw the horn to the separate plastic adapter;
-   - press-fit the one-orientation adapter into the bird-side drive pocket.
-5. The adapter must bottom out before the wing-retaining feature so it does not
-   add axial load or friction, including when the wing is slightly tilted.
+   - press-fit the one-orientation adapter into the body-side foot-drive pocket.
+5. The body-drive adapter and the free-wing retainer remain mechanically
+   independent so the adapter cannot add axial load or friction to the wing,
+   including when the wing is slightly tilted.
 
 ## Circular enclosure
 

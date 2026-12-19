@@ -29,9 +29,11 @@
   the circular base and through the bird's feet. Rigidly key the body to that
   drive, but keep the wing as a separate free-floating shoulder part retained
   axially with running clearance. Never carry servo torque through or clamp the
-  wing bearing. The short stick runs front-to-back on the same axis, so its
-  front projection is circular; a horizontal perch bar is incorrect. Preserve
-  superseded concepts only as Git history.
+  wing bearing. The perch is a short circular rod running front-to-back on the
+  same axis, with two small circular foot collars/claws wrapped concentrically
+  around it. Its front projection is circular; a horizontal perch bar or
+  straight foot tabs are incorrect. Keep superseded concepts out of the live
+  gallery and label any retained artifacts as historical.
 - The archived bayonet joint deliberately releases when its key aligns with the
   slot. Replace that release behavior with a screw-retained coaxial pivot.
 - Treat the requested Ø2.9 mm axial feature as the thread-engaging pilot in the

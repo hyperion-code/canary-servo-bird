@@ -1,6 +1,6 @@
 # Foot/perch pivot revision
 
-Status: **corrected geometry in progress; earlier rigid-wing/horizontal-perch view is superseded**
+Status: **corrected geometry published; physical fit and attachment remain provisional**
 
 ## User direction
 
@@ -25,19 +25,26 @@ drive rotate with the servo. The wing stays a separate gravity-referenced,
 free-floating part on the original round shoulder bearing and is only retained
 axially, with deliberate no-clamp/no-preload clearance.
 
-The short stick is coaxial with the motor axis and runs front-to-back, so its
-end appears circular in the front view. A horizontal perch bar is explicitly
-not the requested geometry.
+The perch is a short circular rod coaxial with the motor axis and running
+front-to-back, so its end appears circular in the front view. Two small annular
+foot collars wrap concentrically around that rod and are rigidly joined to the
+body carrier. A horizontal perch bar or pair of straight foot tabs is
+explicitly not the requested geometry.
+
+The current geometry-derived checkpoint uses a provisional Ø5.0 × 8.0 mm rod
+and two Ø9.2 OD / Ø5.2 ID × 2.0 mm circular collars separated axially by
+2.0 mm. The rod, collars, body-drive shaft, stationary bearing, SG90 output,
+and Ø110 mm base proxy share one modeled centerline with 0.000 mm offset.
 
 The prior wing-axis servo concept remains in the repository as traceable design
-history. This revision must be added as new source and outputs rather than
-silently overwriting the earlier renders.
+history. This corrected revision is separate source and output rather than a
+silent overwrite of the earlier renders.
 
 ## Superseded first pass
 
 The `4674d7e` render used a horizontal bar and carried the wing rigidly with the
 body. Both choices are incorrect and are retained only in Git history. The
-replacement must show body motion and independent wing motion explicitly.
+replacement shows body motion and independent wing motion explicitly.
 
 ## Design checks required
 

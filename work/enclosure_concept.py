@@ -30,16 +30,19 @@ OUT.mkdir(parents=True, exist_ok=True)
 @dataclass(frozen=True)
 class Dims:
     # All dimensions in this class are provisional unless explicitly inherited.
-    enclosure_od: float = 120.0
-    # Raised from the initial 30 mm sketch so a 20 mm header/wire keepout can
-    # remain clear of both the Teensy and the removable bottom insert.
-    enclosure_height: float = 36.0
+    # Ø110 is the first rounded size in this packing study that preserves at
+    # least 3 mm nominal inner-wall margin around the non-wall component
+    # envelopes. The unchanged 80 mm bird is allowed to overhang it.
+    enclosure_od: float = 110.0
+    # 40 mm provides useful vertical assembly margin around the 30.3 mm SG90
+    # and the full 20 mm Dupont/wire-bend volume.
+    enclosure_height: float = 40.0
     wall: float = 3.3
     deck: float = 3.0
     bottom_thickness: float = 2.2
     bottom_radial_clearance: float = 0.25
     bottom_insert_depth: float = 2.4
-    bottom_bolt_circle: float = 45.0
+    bottom_bolt_circle: float = 44.0
     bottom_through_hole: float = 3.4
     bottom_counterbore: float = 6.4
     bottom_counterbore_depth: float = 1.0
@@ -74,9 +77,14 @@ class Dims:
     hidden_recess_x: float = 36.0
     hidden_recess_y: float = 24.0
     hidden_recess_depth: float = 1.8
-    # The archived pivot axis in the centered bird coordinate system.
-    pivot_x: float = -1.2741
-    pivot_y: float = 4.6832
+    # The foot drive, SG90 output, bearing, and base geometric center are one
+    # exact coaxial line in base coordinates.
+    pivot_x: float = 0.0
+    pivot_y: float = 0.0
+    # Archived bird translation only (never scale): foot point (-1, -28.5)
+    # moves to the base origin.
+    bird_shift_x: float = 1.0
+    bird_shift_y: float = 28.5
     # Generic component envelopes used only for layout communication.
     sg90_x: float = 22.7
     sg90_y: float = 12.2
@@ -99,6 +107,11 @@ class Dims:
     usb_port_x: float = 8.8
     usb_port_y: float = 12.0
     usb_port_z: float = 6.6
+    power_keepout_x: float = 20.0
+    power_keepout_y: float = 14.0
+    power_keepout_z: float = 10.0
+    comfortable_inner_wall_margin: float = 3.0
+    comfortable_vertical_margin: float = 2.0
 
 
 D = Dims()
@@ -106,9 +119,14 @@ R = D.enclosure_od / 2
 INNER_R = R - D.wall
 DECK_Z = D.enclosure_height - D.deck
 BOTTOM_R = INNER_R - D.bottom_radial_clearance
-ELECTRONICS_Z_SHIFT = D.enclosure_height - 30.0
-USB_Z_SHIFT = ELECTRONICS_Z_SHIFT / 2
-SENSOR_CENTER = (36.5, 9.0)
+TEENSY_CENTER = (-26.21, 18.35)
+TEENSY_ANGLE = 55.0
+SENSOR_CENTER = (26.21, 18.35)
+SENSOR_ANGLE = 125.0
+USB_ANGLE = -25.0
+USB_BOARD_RADIUS = 40.0
+USB_PORT_RADIUS = 50.5
+POWER_CENTER = (0.0, -28.0)
 
 
 def at_z(z: float) -> cq.Workplane:
@@ -134,15 +152,55 @@ def rounded_box(
     return box
 
 
+def rotated_rounded_box(
+    sx: float,
+    sy: float,
+    sz: float,
+    *,
+    center: tuple[float, float],
+    z: float,
+    angle: float,
+    radius: float = 0,
+) -> cq.Workplane:
+    box = rounded_box(sx, sy, sz, center=center, z=z, radius=radius)
+    return box.rotate((center[0], center[1], z), (center[0], center[1], z + 1), angle)
+
+
+def polar(radius: float, angle_deg: float) -> tuple[float, float]:
+    angle = math.radians(angle_deg)
+    return radius * math.cos(angle), radius * math.sin(angle)
+
+
+def offset_point(
+    center: tuple[float, float], distance: float, angle_deg: float
+) -> tuple[float, float]:
+    dx, dy = polar(distance, angle_deg)
+    return center[0] + dx, center[1] + dy
+
+
+def rectangle_radial_extent(
+    center: tuple[float, float], sx: float, sy: float, angle_deg: float
+) -> float:
+    angle = math.radians(angle_deg)
+    ux = np.asarray((math.cos(angle), math.sin(angle)))
+    uy = np.asarray((-math.sin(angle), math.cos(angle)))
+    c = np.asarray(center)
+    return max(
+        float(np.linalg.norm(c + sign_x * sx / 2 * ux + sign_y * sy / 2 * uy))
+        for sign_x in (-1, 1)
+        for sign_y in (-1, 1)
+    )
+
+
 def bolt_points() -> list[tuple[float, float]]:
-    a = D.bottom_bolt_circle / math.sqrt(2)
-    return [(-a, -a), (-a, a), (a, -a), (a, a)]
+    r = D.bottom_bolt_circle
+    return [(r, 0.0), (0.0, r), (-r, 0.0), (0.0, -r)]
 
 
 def support_points() -> list[tuple[float, float]]:
     # Three discrete pads support the archived flat-back body independently of
     # the servo shaft. Locations are provisional and hidden by the bird.
-    return [(-13.0, 22.0), (12.0, 21.0), (0.0, -27.0)]
+    return [(-14.0, 16.0), (14.0, 16.0), (0.0, -20.0)]
 
 
 def make_top() -> tuple[cq.Workplane, cq.Workplane, cq.Workplane]:
@@ -207,25 +265,28 @@ def make_top() -> tuple[cq.Workplane, cq.Workplane, cq.Workplane]:
 
     # Parallel top vents define a gas path above the identified SEN0678 PCB.
     # The exact component/cable keepout still requires physical measurement.
-    for x in (24.0, 30.0, 36.0, 42.0):
-        vent = rounded_box(
+    for offset in (-9.0, -3.0, 3.0, 9.0):
+        vent_center = offset_point(SENSOR_CENTER, offset, SENSOR_ANGLE)
+        vent = rotated_rounded_box(
             2.2,
             12.0,
             D.deck + 1.0,
-            center=(x, 11.0),
+            center=vent_center,
             z=DECK_Z - 0.5,
+            angle=SENSOR_ANGLE - 90.0,
             radius=0.8,
         )
         top = top.cut(vent)
 
     # A side opening shows the intended flush USB-C end. The exact adapter is
     # still unknown, so the opening is intentionally labeled provisional.
-    usb_opening = rounded_box(
+    usb_opening = rotated_rounded_box(
         10.8,
         15.0,
         8.0,
-        center=(56.7, -16.0),
-        z=10.8 + USB_Z_SHIFT,
+        center=polar(54.0, USB_ANGLE),
+        z=12.0,
+        angle=USB_ANGLE,
         radius=1.4,
     )
     top = top.cut(usb_opening)
@@ -340,11 +401,10 @@ def make_bottom() -> cq.Workplane:
 def make_sg90() -> cq.Workplane:
     axis = (D.pivot_x, D.pivot_y)
     center = (axis[0] + 5.5, axis[1])
-    # Fit the full sourced envelope between the removable bottom and the
-    # underside of the 33 mm deck. The resulting 0.2/0.3 mm gaps are only
-    # placeholder-envelope checks, not recommended manufacturing clearances.
-    overall_top = DECK_Z - 0.2
-    overall_bottom = overall_top - D.sg90_overall_z
+    # Reserve useful assembly space above and below the full sourced envelope.
+    overall_bottom = D.bottom_thickness + D.comfortable_vertical_margin
+    overall_top = overall_bottom + D.sg90_overall_z
+    assert DECK_Z - overall_top >= D.comfortable_vertical_margin
     body_top = overall_bottom + D.sg90_z
     body = rounded_box(
         D.sg90_x,
@@ -367,23 +427,30 @@ def make_sg90() -> cq.Workplane:
 
 
 def make_teensy_and_rails() -> tuple[cq.Workplane, cq.Workplane]:
-    center = (-5.0, -27.0)
-    board = rounded_box(
+    board_bottom = 24.8
+    board = rotated_rounded_box(
         D.teensy_x,
         D.teensy_y,
         D.teensy_z,
-        center=center,
-        z=20.6 + ELECTRONICS_Z_SHIFT,
+        center=TEENSY_CENTER,
+        z=board_bottom,
+        angle=TEENSY_ANGLE,
         radius=1.0,
     )
     rails = None
     for side in (-1, 1):
-        rail = rounded_box(
+        center = offset_point(
+            TEENSY_CENTER,
+            side * (D.teensy_y / 2 + 1.2),
+            TEENSY_ANGLE + 90.0,
+        )
+        rail = rotated_rounded_box(
             D.teensy_x + 2.0,
             2.2,
             5.5,
-            center=(center[0], center[1] + side * (D.teensy_y / 2 + 1.2)),
-            z=21.5 + ELECTRONICS_Z_SHIFT,
+            center=center,
+            z=25.4,
+            angle=TEENSY_ANGLE,
             radius=0.6,
         )
         rails = rail if rails is None else rails.union(rail)
@@ -392,84 +459,112 @@ def make_teensy_and_rails() -> tuple[cq.Workplane, cq.Workplane]:
 
 
 def make_wire_volume() -> cq.Workplane:
-    teensy_bottom = 20.6 + ELECTRONICS_Z_SHIFT
-    keepout_top_gap = 0.4
-    return rounded_box(
+    return rotated_rounded_box(
         D.teensy_x + 2.0,
         D.teensy_y + 7.0,
         D.wire_clearance_z,
-        center=(-5.0, -27.0),
-        z=teensy_bottom - D.wire_clearance_z - keepout_top_gap,
+        center=TEENSY_CENTER,
+        z=D.bottom_thickness + D.comfortable_vertical_margin,
+        angle=TEENSY_ANGLE,
         radius=2.0,
     )
 
 
 def make_sensor() -> cq.Workplane:
-    carrier_top = DECK_Z - 0.3
+    carrier_top = DECK_Z - D.comfortable_vertical_margin
     sensing_z = carrier_top - D.sensor_component_keepout_z
     board_z = sensing_z - D.sensor_board_z
-    board = rounded_box(
+    board = rotated_rounded_box(
         D.sensor_x,
         D.sensor_y,
         D.sensor_board_z,
         center=SENSOR_CENTER,
         z=board_z,
+        angle=SENSOR_ANGLE,
         radius=1.5,
     )
-    sensing_body = rounded_box(
+    sensing_body = rotated_rounded_box(
         16.0,
         16.0,
         D.sensor_component_keepout_z,
         center=SENSOR_CENTER,
         z=sensing_z,
+        angle=SENSOR_ANGLE,
         radius=2.5,
     )
     return board.union(sensing_body)
 
 
 def make_usb_adapter() -> cq.Workplane:
-    board = rounded_box(
+    board_center = polar(USB_BOARD_RADIUS, USB_ANGLE)
+    port_center = polar(USB_PORT_RADIUS, USB_ANGLE)
+    board = rotated_rounded_box(
         D.usb_board_x,
         D.usb_board_y,
         D.usb_board_z,
-        center=(48.0, -16.0),
-        z=13.2 + USB_Z_SHIFT,
+        center=board_center,
+        z=14.0,
+        angle=USB_ANGLE,
         radius=1.2,
     )
-    port = rounded_box(
+    port = rotated_rounded_box(
         D.usb_port_x,
         D.usb_port_y,
         D.usb_port_z,
-        center=(56.0, -16.0),
-        z=11.4 + USB_Z_SHIFT,
+        center=port_center,
+        z=12.2,
+        angle=USB_ANGLE,
         radius=1.5,
     )
     return board.union(port)
 
 
 def make_usb_cradle() -> cq.Workplane:
-    rail_z = 12.5 + USB_Z_SHIFT
-    rail_a = rounded_box(21.5, 2.0, 4.4, center=(47.25, -23.3), z=rail_z, radius=0.6)
-    rail_b = rounded_box(21.5, 2.0, 4.4, center=(47.25, -8.7), z=rail_z, radius=0.6)
-    stop = rounded_box(2.0, 16.6, 4.4, center=(36.8, -16.0), z=rail_z, radius=0.5)
+    rail_z = 13.3
+    rail_center = polar(39.5, USB_ANGLE)
+    rail_a_center = offset_point(rail_center, 7.3, USB_ANGLE + 90.0)
+    rail_b_center = offset_point(rail_center, -7.3, USB_ANGLE + 90.0)
+    # Leave 0.6 mm nominal radial clearance to the unmeasured adapter board.
+    stop_center = polar(28.4, USB_ANGLE)
+    rail_a = rotated_rounded_box(21.5, 2.0, 4.4, center=rail_a_center, z=rail_z, angle=USB_ANGLE, radius=0.6)
+    rail_b = rotated_rounded_box(21.5, 2.0, 4.4, center=rail_b_center, z=rail_z, angle=USB_ANGLE, radius=0.6)
+    stop = rotated_rounded_box(2.0, 16.6, 4.4, center=stop_center, z=rail_z, angle=USB_ANGLE, radius=0.5)
     hanger_height = DECK_Z - (rail_z + 4.4) + 0.3
-    hanger_a = rounded_box(
+    hanger_center = polar(31.0, USB_ANGLE)
+    hanger_a_center = offset_point(hanger_center, 7.3, USB_ANGLE + 90.0)
+    hanger_b_center = offset_point(hanger_center, -7.3, USB_ANGLE + 90.0)
+    hanger_a = rotated_rounded_box(
         3.0,
         2.0,
         hanger_height,
-        center=(38.0, -23.3),
+        center=hanger_a_center,
         z=rail_z + 4.2,
+        angle=USB_ANGLE,
         radius=0.45,
     )
-    hanger_b = rounded_box(
+    hanger_b = rotated_rounded_box(
         3.0,
         2.0,
         hanger_height,
-        center=(38.0, -8.7),
+        center=hanger_b_center,
         z=rail_z + 4.2,
+        angle=USB_ANGLE,
         radius=0.45,
     )
     return rail_a.union(rail_b).union(stop).union(hanger_a).union(hanger_b)
+
+
+def make_power_keepout() -> cq.Workplane:
+    """Reserved volume for servo supply input/distribution and wire bends."""
+
+    return rounded_box(
+        D.power_keepout_x,
+        D.power_keepout_y,
+        D.power_keepout_z,
+        center=POWER_CENTER,
+        z=D.bottom_thickness + D.comfortable_vertical_margin,
+        radius=2.0,
+    )
 
 
 def make_bird_retention() -> cq.Workplane:
@@ -488,7 +583,21 @@ def make_bird_retention() -> cq.Workplane:
         .circle(D.retention_stem_od / 2)
         .extrude(stem_height)
     )
-    return flange.union(stem)
+    # Conceptual rigid drive collar bridges to (and slightly overlaps) the
+    # sourced SG90 output envelope without changing that sourced envelope.
+    coupler_z = (
+        D.bottom_thickness
+        + D.comfortable_vertical_margin
+        + D.sg90_overall_z
+        - 0.4
+    )
+    coupler = (
+        at_z(coupler_z)
+        .center(D.pivot_x, D.pivot_y)
+        .circle(D.retention_stem_od / 2)
+        .extrude(stem_z - coupler_z)
+    )
+    return flange.union(stem).union(coupler)
 
 
 def make_screws() -> cq.Workplane:
@@ -570,9 +679,9 @@ def studio_axes(*, underside: bool = False):
         ax.view_init(elev=-31, azim=-52)
     else:
         ax.set_xlim(-70, 70)
-        ax.set_ylim(-70, 70)
-        ax.set_zlim(-3, 78)
-        ax.set_box_aspect((140, 140, 81))
+        ax.set_ylim(-70, 75)
+        ax.set_zlim(-3, 83)
+        ax.set_box_aspect((140, 145, 86))
         ax.view_init(elev=42, azim=-49)
     ax.set_axis_off()
     fig.subplots_adjust(left=0, right=1, top=0.93, bottom=0.02)
@@ -628,7 +737,11 @@ def render_top(
     bird_lift = 22.0
     bird = mesh_triangles(
         ROOT / "work" / "folded.stl",
-        (0, 0, D.enclosure_height + D.bird_standoff + bird_lift),
+        (
+            D.bird_shift_x,
+            D.bird_shift_y,
+            D.enclosure_height + D.bird_standoff + bird_lift,
+        ),
     )
     add_triangles(ax, bird, "#FFD21F", 0.96)
 
@@ -646,24 +759,26 @@ def render_top(
     add_number_markers(
         ax,
         [
-            (-13, 22, D.enclosure_height + 1.3),
-            (0, -27, D.enclosure_height + D.bird_standoff + bird_lift + 0.8),
+            (-14, 16, D.enclosure_height + 1.3),
+            (0, 0, D.enclosure_height + D.bird_standoff + bird_lift + 0.8),
             (D.pivot_x, D.pivot_y, D.enclosure_height - 0.9),
-            (34, 11, D.enclosure_height + 0.5),
+            (*SENSOR_CENTER, D.enclosure_height + 0.5),
+            (D.bird_shift_x - 2.4, D.bird_shift_y + 39.9, D.enclosure_height + 31),
         ],
     )
     add_legend(
         fig,
         [
-            "Three-point bird support; 1.2 mm standoff*",
-            f"Bird lifted {bird_lift:.0f} mm in this view to expose hidden features",
-            "Hidden rear recess + Ø22 mm rotating-cup clearance + central retention*",
+            "Three provisional non-rubbing catch pads; 1.2 mm standoff*",
+            "Base center = SG90 axis = translated archived bird foot axis (0, 0)",
+            "Hidden rear recess + Ø22 mm drive clearance + central retention*",
             "Vent zone above identified DFRobot SEN0678 32 × 22 mm PCB*",
+            f"Unscaled 80 mm bird, lifted {bird_lift:.0f} mm here; overhang is intentional",
         ],
         x=0.025,
         y=0.86,
     )
-    fig.text(0.025, 0.96, "TOP / BIRD SUPPORT CONCEPT", fontsize=18, weight="bold", color="#17333B")
+    fig.text(0.025, 0.96, "COMPACT TOP / CENTER-FOOT DRIVE", fontsize=18, weight="bold", color="#17333B")
     fig.text(0.975, 0.962, "* PROVISIONAL — NOT FOR PRINT", fontsize=12, color="#A13C32", ha="right")
     fig.savefig(path, dpi=150, facecolor=fig.get_facecolor())
     plt.close(fig)
@@ -681,13 +796,14 @@ def render_underside(
     sensor: cq.Workplane,
     usb: cq.Workplane,
     usb_cradle: cq.Workplane,
+    power_keepout: cq.Workplane,
     retention: cq.Workplane,
     screws: cq.Workplane,
     path: Path,
 ) -> None:
     fig, ax = studio_axes(underside=True)
     add_triangles(ax, cq_triangles(top), "#D6D6CC", 0.15)
-    plate_offset = np.asarray((-82.0, -8.0, -12.0))
+    plate_offset = np.asarray((-76.0, -8.0, -13.0))
     add_triangles(ax, cq_triangles(bottom) + plate_offset, "#65747B", 0.92)
     add_triangles(ax, cq_triangles(screws) + plate_offset, "#62676B")
     # Overlay the exact subtraction volumes at the wall-facing surface so the
@@ -701,16 +817,18 @@ def render_underside(
     add_triangles(ax, cq_triangles(sensor), "#B45B9D")
     add_triangles(ax, cq_triangles(usb), "#7954A4")
     add_triangles(ax, cq_triangles(usb_cradle), "#E98D37")
+    add_triangles(ax, cq_triangles(power_keepout), "#CE3F68", 0.28)
     add_triangles(ax, cq_triangles(retention), "#C85E49")
 
     add_number_markers(
         ax,
         [
-            (D.pivot_x, D.pivot_y, 15 + ELECTRONICS_Z_SHIFT),
-            (-5, -27, 21.5 + ELECTRONICS_Z_SHIFT),
-            (-5, -27, 12.0),
-            (*SENSOR_CENTER, 24 + ELECTRONICS_Z_SHIFT),
-            (56, -16, 14.5 + USB_Z_SHIFT),
+            (D.pivot_x, D.pivot_y, 19.0),
+            (*TEENSY_CENTER, 26.2),
+            (*TEENSY_CENTER, 13.0),
+            (*SENSOR_CENTER, 33.0),
+            (*polar(USB_PORT_RADIUS, USB_ANGLE), 15.5),
+            (*POWER_CENTER, 9.2),
             tuple(
                 np.asarray(
                     (
@@ -726,28 +844,29 @@ def render_underside(
                 + plate_offset
             ),
             tuple(np.asarray((*bolt_points()[3], -0.05)) + plate_offset),
-            (D.pivot_x, D.pivot_y, DECK_Z - 1.2),
+            (D.pivot_x, D.pivot_y, DECK_Z - 0.8),
         ],
     )
     add_legend(
         fig,
         [
-            "Sourced SG90 full envelope; output axis coaxial with wing pivot*",
-            "Sourced Teensy 4.0 board in provisional removable edge rails*",
-            "20 mm Dupont/header connector + wire routing volume*",
+            "Sourced SG90 full envelope; output axis exactly at circular-base center*",
+            "Rotated Teensy 4.0 board in provisional removable edge rails*",
+            "20 mm Dupont/header connector + bend/routing keepout*",
             "SEN0678 32 × 22 mm PCB; populated height/cable keepout provisional*",
             "USB-C end flush to side opening with glue cradle*",
+            "Separate 20 × 14 × 10 mm servo-power input/distribution keepout*",
             "Two drywall-screw keyholes: Ø8 entry / 4.2 mm neck, 36 mm apart*",
             "Two 18 × 46 mm command-strip placement outlines; 0.2 mm deep*",
-            "Four Ø3.4 pass-throughs; mating top pilots are Ø2.8 mm*",
-            "Hidden central retention flange; three pads carry bird support*",
+            "Four Ø3.4 pass-throughs; mating thread-forming pilots are Ø2.8 mm*",
+            "Hidden central retention; translated bird foot axis remains at (0, 0)*",
         ],
         x=0.025,
         y=0.87,
         line_height=0.043,
     )
-    fig.text(0.025, 0.96, "UNDERSIDE / ELECTRONICS LAYOUT", fontsize=18, weight="bold", color="#17333B")
-    fig.text(0.975, 0.962, "* PROVISIONAL ENVELOPES — VERIFY HARDWARE", fontsize=12, color="#A13C32", ha="right")
+    fig.text(0.025, 0.96, f"UNDERSIDE / COMPACT Ø{D.enclosure_od:.0f} × {D.enclosure_height:.0f} mm", fontsize=18, weight="bold", color="#17333B")
+    fig.text(0.975, 0.912, "* PROVISIONAL ENVELOPES — VERIFY HARDWARE", fontsize=11, color="#A13C32", ha="right")
     fig.savefig(path, dpi=150, facecolor=fig.get_facecolor())
     plt.close(fig)
 
@@ -767,16 +886,16 @@ def contact_sheet(top_path: Path, underside_path: Path, out_path: Path) -> None:
     bold_path = Path("C:/Windows/Fonts/segoeuib.ttf")
     title_font = ImageFont.truetype(str(bold_path), 34) if bold_path.exists() else ImageFont.load_default()
     note_font = ImageFont.truetype(str(font_path), 18) if font_path.exists() else ImageFont.load_default()
-    draw.text((28, 18), "CANARY CIRCULAR ENCLOSURE — QUICK CONCEPT", fill="#17333B", font=title_font)
+    draw.text((28, 18), "CANARY COMPACT CIRCULAR ENCLOSURE — QUICK CONCEPT", fill="#17333B", font=title_font)
     draw.text(
         (30, 60),
-        "Geometry-derived views. Enclosure, electronics, fasteners, and clearances are provisional pending measurements.",
+        f"Ø{D.enclosure_od:.0f} × {D.enclosure_height:.0f} mm study; exact center-foot drive, unscaled 80 mm bird, intentional overhang.",
         fill="#53666C",
         font=note_font,
     )
     draw.text(
         (30, sheet.height - 39),
-        "Design intent: top-mounted mechanism, independent bird support, no visible rubbing, removable recessed bottom.",
+        "Electronics, supply interface, fasteners, populated sensor envelope, tolerances, and clearances remain provisional.",
         fill="#53666C",
         font=note_font,
     )
@@ -806,6 +925,7 @@ def write_validation_report(
     sensor: cq.Workplane,
     usb: cq.Workplane,
     usb_cradle: cq.Workplane,
+    power_keepout: cq.Workplane,
     retention: cq.Workplane,
     top_stl: Path,
     bottom_stl: Path,
@@ -815,18 +935,83 @@ def write_validation_report(
     top_mesh = tm.load_mesh(top_stl)
     bottom_mesh = tm.load_mesh(bottom_stl)
     step_shape = cq.importers.importStep(str(step_path)).val()
+    bird_mesh = tm.load_mesh(ROOT / "work" / "folded.stl")
+    if isinstance(bird_mesh, tm.Scene):
+        bird_mesh = tm.util.concatenate(tuple(bird_mesh.geometry.values()))
     wire_box = wire_volume.val().BoundingBox()
     teensy_box = teensy.val().BoundingBox()
     sg90_box = sg90.val().BoundingBox()
+    sensor_box = sensor.val().BoundingBox()
+    power_box = power_keepout.val().BoundingBox()
     bottom_clearance = wire_box.zmin - D.bottom_thickness
     board_gap = teensy_box.zmin - wire_box.zmax
     sg90_bottom_gap = sg90_box.zmin - D.bottom_thickness
     sg90_deck_gap = DECK_Z - sg90_box.zmax
+    sensor_deck_gap = DECK_Z - sensor_box.zmax
+    power_bottom_gap = power_box.zmin - D.bottom_thickness
+    power_deck_gap = DECK_Z - power_box.zmax
     drive_cup_diagonal = math.hypot(D.drive_cup_x, D.drive_cup_y)
     counterbore_roof = D.bottom_thickness - D.bottom_counterbore_depth
     strip_guide_roof = D.bottom_thickness - D.command_strip_guide_depth
     strip_flat_width = D.command_strip_guide_width - 2 * D.command_strip_guide_line
     strip_flat_height = D.command_strip_guide_height - 2 * D.command_strip_guide_line
+    wire_radial_extent = rectangle_radial_extent(
+        TEENSY_CENTER,
+        D.teensy_x + 2.0,
+        D.teensy_y + 7.0,
+        TEENSY_ANGLE,
+    )
+    sensor_radial_extent = rectangle_radial_extent(
+        SENSOR_CENTER,
+        D.sensor_x,
+        D.sensor_y,
+        SENSOR_ANGLE,
+    )
+    power_radial_extent = rectangle_radial_extent(
+        POWER_CENTER,
+        D.power_keepout_x,
+        D.power_keepout_y,
+        0.0,
+    )
+    sg90_radial_extent = rectangle_radial_extent(
+        (D.pivot_x + 5.5, D.pivot_y),
+        D.sg90_ears_x,
+        D.sg90_y,
+        0.0,
+    )
+    boss_radial_extent = D.bottom_bolt_circle + D.boss_od / 2
+    usb_board_radial_extent = rectangle_radial_extent(
+        polar(USB_BOARD_RADIUS, USB_ANGLE),
+        D.usb_board_x,
+        D.usb_board_y,
+        USB_ANGLE,
+    )
+    radial_extents = {
+        "Teensy + 20 mm Dupont/bend envelope": wire_radial_extent,
+        "SEN0678 PCB outline": sensor_radial_extent,
+        "servo-power input/distribution keepout": power_radial_extent,
+        "SG90 full-width ear envelope": sg90_radial_extent,
+        "four enclosure bosses": boss_radial_extent,
+    }
+    radial_margins = {
+        name: INNER_R - extent for name, extent in radial_extents.items()
+    }
+    controlling_extent = max(radial_extents.values())
+    minimum_comfortable_od = 2 * (
+        controlling_extent + D.wall + D.comfortable_inner_wall_margin
+    )
+    bird_extents = np.asarray(bird_mesh.extents, dtype=float)
+    bird_vertices = np.asarray(bird_mesh.vertices, dtype=float) + np.asarray(
+        (D.bird_shift_x, D.bird_shift_y, 0.0)
+    )
+    bird_radial_extent = float(
+        np.max(np.hypot(bird_vertices[:, 0], bird_vertices[:, 1]))
+    )
+    bird_overhang = bird_radial_extent - R
+    translated_foot = (
+        -1.0 + D.bird_shift_x,
+        -28.5 + D.bird_shift_y,
+    )
     keyhole_edge_margin = BOTTOM_R - math.hypot(
         D.wall_keyhole_spacing / 2,
         D.wall_keyhole_entry_y
@@ -846,6 +1031,25 @@ def write_validation_report(
     assert strip_guide_roof >= 1.5
     assert keyhole_edge_margin >= 5.0
     assert strip_edge_margin >= 5.0
+    assert all(
+        margin >= D.comfortable_inner_wall_margin
+        for margin in radial_margins.values()
+    ), radial_margins
+    assert D.enclosure_od >= minimum_comfortable_od
+    assert D.enclosure_od - minimum_comfortable_od < 2.0
+    geometry_tolerance = 0.01
+    assert sg90_bottom_gap >= D.comfortable_vertical_margin - geometry_tolerance, (
+        sg90_box.zmin,
+        D.bottom_thickness,
+        sg90_bottom_gap,
+    )
+    assert sg90_deck_gap >= D.comfortable_vertical_margin - geometry_tolerance
+    assert bottom_clearance >= D.comfortable_vertical_margin - geometry_tolerance
+    assert sensor_deck_gap >= D.comfortable_vertical_margin - geometry_tolerance
+    assert power_bottom_gap >= D.comfortable_vertical_margin - geometry_tolerance
+    assert translated_foot == (D.pivot_x, D.pivot_y) == (0.0, 0.0)
+    assert 79.99 <= bird_extents[1] <= 80.01
+    assert bird_overhang > 0
     overlaps = {
         "top shell ↔ bottom insert": overlap_volume(top, bottom),
         "top shell ↔ SG90 placeholder": overlap_volume(top, sg90),
@@ -856,11 +1060,22 @@ def write_validation_report(
         "top shell ↔ SEN0678 carrier placeholder": overlap_volume(top, sensor),
         "top shell ↔ USB adapter placeholder": overlap_volume(top, usb),
         "USB cradle ↔ USB adapter placeholder": overlap_volume(usb_cradle, usb),
+        "top shell ↔ servo-power keepout": overlap_volume(top, power_keepout),
+        "bottom insert ↔ servo-power keepout": overlap_volume(bottom, power_keepout),
         "top shell ↔ hidden bird-retention coupling": overlap_volume(top, retention),
         "bottom insert ↔ hidden bird-retention coupling": overlap_volume(bottom, retention),
         "SG90 placeholder ↔ Teensy placeholder": overlap_volume(sg90, teensy),
         "SG90 placeholder ↔ SEN0678 carrier placeholder": overlap_volume(sg90, sensor),
+        "SG90 placeholder ↔ wire keepout": overlap_volume(sg90, wire_volume),
+        "SG90 placeholder ↔ USB adapter placeholder": overlap_volume(sg90, usb),
+        "SG90 placeholder ↔ servo-power keepout": overlap_volume(sg90, power_keepout),
         "Teensy placeholder ↔ SEN0678 carrier placeholder": overlap_volume(teensy, sensor),
+        "wire keepout ↔ SEN0678 carrier placeholder": overlap_volume(wire_volume, sensor),
+        "wire keepout ↔ USB adapter placeholder": overlap_volume(wire_volume, usb),
+        "wire keepout ↔ servo-power keepout": overlap_volume(wire_volume, power_keepout),
+        "SEN0678 carrier placeholder ↔ USB adapter placeholder": overlap_volume(sensor, usb),
+        "SEN0678 carrier placeholder ↔ servo-power keepout": overlap_volume(sensor, power_keepout),
+        "USB adapter placeholder ↔ servo-power keepout": overlap_volume(usb, power_keepout),
     }
     intended_contacts = {
         "top shell ↔ printed USB cradle/hangers": overlap_volume(top, usb_cradle),
@@ -907,6 +1122,22 @@ def write_validation_report(
         "",
         "PROVISIONAL ENCLOSURE / INTERFACE DIMENSIONS",
         f"- Top shell nominal OD × body height: {D.enclosure_od:.2f} × {D.enclosure_height:.2f} mm",
+        (
+            "- Controlling calculated OD for the stated 3.00 mm inner-wall margin: "
+            f"{minimum_comfortable_od:.2f} mm; selected first practical rounded size: "
+            f"Ø{D.enclosure_od:.0f} mm"
+        ),
+        f"- Inner wall radius: {INNER_R:.2f} mm",
+        *[
+            f"- {name} radial extent / inner-wall margin: "
+            f"{radial_extents[name]:.2f} / {radial_margins[name]:.2f} mm"
+            for name in radial_extents
+        ],
+        (
+            "- Flush USB-adapter board radial extent / inner-wall margin: "
+            f"{usb_board_radial_extent:.2f} / {INNER_R - usb_board_radial_extent:.2f} mm "
+            "(intentional wall-interface exception)"
+        ),
         f"- Top shell bounding box with bird supports: {box_text(top)}",
         f"- Wall / top deck: {D.wall:.2f} / {D.deck:.2f} mm",
         f"- Bottom insert bounding box: {box_text(bottom)}",
@@ -945,6 +1176,19 @@ def write_validation_report(
         f"- Full-height boss-to-wall/deck radial webs: {D.boss_web_width:.2f} mm thick",
         f"- Three bird supports: Ø7.60 × {D.bird_standoff:.2f} mm standoff",
         (
+            "- Archived bird source bounding box, unscaled: "
+            f"{bird_extents[0]:.2f} × {bird_extents[1]:.2f} × {bird_extents[2]:.2f} mm"
+        ),
+        (
+            f"- Bird XY translation only: ({D.bird_shift_x:.2f}, {D.bird_shift_y:.2f}) mm; "
+            f"archived foot (-1.00, -28.50) → base center ({translated_foot[0]:.2f}, {translated_foot[1]:.2f})"
+        ),
+        (
+            f"- Bird footprint radial extent / overhang beyond Ø{D.enclosure_od:.0f} base: "
+            f"{bird_radial_extent:.2f} / {bird_overhang:.2f} mm"
+        ),
+        "- Bird overhang is intentional; enclosure diameter is governed by internal packing, not the silhouette.",
+        (
             "- Hidden rear-feature recess: "
             f"{D.hidden_recess_x:.2f} × {D.hidden_recess_y:.2f} × {D.hidden_recess_depth:.2f} mm"
         ),
@@ -970,30 +1214,49 @@ def write_validation_report(
         f"- SG90 sourced width across ears: {D.sg90_ears_x:.2f} mm",
         f"- SG90 sourced overall height including output: {D.sg90_overall_z:.2f} mm",
         f"- SG90 body + ears + output bounding box: {box_text(sg90)}",
+        "- SG90 output axis offset from circular-base center: 0.00 mm (exactly coaxial).",
         f"- SG90 placeholder to bottom-insert top gap: {sg90_bottom_gap:.2f} mm",
         f"- SG90 placeholder to deck underside gap: {sg90_deck_gap:.2f} mm",
-        f"- Teensy 4.0 sourced board dimensions: {box_text(teensy)}",
-        f"- Teensy removable edge-rail envelope: {box_text(rails)}",
-        f"- Dupont/header wire keepout: {box_text(wire_volume)}",
+        (
+            "- Teensy 4.0 sourced board dimensions: "
+            f"{D.teensy_x:.2f} × {D.teensy_y:.2f} × {D.teensy_z:.2f} mm"
+        ),
+        f"- Rotated Teensy axis-aligned bounding box: {box_text(teensy)}",
+        (
+            "- Teensy removable edge-rail local envelope / rotated axis-aligned box: "
+            f"{D.teensy_x + 2.0:.2f} × {D.teensy_y + 4.6:.2f} × 5.50 mm / {box_text(rails)}"
+        ),
+        (
+            "- Dupont/header wire keepout local envelope / rotated axis-aligned box: "
+            f"{D.teensy_x + 2.0:.2f} × {D.teensy_y + 7.0:.2f} × "
+            f"{D.wire_clearance_z:.2f} mm / {box_text(wire_volume)}"
+        ),
         f"- Keepout height: {D.wire_clearance_z:.2f} mm",
         f"- Keepout to bottom-insert top clearance: {bottom_clearance:.2f} mm",
         f"- Keepout to Teensy-board underside gap: {board_gap:.2f} mm",
         f"- DFRobot SEN0678 official PCB outline: {D.sensor_x:.2f} × {D.sensor_y:.2f} × {D.sensor_board_z:.2f} mm",
         f"- SEN0678 PCB + provisional populated keepout: {box_text(sensor)}",
+        f"- SEN0678 populated keepout to deck underside gap: {sensor_deck_gap:.2f} mm",
         f"- USB adapter placeholder: {box_text(usb)}",
         f"- Printed USB cradle/hanger envelope: {box_text(usb_cradle)}",
+        (
+            "- Separate servo-power input/distribution + bend keepout: "
+            f"{box_text(power_keepout)} at ({POWER_CENTER[0]:.2f}, {POWER_CENTER[1]:.2f}) mm"
+        ),
+        f"- Servo-power keepout bottom / deck gaps: {power_bottom_gap:.2f} / {power_deck_gap:.2f} mm",
         "",
         "UNRESOLVED INPUTS",
         "- SEN0678 populated height, Gravity connector/cable exit, clamp locations, and final ventilation clearance.",
         "- Detailed SG90 mounting-tab, spline, and horn geometry beyond the sourced envelope.",
         "- Exact short micro-USB-to-USB-C adapter geometry.",
+        "- Exact external servo-power connector, distribution hardware, wire gauges, and cable exits.",
         "- Screw standard, head geometry, insert/pilot strategy, material, and print process.",
         "- Exact drywall screw head/shank, wall stand-off, and command-strip SKU.",
-        "- Final press fits, tolerances, wire bend radii, and enclosure diameter/height.",
+        "- Final press fits, tolerances, wire bend radii, and measured assembly/tool access.",
         "",
-        "The enclosure body height was increased from the first 30 mm sketch to",
-        "36 mm so the sourced 20 mm header/wire keepout does not intersect the",
-        "Teensy placeholder or removable bottom insert.",
+        "The earlier Ø120 × 36 mm study is superseded by this Ø110 × 40 mm packing pass.",
+        "The smaller diameter follows the electronics envelopes; the extra height creates",
+        "explicit 2 mm minimum vertical margins around the SG90 and below the wire keepout.",
         "",
     ]
     with report_path.open("w", encoding="utf-8", newline="\n") as handle:
@@ -1011,6 +1274,7 @@ def main() -> None:
     wire_volume = make_wire_volume()
     sensor = make_sensor()
     usb = make_usb_adapter()
+    power_keepout = make_power_keepout()
     retention = make_bird_retention()
     screws = make_screws()
 
@@ -1023,6 +1287,7 @@ def main() -> None:
     validate("DFRobot SEN0678 carrier placeholder", sensor, 1)
     validate("USB adapter placeholder", usb, 1)
     validate("printed USB cradle/hangers", usb_cradle, 1)
+    validate("servo-power input/distribution keepout", power_keepout, 1)
     validate("hidden central bird-retention coupling", retention, 1)
     validate("bottom screws", screws, 8)
 
@@ -1038,7 +1303,13 @@ def main() -> None:
     cq.exporters.export(bottom, str(bottom_stl), tolerance=0.02, angularTolerance=0.12)
 
     bird = cq.importers.importStep(str(ROOT / "outputs" / "Canary - Assembled.step"))
-    bird = bird.translate((0, 0, D.enclosure_height + D.bird_standoff))
+    bird = bird.translate(
+        (
+            D.bird_shift_x,
+            D.bird_shift_y,
+            D.enclosure_height + D.bird_standoff,
+        )
+    )
     assembly = cq.Assembly(name="Canary circular enclosure - provisional")
     assembly.add(top, name="Top shell, gussets, supports, and USB cradle", color=cq.Color(0.78, 0.79, 0.75))
     assembly.add(bottom, name="Bottom insert", color=cq.Color(0.36, 0.43, 0.47))
@@ -1049,6 +1320,11 @@ def main() -> None:
     assembly.add(wire_volume, name="Dupont wire keep-out - 20 mm provisional", color=cq.Color(0.28, 0.72, 0.78, 0.30))
     assembly.add(sensor, name="DFRobot SEN0678 carrier and populated keepout", color=cq.Color(0.68, 0.24, 0.58))
     assembly.add(usb, name="USB adapter placeholder - flush side placement", color=cq.Color(0.42, 0.25, 0.63))
+    assembly.add(
+        power_keepout,
+        name="Servo-power input, distribution, and wire-bend keepout - provisional",
+        color=cq.Color(0.80, 0.16, 0.34, 0.30),
+    )
     assembly.add(retention, name="Hidden central bird-retention coupling - provisional", color=cq.Color(0.74, 0.24, 0.17))
     assembly.add(screws, name="Bottom screw placeholders", color=cq.Color(0.32, 0.34, 0.35))
     step_path = OUT / "enclosure-concept.step"
@@ -1069,6 +1345,7 @@ def main() -> None:
         sensor,
         usb,
         usb_cradle,
+        power_keepout,
         retention,
         screws,
         underside_png,
@@ -1088,6 +1365,7 @@ def main() -> None:
         sensor=sensor,
         usb=usb,
         usb_cradle=usb_cradle,
+        power_keepout=power_keepout,
         retention=retention,
         top_stl=top_stl,
         bottom_stl=bottom_stl,

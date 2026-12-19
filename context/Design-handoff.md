@@ -13,21 +13,24 @@
   180-degree insertion angle. The reported fall-out is therefore inherent to
   the bayonet design, not an accidental mesh defect.
 
-## Provisional design direction
+## Current provisional design direction
 
 This is a starting point for visualization, not approved CAD:
 
-1. Preserve a round bearing between the wing shaft and body.
+1. Preserve a round free-running bearing between the wing shaft and body.
 2. Replace the alignment-dependent bayonet retention with a coaxial,
    screw-retained feature using the requested Ø2.9 mm receiving pilot, a
    separately oversized mating clearance bore, and a counterbore on the
    retainer side.
-3. Transmit servo torque through a separate, one-orientation adapter and
-   non-radially-symmetric drive pocket rather than relying on screw friction.
-4. Give the adapter its own positive insertion stop and leave axial/radial relief
-   around the wing retainer, so a slightly tipped wing cannot be pinched or
-   preloaded by the servo coupling.
-5. Keep the SG90 output axis coaxial with the wing pivot for the first concept.
+3. Transmit servo torque to the **body at the foot axis** through a separate,
+   one-orientation adapter and non-radially-symmetric drive pocket rather than
+   relying on screw friction.
+4. Keep the **wing free** on its original round shoulder bearing. Its round
+   retainer leaves axial running clearance; no D-key, clamp, or servo torque
+   path crosses that bearing.
+5. Put the SG90/body/foot axis at the geometric center of the circular base.
+   Use a short coaxial rod with circular foot collars rather than a horizontal
+   perch or straight tabs.
 6. Support the bird independently at the enclosure top so servo hardware is not
    the structural support and the visible bird cannot rub the base.
 

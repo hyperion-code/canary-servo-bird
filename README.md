@@ -14,8 +14,9 @@ the next servo-driven revision.
   the insertion slot, so it can fall out at that angle.
 - **Current concept:** a screw-retained coaxial pivot, a one-orientation SG90
   adapter, and a circular electronics enclosure, with geometry-derived renders.
-- **Active revision:** move the bird's motion axis to a short hidden foot/perch
-  pivot and refine the silhouette to look like a bird perched on a stick.
+- **Active revision:** rotate the body about a short coaxial rod at its feet,
+  with two circular foot collars around the rod, while the separate wing stays
+  free on its original shoulder bearing.
 - **Visualization rule:** every 3D-model change must include a geometry-derived
   render or section before it is treated as approved.
 

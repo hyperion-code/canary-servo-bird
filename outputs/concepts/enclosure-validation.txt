@@ -6,10 +6,10 @@ Generator: work/enclosure_concept.py
 
 SOLID / EXPORT CHECKS
 - Top CadQuery shape: valid=True, solids=1
-- Top STL: watertight=True, volume=True, bodies=1, euler=-16
+- Top STL: watertight=True, volume=True, bodies=1, euler=-6
 - Bottom CadQuery shape: valid=True, solids=1
 - Bottom STL: watertight=True, volume=True, bodies=1, euler=-10
-- Assembly STEP re-import: valid=True, solids=20
+- Assembly STEP re-import: valid=True, solids=21
 
 PLACEHOLDER-ENVELOPE ZERO-OVERLAP CHECKS
 - top shell ↔ bottom insert: 0.000000 mm³
@@ -21,43 +21,66 @@ PLACEHOLDER-ENVELOPE ZERO-OVERLAP CHECKS
 - top shell ↔ SEN0678 carrier placeholder: 0.000000 mm³
 - top shell ↔ USB adapter placeholder: 0.000000 mm³
 - USB cradle ↔ USB adapter placeholder: 0.000000 mm³
+- top shell ↔ servo-power keepout: 0.000000 mm³
+- bottom insert ↔ servo-power keepout: 0.000000 mm³
 - top shell ↔ hidden bird-retention coupling: 0.000000 mm³
 - bottom insert ↔ hidden bird-retention coupling: 0.000000 mm³
 - SG90 placeholder ↔ Teensy placeholder: 0.000000 mm³
 - SG90 placeholder ↔ SEN0678 carrier placeholder: 0.000000 mm³
+- SG90 placeholder ↔ wire keepout: 0.000000 mm³
+- SG90 placeholder ↔ USB adapter placeholder: 0.000000 mm³
+- SG90 placeholder ↔ servo-power keepout: 0.000000 mm³
 - Teensy placeholder ↔ SEN0678 carrier placeholder: 0.000000 mm³
+- wire keepout ↔ SEN0678 carrier placeholder: 0.000000 mm³
+- wire keepout ↔ USB adapter placeholder: 0.000000 mm³
+- wire keepout ↔ servo-power keepout: 0.000000 mm³
+- SEN0678 carrier placeholder ↔ USB adapter placeholder: 0.000000 mm³
+- SEN0678 carrier placeholder ↔ servo-power keepout: 0.000000 mm³
+- USB adapter placeholder ↔ servo-power keepout: 0.000000 mm³
 - Result: no unintended overlap among the checked placeholder envelopes.
 
 INTENDED PRINTED / COUPLING CONTACTS
-- top shell ↔ printed USB cradle/hangers: 653.579113 mm³
-- SG90 output placeholder ↔ central bird-retention coupling: 48.066368 mm³
+- top shell ↔ printed USB cradle/hangers: 737.201137 mm³
+- SG90 output placeholder ↔ central bird-retention coupling: 11.309734 mm³
 - The USB adapter itself remains clear; only its printed cradle/hangers are fused to the top shell.
 - The central retention coupling intentionally overlaps the SG90 output placeholder to show a coaxial connection.
 
 - Zero overlap does not validate real-part fit, connectors, horn motion, wiring, tolerances, or assembly access.
 
 PROVISIONAL ENCLOSURE / INTERFACE DIMENSIONS
-- Top shell nominal OD × body height: 120.00 × 36.00 mm
-- Top shell bounding box with bird supports: 120.07 × 120.09 × 37.25 mm
+- Top shell nominal OD × body height: 110.00 × 40.00 mm
+- Controlling calculated OD for the stated 3.00 mm inner-wall margin: 109.60 mm; selected first practical rounded size: Ø110 mm
+- Inner wall radius: 51.70 mm
+- Teensy + 20 mm Dupont/bend envelope radial extent / inner-wall margin: 48.20 / 3.50 mm
+- SEN0678 PCB outline radial extent / inner-wall margin: 45.88 / 5.82 mm
+- servo-power input/distribution keepout radial extent / inner-wall margin: 36.40 / 15.30 mm
+- SG90 full-width ear envelope radial extent / inner-wall margin: 22.49 / 29.21 mm
+- four enclosure bosses radial extent / inner-wall margin: 48.50 / 3.20 mm
+- Flush USB-adapter board radial extent / inner-wall margin: 50.25 / 1.45 mm (intentional wall-interface exception)
+- Top shell bounding box with bird supports: 110.07 × 110.09 × 41.25 mm
 - Wall / top deck: 3.30 / 3.00 mm
-- Bottom insert bounding box: 112.93 × 112.94 × 2.25 mm
+- Bottom insert bounding box: 102.92 × 102.94 × 2.25 mm
 - Bottom radial clearance: 0.25 mm/side
 - Four bottom pass-through holes / counterbores: Ø3.40 / Ø6.40 mm
 - Counterbore depth: 1.00 mm
 - Counterbore roof: 1.20 mm
-- Four undersized top-boss thread pilots: Ø2.80 mm on Ø45.00 mm bolt circle
+- Four undersized top-boss thread pilots: Ø2.80 mm on Ø44.00 mm bolt circle
 - Fastener rule: receiving/thread-forming pilots are undersized; pass-through holes are oversized.
 - The Ø2.8/Ø3.4 values remain provisional until printed with the selected screw and process.
 - Two wall keyholes: Ø8.00 mm entry, 4.20 mm neck × 10.00 mm travel, 36.00 mm center spacing
-- Keyhole-to-plate-edge minimum margin: 17.89 mm
+- Keyhole-to-plate-edge minimum margin: 12.89 mm
 - Two command-strip guide outlines: 18.00 × 46.00 mm, 0.80 mm line, 0.20 mm deep
 - Flat adhesive land inside each outline: 16.40 × 44.40 mm; guide roof: 2.00 mm
-- Strip-guide-to-plate-edge minimum margin: 12.54 mm
+- Strip-guide-to-plate-edge minimum margin: 7.54 mm
 - Keyholes ↔ four enclosure fastener cuts overlap: 0.000000 mm³
 - Strip guides ↔ four enclosure fastener cuts overlap: 0.000000 mm³
 - Keyholes ↔ strip guides overlap: 0.000000 mm³
 - Full-height boss-to-wall/deck radial webs: 2.80 mm thick
 - Three bird supports: Ø7.60 × 1.20 mm standoff
+- Archived bird source bounding box, unscaled: 52.05 × 80.00 × 16.60 mm
+- Bird XY translation only: (1.00, 28.50) mm; archived foot (-1.00, -28.50) → base center (0.00, 0.00)
+- Bird footprint radial extent / overhang beyond Ø110 base: 68.48 / 13.48 mm
+- Bird overhang is intentional; enclosure diameter is governed by internal packing, not the silhouette.
 - Hidden rear-feature recess: 36.00 × 24.00 × 1.80 mm
 - Rotating drive-cup envelope / diagonal: 16.00 × 12.00 / 20.00 mm
 - Pivot clearance: Ø22.00 mm (1.00 mm radial beyond the cup diagonal)
@@ -71,27 +94,33 @@ PROVISIONAL COMPONENT / KEEPOUT ENVELOPES
 - SG90 sourced width across ears: 32.30 mm
 - SG90 sourced overall height including output: 30.30 mm
 - SG90 body + ears + output bounding box: 32.30 × 12.20 × 30.30 mm
-- SG90 placeholder to bottom-insert top gap: 0.30 mm
-- SG90 placeholder to deck underside gap: 0.20 mm
+- SG90 output axis offset from circular-base center: 0.00 mm (exactly coaxial).
+- SG90 placeholder to bottom-insert top gap: 2.00 mm
+- SG90 placeholder to deck underside gap: 2.50 mm
 - Teensy 4.0 sourced board dimensions: 35.56 × 17.78 × 1.57 mm
-- Teensy removable edge-rail envelope: 37.56 × 22.38 × 5.50 mm
-- Dupont/header wire keepout: 37.56 × 24.78 × 20.00 mm
+- Rotated Teensy axis-aligned bounding box: 34.18 × 38.54 × 1.57 mm
+- Teensy removable edge-rail local envelope / rotated axis-aligned box: 37.56 × 22.38 × 5.50 mm / 39.41 × 43.13 × 5.50 mm
+- Dupont/header wire keepout local envelope / rotated axis-aligned box: 37.56 × 24.78 × 20.00 mm / 40.27 × 43.41 × 20.00 mm
 - Keepout height: 20.00 mm
-- Keepout to bottom-insert top clearance: 4.00 mm
-- Keepout to Teensy-board underside gap: 0.40 mm
+- Keepout to bottom-insert top clearance: 2.00 mm
+- Keepout to Teensy-board underside gap: 0.60 mm
 - DFRobot SEN0678 official PCB outline: 32.00 × 22.00 × 1.60 mm
-- SEN0678 PCB + provisional populated keepout: 32.00 × 22.00 × 7.60 mm
-- USB adapter placeholder: 22.40 × 12.00 × 6.60 mm
-- Printed USB cradle/hanger envelope: 22.20 × 16.60 × 17.60 mm
+- SEN0678 PCB + provisional populated keepout: 35.20 × 37.65 × 7.60 mm
+- SEN0678 populated keepout to deck underside gap: 2.00 mm
+- USB adapter placeholder: 26.33 × 19.61 × 6.60 mm
+- Printed USB cradle/hanger envelope: 27.36 × 24.34 × 23.80 mm
+- Separate servo-power input/distribution + bend keepout: 20.00 × 14.00 × 10.00 mm at (0.00, -28.00) mm
+- Servo-power keepout bottom / deck gaps: 2.00 / 22.80 mm
 
 UNRESOLVED INPUTS
 - SEN0678 populated height, Gravity connector/cable exit, clamp locations, and final ventilation clearance.
 - Detailed SG90 mounting-tab, spline, and horn geometry beyond the sourced envelope.
 - Exact short micro-USB-to-USB-C adapter geometry.
+- Exact external servo-power connector, distribution hardware, wire gauges, and cable exits.
 - Screw standard, head geometry, insert/pilot strategy, material, and print process.
 - Exact drywall screw head/shank, wall stand-off, and command-strip SKU.
-- Final press fits, tolerances, wire bend radii, and enclosure diameter/height.
+- Final press fits, tolerances, wire bend radii, and measured assembly/tool access.
 
-The enclosure body height was increased from the first 30 mm sketch to
-36 mm so the sourced 20 mm header/wire keepout does not intersect the
-Teensy placeholder or removable bottom insert.
+The earlier Ø120 × 36 mm study is superseded by this Ø110 × 40 mm packing pass.
+The smaller diameter follows the electronics envelopes; the extra height creates
+explicit 2 mm minimum vertical margins around the SG90 and below the wire keepout.

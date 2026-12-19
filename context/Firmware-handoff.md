@@ -18,8 +18,9 @@ commands for agents or authorization to operate connected hardware.
 - Servo: SG90 signal on Teensy pin 23.
 - Servo power: separate regulated 4.8–5 V supply, with supply ground tied to
   Teensy ground. Do not power the servo from GPIO or the Teensy 3.3 V rail.
-- A dedicated external-supply/distribution envelope is therefore a mechanical
-  requirement missing from the current enclosure concept.
+- The current enclosure pass reserves a provisional 20 × 14 × 10 mm dedicated
+  external-supply/distribution and bend keepout. The actual connector,
+  distribution hardware, wire gauge, and cable exit still require measurement.
 
 ## Motion and firmware context
 

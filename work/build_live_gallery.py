@@ -138,6 +138,10 @@ GALLERY_HTML = r'''<!doctype html>
     const branch = 'main';
     const pollIntervalMs = 90000;
     const imagePattern = /\.(?:gif|jpe?g|png|svg|webp)$/i;
+    const supersededPrefixes = [
+      'outputs/concepts/pivot-',
+      'outputs/concepts/integrated-'
+    ];
     const groups = [
       { key: 'canonical', label: 'Canonical outputs', description: 'Reviewed geometry renders and release visuals', prefix: 'outputs/' },
       { key: 'ian', label: 'Ian lane', description: "Visual handoffs contributed through Ian's lane", prefix: 'collaboration/ian/' },
@@ -167,6 +171,10 @@ GALLERY_HTML = r'''<!doctype html>
 
     function groupFor(path) {
       return groups.find((group) => path.startsWith(group.prefix));
+    }
+
+    function isSuperseded(path) {
+      return supersededPrefixes.some((prefix) => path.startsWith(prefix));
     }
 
     function makeCard(path, rawUrl) {
@@ -288,7 +296,12 @@ GALLERY_HTML = r'''<!doctype html>
         const tree = await fetchJson(`https://api.github.com/repos/${repository}/git/trees/${branch}?recursive=1&cache=${Date.now()}`);
         if (tree.sha !== liveCommit) {
           const records = tree.tree
-            .filter((entry) => entry.type === 'blob' && imagePattern.test(entry.path) && groupFor(entry.path))
+            .filter((entry) => (
+              entry.type === 'blob'
+              && imagePattern.test(entry.path)
+              && groupFor(entry.path)
+              && !isSuperseded(entry.path)
+            ))
             .map((entry) => entry.path)
             .sort((left, right) => left.localeCompare(right, undefined, { sensitivity: 'base' }));
           render(records, tree.sha, tree.sha, Boolean(tree.truncated));

@@ -9,11 +9,8 @@ preferred over generated concept art.
 
 | View | Purpose | Status |
 | --- | --- | --- |
-| [Pivot section/detail](pivot-detail.png) | Show screw retention, Ø2.9 mm receiving pilot, Ø3.4 mm mating clearance, counterbore, keyed drive pocket, adapter stop, and no-contact gap | Geometry and export checks passed; physical fit pending |
 | [Enclosure underside](enclosure-underside-concept.png) | Show SG90, Teensy/header-wire volume, SEN0678 vent zone, USB-C side opening, screw bosses, two wall keyholes, and two command-strip guides | Geometry/export, envelope checks, and wall-mount separation checks passed; hardware verification pending |
-| [Foot-axis motion](foot-pivot-motion.png) | Show the whole bird rotating ±12° about a short hidden feet/perch axis with no long stalk | Five printable meshes and STEP validate; torque, bird attachment, stops, and physical fit pending |
-| [Exploded assembly](integrated-exploded.png) | Show assembly order from wing through adapter/horn/servo and top/bottom housing | Complete concept render; real-hardware fit pending |
-| [Bird support section](integrated-side-cutaway.png) | Show the hidden recess and independent front supports that prevent rubbing | Complete clearance-intent render; physical validation pending |
+| [Foot-axis motion](foot-pivot-motion.png) | Show the body rotating ±12° about the centered foot axis while the separate wing stays gravity-referenced | Six printable meshes and STEP validate; torque, bird attachment, stops, and physical fit pending |
 
 ## Proposed render legend
 
@@ -27,7 +24,11 @@ preferred over generated concept art.
 Every render must state which dimensions are supplied, inherited from the
 archived model, or provisional. Source scripts for these views live in `work/`.
 
-## Pivot concept files
+## Superseded shoulder-drive pivot files
+
+These files preserve the first shoulder-drive interpretation for traceability,
+but they are not the current body-drive/free-wing direction and are omitted
+from the live gallery.
 
 - [Annotated pivot detail](pivot-detail.png)
 - [Face-on keying at both torque interfaces](pivot-face-key.png)
@@ -38,13 +39,11 @@ archived model, or provisional. Source scripts for these views live in `work/`.
 - [Validation report](pivot-validation.txt)
 - Source: [`work/servo_pivot_concept.py`](../../work/servo_pivot_concept.py)
 
-The pivot view is deliberately a local bearing proxy rather than a replacement
-for the full bird model. It validates and communicates the proposed stack before
-that mechanism is integrated into the archived bird geometry. A 1.0 mm D-key
-now transfers torque from the wing shaft into the drive cup without relying on
-the center screw's clamp friction. The short split-finger adapter communicates
-provisional ±2° / ±0.25 mm compliance intent, but its stress, fatigue, material,
-and physical fit remain unvalidated.
+This historical local proxy put a 1.0 mm D-key between the wing shaft and drive
+cup. That torque path is now explicitly rejected: the current design drives the
+body at the foot axis and leaves the wing free. The files remain only to show
+how the earlier interpretation evolved; none of their fit or compliance claims
+apply to the corrected mechanism.
 
 ## Enclosure concept files
 
@@ -55,19 +54,30 @@ and physical fit remain unvalidated.
 - [Validation and overlap report](enclosure-validation.txt)
 - Source: [`work/enclosure_concept.py`](../../work/enclosure_concept.py)
 
-The enclosure uses sourced outer envelopes for Teensy 4.0 and SG90, but detailed
-mounts still require the exact physical hardware. The SG90's 0.2 mm deck and
-0.3 mm bottom envelope gaps are visibility/packaging checks, not recommended
-manufacturing clearances. The STCC4 carrier is now identified as DFRobot
-SEN0678 (32 × 22 mm PCB), but its populated height/cable exit and the USB
-adapter remain unmeasured.
+The compact pass is Ø110 × 40 mm. Its calculated minimum OD for the stated
+3.0 mm nominal inner-wall margin is 109.60 mm, with the enclosure bosses
+controlling at 3.20 mm. The unscaled 80 mm bird is translated so its foot axis
+lands at the exact base/SG90 center and intentionally overhangs the disk by
+13.48 mm. The full 20 mm Dupont/header keepout has 3.50 mm inner-wall clearance
+and 2.00 mm bottom clearance; the SG90 has 2.00 mm bottom and 2.50 mm deck
+clearance. These remain envelope checks, not recommended manufacturing fits.
+
+The source retains the actual Teensy 4.0 dimensions of 35.56 × 17.78 × 1.57 mm
+and reports its rotated axis-aligned box separately. The STCC4 carrier is the
+DFRobot SEN0678 (32 × 22 mm PCB), but its populated height/cable exit and the
+USB adapter remain unmeasured. A separate provisional 20 × 14 × 10 mm
+servo-power input/distribution keepout is reserved.
 
 The removable bottom now includes two provisional Ø8 mm-entry/4.2 mm-neck
 keyholes and two shallow 18 × 46 mm command-strip placement outlines. They do
 not overlap each other or the four Ø3.4 mm enclosure pass-throughs. Actual wall
 screws, stand-off, adhesive-strip SKU, and wall-load testing remain unresolved.
 
-## Integrated concept files
+## Superseded first-pass integrated files
+
+These views combine the earlier shoulder-drive interpretation and enclosure.
+They remain available for historical comparison but are not current and are
+omitted from the live gallery.
 
 - [Combined integrated overview](integrated-overview.png)
 - [Full exploded assembly](integrated-exploded.png)
@@ -75,9 +85,10 @@ screws, stand-off, adhesive-strip SKU, and wall-load testing remain unresolved.
 - [Referenced-mesh validation report](integrated-validation.txt)
 - Source: [`work/integrated_concept.py`](../../work/integrated_concept.py)
 
-The integrated views use the actual archived two-shell bird mesh and the current
-pivot/enclosure concept meshes. Exploded spacing is illustrative. These renders
-do not add a new integrated collision, thermal, airflow, screw, press-fit, or
+The historical integrated views use the actual archived two-shell bird mesh and
+the earlier shoulder-drive pivot/enclosure meshes. Exploded spacing is
+illustrative. These renders do not represent the corrected body-drive/free-wing
+mechanism and add no collision, thermal, airflow, screw, press-fit, or
 physical-print validation claim.
 
 ## Foot/perch pivot files
@@ -88,11 +99,20 @@ physical-print validation claim.
 - [Exploded assembly](foot-pivot-exploded.png)
 - [STEP assembly](foot-pivot-concept.step)
 - [Validation report](foot-pivot-validation.txt)
-- Five printable concept STLs: carrier, bearing block, drive cup, adapter, horn
+- Six printable concept STLs: carrier, bearing block, drive cup, adapter, horn,
+  and wing retainer
 - Source: [`work/foot_pivot_concept.py`](../../work/foot_pivot_concept.py)
 
-This first pass places the axis at `(-1.0, -28.5)` mm in archived bird XY,
-uses a 42 × Ø4.5 mm perch and 5.5 mm visible foot links, and assumes the perch
-rotates with the bird. The enclosure bearing carries structural load; the SG90
-does not. Motor adequacy, printed interfaces, attachment, and stops remain
-unvalidated.
+This corrected pass translates the archived foot point `(-1.0, -28.5)` mm to
+the exact center of the base and SG90 axis. The body and circular-foot carrier
+rotate; the separate wing receives only the shoulder translation and remains at
+a constant gravity-referenced angle in the three-position proof. The perch is a
+short Ø5.0 × 8.0 mm coaxial rod, with two Ø9.2 OD / Ø5.2 ID × 2.0 mm annular
+foot collars separated axially by 2.0 mm. The front view therefore shows a
+circular rod/collar feature rather than a horizontal bar or straight tabs.
+
+All seven modeled axis references have 0.000 mm offset. At −12°, 0°, and +12°,
+the body/wing shoulder error and body/wing intersection are both zero; the wing
+retainer leaves a provisional 0.55 mm no-clamp gap. The enclosure bearing
+carries structural load; the SG90 does not. Motor adequacy, printed interfaces,
+body attachment, stops, wear, and physical fit remain unvalidated.

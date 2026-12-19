@@ -10,8 +10,10 @@
   key, clamp, or drive the wing with the servo.
 - Keep the visible connection short to reduce servo load and make the form read
   as a bird perched on a stick, not a bird on a long stalk.
-- Run the short stick front-to-back on the rotation axis, so its end is circular
-  in the front view where the bird is visible; do not use a horizontal bar.
+- Make the perch a short circular rod running front-to-back on the rotation
+  axis, with two small circular foot collars/claws wrapped concentrically around
+  it. Its end must be circular in the bird-facing view; do not use a horizontal
+  bar or straight foot tabs.
 - Keep the wing screw-retained; use a non-radially-symmetric drive adapter so
   torque is geometric and the adapter cannot be inserted in multiple rotations.
 - Use slightly undersized receiving/thread pilots and slightly oversized
@@ -27,10 +29,21 @@
 
 ## What is changing now
 
-- The first horizontal-perch/rigid-wing render is superseded. A corrected
-  assembled/motion/section/exploded set is being generated with the body driven,
-  the wing gravity-referenced and free, an end-on circular stick, and the motor
-  axis exactly at base center.
+- The first horizontal-perch/rigid-wing render is superseded. The corrected
+  assembled/motion/section/exploded set now has the body driven, the wing
+  gravity-referenced and free, and the motor/foot axis exactly at base center.
+- The current foot feature is a provisional Ø5.0 × 8.0 mm coaxial rod plus two
+  Ø9.2 OD / Ø5.2 ID × 2.0 mm annular foot collars with 2.0 mm clear axial
+  separation. Seven center references report 0.000 mm offset; the three motion
+  poses report zero shoulder error and zero body/wing intersection.
+- The archived bird remains at its approximately 80 mm scale and may overhang
+  the base. The compact enclosure pass is complete at Ø110 × 40 mm; the bird is
+  translated only and intentionally overhangs it by 13.48 mm.
+- The Ø110 package retains 3.50 mm inner-wall clearance around the rotated
+  Teensy plus full 20 mm Dupont keepout, 5.82 mm around SEN0678, and a separate
+  20 × 14 × 10 mm servo-power input/distribution keepout. All checked unintended
+  placeholder overlaps are zero; top/bottom STLs are watertight single bodies
+  and STEP re-import has 21 valid solids.
 - The removable bottom now has two Ø8-entry/4.2-neck keyholes and two shallow
   18 × 46 mm command-strip guides, all clear of its four enclosure fasteners.
 - The enclosure sensor envelope now uses the official 32 × 22 × 1.6 mm SEN0678
@@ -38,6 +51,8 @@
 - The public GitHub Pages gallery is enabled from `main:/docs`; it shows
   canonical, Ian-lane, and Eva-lane images and refresh from `main` about every
   90 seconds.
+- The live gallery now omits the superseded `pivot-*` and `integrated-*`
+  rigid-wing/horizontal-perch renders; those remain recoverable in Git history.
 - Still provisional: actual SG90 horn/spline and torque, bird-to-carrier
   attachment, stops, print fits, wall hardware, command-strip SKU, USB adapter,
   servo power hardware, and physical testing.
