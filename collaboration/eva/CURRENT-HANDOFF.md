@@ -16,6 +16,9 @@
 - Put the servo axis at the geometric center of the circular base and position
   the bird so that same coaxial line crosses the bird at its feet.
 - Rigidly key the **body** to the servo drive at that foot/base-center axis.
+- Make the archived body geometry, hidden integral web, pivot rod/shaft, nub,
+  and feet one continuous printable driven solid; do not create a detachable
+  body-to-carrier attachment.
 - Keep the **wing** as a separate free-floating shoulder part. Retain it axially
   with a screw/washer feature that leaves deliberate running clearance; do not
   key, clamp, or drive the wing with the servo.
@@ -67,11 +70,17 @@
 - The first horizontal-perch/rigid-wing render is superseded. The corrected
   assembled/motion/section/exploded set now has the body driven, the wing
   gravity-referenced and free, and the motor/foot axis exactly at base center.
+- Ian clarified that the bird body and pivot rod are one continuous piece that
+  connects to the servo through the body-drive stack. The active CAD work now
+  fuses the archived body, hidden web, shaft, nub, and toe arcs into one
+  printable driven solid while preserving the separate free wing. The new
+  geometry-derived continuity view is `foot-pivot-integral-body.png`.
 - The active foot feature is a provisional Ø5.0 × 1.0 mm almost end-on circular
   nub plus two same-plane Ø8.0 OD / Ø5.4 ID × 1.0 mm toe arcs. The visible plane
   spans `z=17.15–18.15 mm`, 0.537 mm ahead of the enlarged wing's true front.
-  A hidden 6 mm-wide diagonal bridge gives the centered carrier a rigid lower-
-  body torque path; it does not cross the free shoulder bearing.
+  A hidden 6 mm-wide diagonal integral web continues from the centered shaft
+  into the lower body as the same solid; it does not cross the free shoulder
+  bearing.
 - Ian asked for the pivot a little closer to the bird body and for the feet to
   be rendered explicitly. The active local foot point is now `(-1, -42.9)`, a
   0.10 mm move toward the lower body from `(-1, -43)`. A dedicated true-scale
@@ -93,7 +102,7 @@
 - The earlier `(-1, -28.5)` point and Ø110 foot-pivot proxy are superseded. The
   active `(-1, -42.9)` foot axis, Ø105 base proxy, short nub/toes, and larger
   free wing are integrated. A fail-closed 61-pose exact BRep sweep from −15°
-  through +15° reports 0.000000 mm³ maximum overlap, 0.559 mm complete-carrier
+  through +15° reports 0.000000 mm³ maximum overlap, 0.559 mm foot-drive
   minimum clearance, and 0.550 mm visible-nub/toe minimum clearance.
 - The removable bottom now has two Ø8-entry/4.2-neck keyholes and two shallow
   18 × 46 mm command-strip guides, all clear of its four enclosure fasteners.
@@ -104,6 +113,6 @@
   90 seconds.
 - The live gallery now omits the superseded `pivot-*` and `integrated-*`
   rigid-wing/horizontal-perch renders; those remain recoverable in Git history.
-- Still provisional: actual SG90 horn/spline and torque, bird-to-carrier
-  attachment, stops, print fits, wall hardware, command-strip SKU, USB adapter,
-  servo power hardware, and physical testing.
+- Still provisional: actual SG90 horn/spline and torque, integral-web strength
+  and print orientation, stops, print fits, wall hardware, command-strip SKU,
+  USB adapter, servo power hardware, and physical testing.

@@ -15,12 +15,14 @@ the next servo-driven revision.
 - **Current concept:** a screw-retained coaxial pivot, a one-orientation SG90
   adapter, and a Ø105 mm circular electronics enclosure, with geometry-derived
   renders.
-- **Active revision:** rotate the body about local foot point `(-1, -42.9)` at
-  base center through a hidden carrier bridge. This places the pivot 0.10 mm
-  closer to the lower body than the prior `(-1, -43)` checkpoint. The visible perch
-  is a Ø5 × 1 mm front circular nub with two tiny same-plane toe arcs; the
-  separate wing remains free on its original shoulder bearing and its visible
-  outline is enlarged 8% without scaling the pivot hardware.
+- **Active revision:** rotate one continuous printable body-drive solid about
+  local foot point `(-1, -42.9)` at base center. The archived body geometry,
+  hidden integral web, pivot rod/shaft, and feet are fused rather than joined by
+  a detachable carrier. This places the pivot 0.10 mm closer to the lower body
+  than the prior `(-1, -43)` checkpoint. The visible perch is a Ø5 × 1 mm front
+  circular nub with two tiny same-plane toe arcs; the separate wing remains
+  free on its original shoulder bearing and its visible outline is enlarged 8%
+  without scaling the pivot hardware.
 - **Clearance rule:** the short foot pivot must remain outside the larger
   free-wing envelope throughout the provisional ±15° body sweep.
 - **Visualization rule:** every 3D-model change must include a geometry-derived

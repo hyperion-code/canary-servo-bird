@@ -34,8 +34,9 @@ This is a starting point for visualization, not approved CAD:
    prior `(-1, -43)` checkpoint.
 6. Use a Ø5 × 1 mm almost end-on circular nub with two same-plane Ø8/Ø5.4 ×
    1 mm toe arcs rather than a horizontal perch, long stalk, full axial collars,
-   or straight tabs. A hidden diagonal carrier bridge provides the rigid body
-   attachment.
+   or straight tabs. The archived body geometry, hidden diagonal integral web,
+   pivot rod/shaft, and feet form one continuous printable driven solid. There
+   is no detachable body-to-carrier attachment.
 7. Enlarge the visible free-wing profile uniformly by 8% about the unchanged
    shoulder center (+16.64% planar face area) without scaling its pivot hardware.
    Keep the short driven foot pivot outside the wing's full modeled sweep.
@@ -61,6 +62,8 @@ This is a starting point for visualization, not approved CAD:
 - What drywall screw-head and command-strip SKU should set the final bottom
   keyhole and placement-guide dimensions?
 - What wing travel and servo neutral angle are required?
+- What print orientation and local web thickness provide adequate strength for
+  the integral body/shaft transition?
 
 All dimensions introduced while answering these questions should be called out
 as provisional until measured or explicitly confirmed.

@@ -1,11 +1,12 @@
-"""Build and render a provisional Canary coaxial circular-foot pivot concept.
+"""Build and render a provisional Canary integral body/foot-pivot concept.
 
-The archived bird remains unchanged.  This script adds a separate short foot
-carrier with two same-plane circular toe arcs around a thin round nub, an
-enclosure-supported bearing, keyed drive cup, one-orientation adapter, horn,
-and SG90 envelope around a new axis at the bird's feet.  All new fit, stop,
-fastener, and load dimensions are visualization assumptions pending hardware
-measurement and a physical print test.
+The archived bird body is fused with the short coaxial pivot rod, hidden drive
+web, circular nub, and two same-plane toe arcs as one continuous printable
+driven solid.  The wing remains a separate free shoulder part.  A stationary
+enclosure bearing, keyed drive cup, one-orientation adapter, horn, and SG90
+envelope complete the centered drive stack.  All new fit, stop, fastener, and
+load dimensions are visualization assumptions pending hardware measurement
+and a physical print test.
 """
 
 from __future__ import annotations
@@ -83,13 +84,13 @@ class Dims:
     hidden_hub_x: float = 14.0
     hidden_hub_y: float = 10.0
     # At the true foot axis the archived body's lowest point is offset from
-    # center.  A thin hidden diagonal bridge reaches the lower-body attachment
-    # zone behind the free wing instead of leaving the centered hub floating.
-    body_bridge_anchor_x: float = 5.5
-    body_bridge_anchor_y: float = 7.5
-    body_bridge_width: float = 6.0
-    body_bridge_z: float = 0.0
-    body_bridge_thickness: float = 1.8
+    # center.  A thin hidden diagonal web creates a continuous material path
+    # from the centered drive core into the lower body behind the free wing.
+    integral_web_anchor_x: float = 5.5
+    integral_web_anchor_y: float = 7.5
+    integral_web_width: float = 6.0
+    integral_web_z: float = 0.0
+    integral_web_thickness: float = 1.8
     root_flange_diameter: float = 18.0
     root_flange_thickness: float = 1.5
 
@@ -147,7 +148,7 @@ SHOULDER_NEUTRAL = np.asarray(
 COLORS = {
     "body": "#FFD21F",
     "wing": "#EFB41A",
-    "carrier": "#E69325",
+    "foot_highlight": "#E69325",
     "bearing": "#D3D5CF",
     "deck": "#D7D8D1",
     "cup": "#E9683A",
@@ -241,8 +242,21 @@ def annular_sector(
     return at_axis(z).polyline(points).close().extrude(height)
 
 
-def make_carrier() -> cq.Workplane:
-    """One moving printed part: drive shaft, stem, two toe arcs, and round nub."""
+def make_body_drive_receiving_pilot() -> cq.Workplane:
+    """Undersized Ø2.9 thread-forming pilot through the integral drive shaft."""
+
+    bearing_front = -1.8
+    bearing_back = bearing_front - D.bearing_length
+    cup_front = bearing_back - D.cup_to_bearing_gap
+    return (
+        at_axis(cup_front - D.shaft_key_engagement - 0.2)
+        .circle(D.receiving_pilot_diameter / 2)
+        .extrude(D.bearing_length + D.shaft_key_engagement + D.root_flange_thickness + 3.4)
+    )
+
+
+def make_integral_drive_core() -> cq.Workplane:
+    """Construction core fused into the bird body; never a separate print."""
 
     # The shaft runs in the stationary 7.6 mm bore.  Its rear D stub transmits
     # torque geometrically; the axial screw only retains the cup.
@@ -270,33 +284,34 @@ def make_carrier() -> cq.Workplane:
         z=-0.75,
         radius=2.0,
     )
-    bridge_length = math.hypot(D.body_bridge_anchor_x, D.body_bridge_anchor_y)
+    bridge_length = math.hypot(D.integral_web_anchor_x, D.integral_web_anchor_y)
     bridge_angle = math.degrees(
-        math.atan2(D.body_bridge_anchor_y, D.body_bridge_anchor_x)
+        math.atan2(D.integral_web_anchor_y, D.integral_web_anchor_x)
     )
     bridge_bar = (
-        cq.Workplane("XY", origin=(0, 0, D.body_bridge_z))
-        .rect(bridge_length, D.body_bridge_width)
-        .extrude(D.body_bridge_thickness)
-        .rotate((0, 0, D.body_bridge_z), (0, 0, D.body_bridge_z + 1), bridge_angle)
-        .translate((D.body_bridge_anchor_x / 2, D.body_bridge_anchor_y / 2, 0))
+        cq.Workplane("XY", origin=(0, 0, D.integral_web_z))
+        .rect(bridge_length, D.integral_web_width)
+        .extrude(D.integral_web_thickness)
+        .rotate((0, 0, D.integral_web_z), (0, 0, D.integral_web_z + 1), bridge_angle)
+        .translate((D.integral_web_anchor_x / 2, D.integral_web_anchor_y / 2, 0))
     )
     bridge_ends = (
-        at_axis(D.body_bridge_z)
+        at_axis(D.integral_web_z)
         .pushPoints(
             [
                 (0.0, 0.0),
-                (D.body_bridge_anchor_x, D.body_bridge_anchor_y),
+                (D.integral_web_anchor_x, D.integral_web_anchor_y),
             ]
         )
-        .circle(D.body_bridge_width / 2)
-        .extrude(D.body_bridge_thickness)
+        .circle(D.integral_web_width / 2)
+        .extrude(D.integral_web_thickness)
     )
-    body_bridge = bridge_bar.union(bridge_ends)
+    integral_web = bridge_bar.union(bridge_ends)
 
     # A hidden round stem carries the body load directly back to the hub while
     # keeping every foot feature concentric with the drive axis.  It overlaps
-    # both toe arcs radially, making one rigid printable carrier.
+    # both toe arcs radially, making one rigid core before it is fused into the
+    # archived body as the final printable body/pivot solid.
     stem = (
         at_axis(D.foot_stem_back_z)
         .circle(D.foot_stem_diameter / 2)
@@ -341,22 +356,17 @@ def make_carrier() -> cq.Workplane:
         .chamfer(0.35)
     )
 
-    carrier = (
+    drive_core = (
         shaft
         .union(key)
         .union(flange)
         .union(hub)
-        .union(body_bridge)
+        .union(integral_web)
         .union(stem)
         .union(feet)
         .union(foot_stick)
     )
-    receiving_pilot = (
-        at_axis(cup_front - D.shaft_key_engagement - 0.2)
-        .circle(D.receiving_pilot_diameter / 2)
-        .extrude(D.bearing_length + D.shaft_key_engagement + D.root_flange_thickness + 3.4)
-    )
-    return carrier.cut(receiving_pilot)
+    return drive_core.cut(make_body_drive_receiving_pilot())
 
 
 def make_visible_foot_feature_components() -> dict[str, cq.Workplane]:
@@ -601,7 +611,9 @@ def make_shoulder_wing_shaft_proxy() -> cq.Workplane:
     return shaft.union(boss).cut(pilot)
 
 
-def solid(part: cq.Workplane) -> cq.Shape:
+def solid(part: cq.Workplane | cq.Shape) -> cq.Shape:
+    if isinstance(part, cq.Shape):
+        return part
     value = part.val()
     if not isinstance(value, cq.Shape):
         raise TypeError(type(value))
@@ -609,7 +621,7 @@ def solid(part: cq.Workplane) -> cq.Shape:
 
 
 def cq_mesh(part: cq.Workplane | cq.Shape, tolerance: float = 0.18) -> tm.Trimesh:
-    shape = solid(part) if isinstance(part, cq.Workplane) else part
+    shape = solid(part)
     vertices, triangles = shape.tessellate(tolerance)
     points = np.asarray([(value.x, value.y, value.z) for value in vertices], dtype=float)
     faces = np.asarray(triangles, dtype=np.int64)
@@ -729,6 +741,54 @@ def with_active_free_wing(
     return result
 
 
+def with_integral_body_drive(
+    archived: dict[str, object],
+    drive_core: cq.Workplane | cq.Shape,
+) -> dict[str, object]:
+    """Fuse the archived body and foot-pivot core into one printable solid."""
+
+    body_shape = archived.get("body_shape")
+    if not isinstance(body_shape, cq.Shape):
+        raise TypeError("archived body shape")
+    drive_core_shape = solid(drive_core)
+    joining_overlap = float(body_shape.intersect(drive_core_shape).Volume())
+    if joining_overlap <= 1.0:
+        raise AssertionError(("integral body/web overlap", joining_overlap))
+    raw_union = body_shape.fuse(drive_core_shape).clean()
+    pilot_shape = solid(make_body_drive_receiving_pilot())
+    pilot_refill_volume = float(raw_union.intersect(pilot_shape).Volume())
+    integral_body = raw_union.cut(pilot_shape).clean()
+    if not integral_body.isValid() or len(integral_body.Solids()) != 1:
+        raise AssertionError(
+            ("integral body drive", integral_body.isValid(), len(integral_body.Solids()))
+        )
+    expected_volume = raw_union.Volume() - pilot_refill_volume
+    if abs(integral_body.Volume() - expected_volume) > 0.001:
+        raise AssertionError(
+            ("integral body union volume", integral_body.Volume(), expected_volume)
+        )
+    integral_mesh = cq_mesh(integral_body, tolerance=0.04)
+    integral_mesh.process(validate=True)
+    if (
+        not integral_mesh.is_watertight
+        or not integral_mesh.is_volume
+        or integral_mesh.body_count != 1
+    ):
+        raise AssertionError(
+            (
+                "integral body mesh",
+                integral_mesh.is_watertight,
+                integral_mesh.is_volume,
+                integral_mesh.body_count,
+            )
+        )
+    result = dict(archived)
+    result["integral_body_shape"] = integral_body
+    result["integral_body_mesh"] = integral_mesh
+    result["integral_joining_overlap"] = joining_overlap
+    return result
+
+
 def rotate_about_foot(mesh: tm.Trimesh, degrees: float) -> tm.Trimesh:
     result = mesh.copy()
     matrix = tm.transformations.rotation_matrix(
@@ -762,22 +822,24 @@ def free_wing_pose(mesh: tm.Trimesh, body_degrees: float) -> tm.Trimesh:
     return translated(mesh, shoulder_position(body_degrees) - SHOULDER_NEUTRAL)
 
 
-def sample_carrier_to_wing_clearance(
-    parts: dict[str, cq.Workplane],
+def sample_drive_core_to_wing_clearance(
+    parts: dict[str, cq.Workplane | cq.Shape],
     wing_shape: cq.Shape,
 ) -> dict[str, float | int]:
     """Dense fail-closed clearance sweep across the provisional ±15° stop range."""
 
     sample_count = 61
     angles = np.linspace(-D.internal_stop_degrees, D.internal_stop_degrees, sample_count)
-    carrier = solid(parts["carrier"])
+    drive_core = solid(parts["drive_core"])
+    integral_body = solid(parts["integral_body"])
     visible_features = solid(parts["foot_features"])
-    carrier_static_box = carrier.BoundingBox()
+    drive_core_static_box = drive_core.BoundingBox()
     feature_static_box = visible_features.BoundingBox()
     wing_static_box = wing_shape.BoundingBox()
-    carrier_clearances: list[tuple[float, float]] = []
+    drive_core_clearances: list[tuple[float, float]] = []
     feature_clearances: list[tuple[float, float]] = []
-    carrier_overlaps: list[tuple[float, float]] = []
+    drive_core_overlaps: list[tuple[float, float]] = []
+    integral_body_overlaps: list[tuple[float, float]] = []
     feature_overlaps: list[tuple[float, float]] = []
 
     for sample_index, raw_angle in enumerate(angles, start=1):
@@ -785,9 +847,10 @@ def sample_carrier_to_wing_clearance(
         shoulder = shoulder_position(angle)
         delta = shoulder - SHOULDER_NEUTRAL
         wing_pose = wing_shape.translate(tuple(delta))
-        carrier_pose = carrier.rotate((0, 0, 0), (0, 0, 1), angle)
+        drive_core_pose = drive_core.rotate((0, 0, 0), (0, 0, 1), angle)
+        integral_body_pose = integral_body.rotate((0, 0, 0), (0, 0, 1), angle)
         feature_pose = visible_features.rotate((0, 0, 0), (0, 0, 1), angle)
-        carrier_box = carrier_pose.BoundingBox()
+        drive_core_box = drive_core_pose.BoundingBox()
         feature_box = feature_pose.BoundingBox()
         wing_box = wing_pose.BoundingBox()
 
@@ -797,17 +860,17 @@ def sample_carrier_to_wing_clearance(
             dz = max(first.zmin - second.zmax, second.zmin - first.zmax, 0.0)
             return float(math.sqrt(dx * dx + dy * dy + dz * dz))
 
-        carrier_lower_bound = box_separation(carrier_box, wing_box)
+        drive_core_lower_bound = box_separation(drive_core_box, wing_box)
         feature_lower_bound = box_separation(feature_box, wing_box)
-        if carrier_lower_bound > 0:
-            carrier_distance = carrier_lower_bound
-            carrier_overlap = 0.0
+        if drive_core_lower_bound > 0:
+            drive_core_distance = drive_core_lower_bound
+            drive_core_overlap = 0.0
         else:
-            carrier_distance = float(carrier_pose.distance(wing_pose))
-            carrier_overlap = (
+            drive_core_distance = float(drive_core_pose.distance(wing_pose))
+            drive_core_overlap = (
                 0.0
-                if carrier_distance > 1e-6
-                else float(carrier_pose.intersect(wing_pose).Volume())
+                if drive_core_distance > 1e-6
+                else float(drive_core_pose.intersect(wing_pose).Volume())
             )
         if feature_lower_bound > 0:
             # AABB separation is a conservative lower bound.  Here the visible
@@ -822,38 +885,50 @@ def sample_carrier_to_wing_clearance(
                 if feature_distance > 1e-6
                 else float(feature_pose.intersect(wing_pose).Volume())
             )
-        carrier_clearances.append((carrier_distance, angle))
+        drive_core_clearances.append((drive_core_distance, angle))
         feature_clearances.append((feature_distance, angle))
-        carrier_overlaps.append((carrier_overlap, angle))
+        drive_core_overlaps.append((drive_core_overlap, angle))
+        integral_body_overlaps.append(
+            (float(integral_body_pose.intersect(wing_pose).Volume()), angle)
+        )
         feature_overlaps.append((feature_overlap, angle))
         if sample_index == 1 or sample_index % 10 == 0 or sample_index == sample_count:
             print(
                 f"clearance sweep {sample_index:02d}/{sample_count}: body={angle:+.1f}° "
-                f"carrier={carrier_distance:.3f} mm visible={feature_distance:.3f} mm",
+                f"integral-core={drive_core_distance:.3f} mm visible={feature_distance:.3f} mm",
                 flush=True,
             )
 
-    carrier_minimum, carrier_minimum_angle = min(carrier_clearances)
+    drive_core_minimum, drive_core_minimum_angle = min(drive_core_clearances)
     feature_minimum, feature_minimum_angle = min(feature_clearances)
-    carrier_maximum_overlap, carrier_overlap_angle = max(carrier_overlaps)
+    drive_core_maximum_overlap, drive_core_overlap_angle = max(drive_core_overlaps)
+    integral_body_maximum_overlap, integral_body_overlap_angle = max(
+        integral_body_overlaps
+    )
     feature_maximum_overlap, feature_overlap_angle = max(feature_overlaps)
     tolerance = 1e-6
-    if carrier_maximum_overlap > tolerance or feature_maximum_overlap > tolerance:
+    if (
+        drive_core_maximum_overlap > tolerance
+        or integral_body_maximum_overlap > tolerance
+        or feature_maximum_overlap > tolerance
+    ):
         raise AssertionError(
             (
                 "free-wing interference",
-                carrier_maximum_overlap,
-                carrier_overlap_angle,
+                drive_core_maximum_overlap,
+                drive_core_overlap_angle,
+                integral_body_maximum_overlap,
+                integral_body_overlap_angle,
                 feature_maximum_overlap,
                 feature_overlap_angle,
             )
         )
-    if carrier_minimum <= tolerance or feature_minimum <= tolerance:
+    if drive_core_minimum <= tolerance or feature_minimum <= tolerance:
         raise AssertionError(
             (
                 "non-positive free-wing clearance",
-                carrier_minimum,
-                carrier_minimum_angle,
+                drive_core_minimum,
+                drive_core_minimum_angle,
                 feature_minimum,
                 feature_minimum_angle,
             )
@@ -863,14 +938,16 @@ def sample_carrier_to_wing_clearance(
         "start-angle": float(angles[0]),
         "end-angle": float(angles[-1]),
         "step": float(angles[1] - angles[0]),
-        "carrier-minimum": carrier_minimum,
-        "carrier-minimum-angle": carrier_minimum_angle,
+        "drive-core-minimum": drive_core_minimum,
+        "drive-core-minimum-angle": drive_core_minimum_angle,
         "features-minimum": feature_minimum,
         "features-minimum-angle": feature_minimum_angle,
-        "carrier-maximum-overlap": carrier_maximum_overlap,
+        "drive-core-maximum-overlap": drive_core_maximum_overlap,
+        "integral-body-maximum-overlap": integral_body_maximum_overlap,
+        "integral-body-overlap-angle": integral_body_overlap_angle,
         "features-maximum-overlap": feature_maximum_overlap,
-        "carrier-zmin": float(carrier_static_box.zmin),
-        "carrier-zmax": float(carrier_static_box.zmax),
+        "drive-core-zmin": float(drive_core_static_box.zmin),
+        "drive-core-zmax": float(drive_core_static_box.zmax),
         "features-zmin": float(feature_static_box.zmin),
         "features-zmax": float(feature_static_box.zmax),
         "wing-zmin": float(wing_static_box.zmin),
@@ -947,7 +1024,7 @@ def common_axes(ax, *, front: bool = False) -> None:
 
 
 def render_assembled(
-    parts: dict[str, cq.Workplane],
+    parts: dict[str, cq.Workplane | cq.Shape],
     body: tm.Trimesh,
     wing: tm.Trimesh,
     path: Path,
@@ -961,14 +1038,8 @@ def render_assembled(
     add_mesh(ax, cq_mesh(parts["horn"]), COLORS["horn"])
     add_mesh(ax, cq_mesh(parts["adapter"]), COLORS["adapter"])
     add_mesh(ax, cq_mesh(parts["cup"]), COLORS["cup"])
-    # Hide the carrier features that sit behind the opaque bird in this
-    # aesthetic view.  The full carrier remains visible in section/exploded.
-    add_mesh(
-        ax,
-        cq_mesh(parts["carrier"]),
-        COLORS["carrier"],
-        centroid_filter=lambda centers: centers[:, 2] > 14.0,
-    )
+    # The supplied body mesh already includes the foot pivot, hidden web, and
+    # drive shaft as one fused CAD solid.
     add_mesh(ax, body, COLORS["body"], 0.95)
     add_mesh(ax, wing, COLORS["wing"], 0.98)
     add_mesh(ax, cq_mesh(parts["free_wing_retainer"]), COLORS["metal"])
@@ -1009,7 +1080,7 @@ def render_assembled(
             f"2  compact Ø{D.foot_stick_diameter:g} × {D.foot_stick_axial_length:g} mm circular nub "
             f"+ two Ø{D.foot_collar_outer_diameter:g} same-plane toe arcs are coaxial*"
         ),
-        "3  BODY + orange circular-foot carrier rotate rigidly with the SG90",
+        "3  BODY + pivot rod + feet are ONE continuous printed SG90-driven solid",
         "4  WING is separate and free on the original round Ø7 / Ø7.6 bearing",
         "5  round wing retainer leaves 0.55 mm no-clamp axial gap*",
         "6  base center = bearing = body drive = servo shaft = circular-nub center",
@@ -1029,7 +1100,7 @@ def render_assembled(
 
 
 def render_feet_closeup(
-    parts: dict[str, cq.Workplane],
+    parts: dict[str, cq.Workplane | cq.Shape],
     clearance: dict[str, float | int],
     path: Path,
 ) -> None:
@@ -1081,7 +1152,7 @@ def render_feet_closeup(
     fig.text(
         0.03,
         0.905,
-        "Colors separate fused geometry roles for inspection; all centers remain on the exact servo/base axis.",
+        "Colors identify roles only; these feet, the pivot rod, and the bird body are one continuous printed solid.",
         fontsize=10.2,
         color="#52646A",
     )
@@ -1263,8 +1334,8 @@ def render_feet_on_bird(
         0.5,
         0.035,
         (
-            f"Wing ghosted for inspection · feet fuse to a hidden stem · 61-pose minimum clearances: "
-            f"carrier {float(clearance['carrier-minimum']):.2f} mm, visible feet "
+            f"Historical axis comparison uses a role overlay; the dedicated integral-body view renders the true union · 61-pose clearances: "
+            f"integral drive core {float(clearance['drive-core-minimum']):.2f} mm, visible feet "
             f"{float(clearance['features-minimum']):.2f} mm"
         ),
         ha="center",
@@ -1277,12 +1348,11 @@ def render_feet_on_bird(
 
 
 def render_motion(
-    parts: dict[str, cq.Workplane],
+    parts: dict[str, cq.Workplane | cq.Shape],
     body: tm.Trimesh,
     wing: tm.Trimesh,
     path: Path,
 ) -> None:
-    carrier = cq_mesh(parts["carrier"])
     deck = cq_mesh(parts["deck"])
     wing_retainer = cq_mesh(parts["free_wing_retainer"])
     wing_screw = cq_mesh(parts["free_wing_screw"])
@@ -1292,12 +1362,6 @@ def render_motion(
         ax = fig.add_subplot(1, 3, index, projection="3d", facecolor="#F5F3EE")
         common_axes(ax, front=True)
         add_mesh(ax, deck, COLORS["deck"], 0.10)
-        add_mesh(
-            ax,
-            rotate_about_foot(carrier, angle),
-            COLORS["carrier"],
-            centroid_filter=lambda centers: centers[:, 2] > 14.0,
-        )
         add_mesh(ax, rotate_about_foot(body, angle), COLORS["body"], 0.95)
         add_mesh(ax, free_wing_pose(wing, angle), COLORS["wing"], 0.98)
         add_mesh(ax, free_wing_pose(wing_retainer, angle), COLORS["metal"])
@@ -1351,7 +1415,7 @@ def render_motion(
 
 
 def render_section(
-    parts: dict[str, cq.Workplane],
+    parts: dict[str, cq.Workplane | cq.Shape],
     clearance: dict[str, float | int],
     path: Path,
 ) -> None:
@@ -1368,7 +1432,7 @@ def render_section(
     for name, color, opacity in [
         ("deck", COLORS["deck"], 0.18),
         ("bearing", COLORS["bearing"], 1.0),
-        ("carrier", COLORS["carrier"], 1.0),
+        ("integral_body", COLORS["body"], 1.0),
         ("cup", COLORS["cup"], 1.0),
         ("adapter", COLORS["adapter"], 1.0),
         ("horn", COLORS["horn"], 1.0),
@@ -1421,7 +1485,7 @@ def render_section(
         "BODY DRIVEN",
         "Base center / bearing / Ø7 body shaft / round nub + toe arcs / SG90: 0.000 mm offset",
         (
-            f"Entire carrier clears wing by ≥{float(clearance['carrier-minimum']):.2f} mm; "
+            f"Integral foot-drive core clears wing by ≥{float(clearance['drive-core-minimum']):.2f} mm; "
             f"visible nub/toes by ≥{float(clearance['features-minimum']):.2f} mm "
             f"({int(clearance['samples'])} poses over ±{D.internal_stop_degrees:.0f}°)"
         ),
@@ -1453,7 +1517,7 @@ def render_section(
 
 
 def render_exploded(
-    parts: dict[str, cq.Workplane],
+    parts: dict[str, cq.Workplane | cq.Shape],
     body: tm.Trimesh,
     wing: tm.Trimesh,
     path: Path,
@@ -1471,7 +1535,6 @@ def render_exploded(
     add_mesh(ax, moved_z(cq_mesh(parts["free_wing_retainer"]), 34.0), COLORS["metal"])
     add_mesh(ax, moved_z(cq_mesh(parts["free_wing_screw"]), 34.0), COLORS["metal"])
     add_mesh(ax, moved_z(body, 20.0), COLORS["body"], 0.95)
-    add_mesh(ax, moved_z(cq_mesh(parts["carrier"]), 8.0), COLORS["carrier"])
     add_mesh(ax, moved_z(cq_mesh(parts["bearing"]), -5.0), COLORS["bearing"])
     add_mesh(ax, cq_mesh(parts["deck"]), COLORS["deck"], 0.16)
     add_mesh(ax, moved_z(cq_mesh(parts["cup"]), -15.0), COLORS["cup"])
@@ -1481,11 +1544,11 @@ def render_exploded(
     add_mesh(ax, moved_z(cq_mesh(parts["servo"]), -42.0), COLORS["servo"], 0.82)
 
     fig.text(0.026, 0.95, "BODY DRIVE + FREE WING — EXPLODED", fontsize=20, weight="bold", color="#17333B")
-    fig.text(0.026, 0.914, "Archived body + approved +8% free wing remain separate; exploded offsets are illustrative.", fontsize=10.5, color="#52646A")
+    fig.text(0.026, 0.914, "The body/pivot stays whole; only the approved +8% free wing and drive-stack parts separate.", fontsize=10.5, color="#52646A")
     notes = [
         "1  WING FREE: separate approved +8% wing + round retainer/screw",
-        "2  BODY DRIVEN: separate archived body rigidly joined at feet",
-        "3  ultra-thin coaxial round nub + two circular toe arcs / Ø7 drive shaft",
+        "2  BODY DRIVEN: body + web + pivot rod + feet are ONE printed solid",
+        "3  integral ultra-thin round nub + two circular toe arcs / Ø7 drive shaft",
         "4  stationary base-center bearing and root support",
         "5  D-keyed body drive cup with Ø3.4 clearance + counterbore",
         "6  one-orientation foot adapter + SG90 horn",
@@ -1500,28 +1563,168 @@ def render_exploded(
             color="#243A42",
             bbox={"boxstyle": "round,pad=0.30", "facecolor": "white", "alpha": 0.90, "edgecolor": "#C9D0D0"},
         )
-    fig.text(0.026, 0.10, "NOT FOR PRINT — adapter, screw, horn, stop, and bird-attachment details require measurements", fontsize=9.8, color="#A13C32")
+    fig.text(0.026, 0.10, "PROVISIONAL — web strength, adapter, screw, horn, stops, and physical fits require test prints", fontsize=9.8, color="#A13C32")
+    fig.savefig(path, dpi=150, facecolor=fig.get_facecolor())
+    plt.close(fig)
+
+
+def render_integral_body_proof(
+    parts: dict[str, cq.Workplane | cq.Shape],
+    wing: tm.Trimesh,
+    clearance: dict[str, float | int],
+    path: Path,
+) -> None:
+    """Show that body, pivot rod, drive shaft, and feet are one CAD solid."""
+
+    integral_shape = solid(parts["integral_body"])
+    integral_mesh = cq_mesh(integral_shape, tolerance=0.08)
+    integral_mesh.process(validate=True)
+    wing_retainer = cq_mesh(parts["free_wing_retainer"])
+    wing_screw = cq_mesh(parts["free_wing_screw"])
+    fig = plt.figure(figsize=(16, 7.5), dpi=150, facecolor="#F5F3EE")
+
+    isolated = fig.add_subplot(1, 3, 1, projection="3d", facecolor="#F5F3EE")
+    isolated.set_proj_type("ortho")
+    isolated.set_xlim(-30, 30)
+    isolated.set_ylim(-8, 98)
+    isolated.set_zlim(-14, 22)
+    isolated.set_box_aspect((60, 106, 36))
+    isolated.view_init(elev=31, azim=-66)
+    isolated.set_axis_off()
+    add_mesh(isolated, integral_mesh, COLORS["body"], 0.98)
+    isolated.set_title("ONE PRINTED SOLID", fontsize=12, weight="bold", color="#17333B")
+    isolated.text2D(
+        0.5,
+        0.03,
+        "body + hidden web + pivot rod + feet\nvalid BRep · exactly 1 solid",
+        transform=isolated.transAxes,
+        ha="center",
+        fontsize=9,
+        color="#7A4031",
+    )
+
+    section = fig.add_subplot(1, 3, 2, projection="3d", facecolor="#F5F3EE")
+    section.set_proj_type("ortho")
+    section.set_xlim(-18, 18)
+    section.set_ylim(0, 24)
+    section.set_zlim(-51, 23)
+    section.set_box_aspect((36, 24, 74))
+    section.view_init(elev=0, azim=-90)
+    section.set_axis_off()
+    for name, color, opacity in [
+        ("integral_body", COLORS["body"], 1.0),
+        ("bearing", COLORS["bearing"], 1.0),
+        ("cup", COLORS["cup"], 1.0),
+        ("adapter", COLORS["adapter"], 1.0),
+        ("horn", COLORS["horn"], 1.0),
+        ("servo", COLORS["servo"], 0.80),
+        ("screw", COLORS["metal"], 1.0),
+    ]:
+        clipped = half_section(solid(parts[name]))
+        if clipped.Volume() > 1e-6:
+            add_mesh(section, cq_mesh(clipped), color, opacity)
+    section.plot(
+        [D.foot_axis_x, D.foot_axis_x],
+        [D.foot_axis_y, D.foot_axis_y],
+        [-49, 21],
+        color=COLORS["axis"],
+        linestyle="--",
+        linewidth=1.4,
+    )
+    section.set_title("CONTINUOUS DRIVE PATH", fontsize=12, weight="bold", color="#17333B")
+    section.text2D(
+        0.5,
+        0.03,
+        "yellow body/web/Ø7 shaft = one solid\nD-key engages separate cup · Ø2.9 pilot stays in body/rod",
+        transform=section.transAxes,
+        ha="center",
+        fontsize=9,
+        color="#7A4031",
+    )
+
+    separated = fig.add_subplot(1, 3, 3, projection="3d", facecolor="#F5F3EE")
+    separated.set_proj_type("ortho")
+    separated.set_xlim(-32, 32)
+    separated.set_ylim(-8, 98)
+    separated.set_zlim(-14, 54)
+    separated.set_box_aspect((64, 106, 68))
+    separated.view_init(elev=31, azim=-66)
+    separated.set_axis_off()
+    add_mesh(separated, integral_mesh, COLORS["body"], 0.98)
+    add_mesh(separated, moved_z(wing, 30.0), COLORS["wing"], 0.98)
+    add_mesh(separated, moved_z(wing_retainer, 30.0), COLORS["metal"])
+    add_mesh(separated, moved_z(wing_screw, 30.0), COLORS["metal"])
+    separated.set_title("ONLY THE WING SEPARATES", fontsize=12, weight="bold", color="#17333B")
+    separated.text2D(
+        0.5,
+        0.03,
+        "free wing + retainer lift away\nno servo torque crosses the shoulder bearing",
+        transform=separated.transAxes,
+        ha="center",
+        fontsize=9,
+        color="#7A4031",
+    )
+
+    fig.text(
+        0.025,
+        0.955,
+        "BIRD BODY + PIVOT ROD = ONE CONTINUOUS DRIVEN PART",
+        fontsize=20,
+        weight="bold",
+        color="#17333B",
+    )
+    fig.text(
+        0.025,
+        0.918,
+        "Yellow is one fused CAD solid. The wing remains a separate gravity-referenced part.",
+        fontsize=10.5,
+        color="#52646A",
+    )
+    fig.text(
+        0.5,
+        0.022,
+        (
+            f"watertight STL · 1 mesh body · 61-pose body/wing maximum overlap "
+            f"{float(clearance['integral-body-maximum-overlap']):.6f} mm³ · "
+            f"visible-foot clearance {float(clearance['features-minimum']):.3f} mm"
+        ),
+        ha="center",
+        fontsize=10,
+        color="#A13C32",
+    )
+    fig.subplots_adjust(left=0.01, right=0.99, top=0.87, bottom=0.08, wspace=0.01)
     fig.savefig(path, dpi=150, facecolor=fig.get_facecolor())
     plt.close(fig)
 
 
 def validate_and_export(
-    parts: dict[str, cq.Workplane],
+    parts: dict[str, cq.Workplane | cq.Shape],
     archived: dict[str, object],
     clearance: dict[str, float | int],
 ) -> None:
-    body_mesh = archived["body_mesh"]
+    archived_body_mesh = archived["body_mesh"]
+    integral_body_mesh = archived["integral_body_mesh"]
     wing_mesh = archived["wing_mesh"]
-    body_shape = archived["body_shape"]
+    archived_body_shape = archived["body_shape"]
+    integral_body_shape = archived["integral_body_shape"]
     wing_shape = archived["wing_shape"]
+    joining_overlap = float(archived["integral_joining_overlap"])
     wing_source_label = str(archived.get("wing_source_label", "active free wing"))
-    if not isinstance(body_mesh, tm.Trimesh) or not isinstance(wing_mesh, tm.Trimesh):
-        raise TypeError("archived component mesh type")
-    if not isinstance(body_shape, cq.Shape) or not isinstance(wing_shape, cq.Shape):
+    if (
+        not isinstance(archived_body_mesh, tm.Trimesh)
+        or not isinstance(integral_body_mesh, tm.Trimesh)
+        or not isinstance(wing_mesh, tm.Trimesh)
+    ):
+        raise TypeError("component mesh type")
+    if (
+        not isinstance(archived_body_shape, cq.Shape)
+        or not isinstance(integral_body_shape, cq.Shape)
+        or not isinstance(wing_shape, cq.Shape)
+    ):
         raise TypeError("archived component shape type")
 
     printed = {
-        "carrier": parts["carrier"],
+        "integral-body-drive": integral_body_shape,
         "bearing-block": parts["bearing"],
         "drive-cup": parts["cup"],
         "adapter": parts["adapter"],
@@ -1553,36 +1756,39 @@ def validate_and_export(
             f"bbox={box.xlen:.3f} × {box.ylen:.3f} × {box.zlen:.3f} mm"
         )
 
-    carrier = solid(parts["carrier"])
+    drive_core = solid(parts["drive_core"])
     bearing = solid(parts["bearing"])
     cup = solid(parts["cup"])
     adapter = solid(parts["adapter"])
     horn = solid(parts["horn"])
-    carrier_box = carrier.BoundingBox()
+    drive_core_box = drive_core.BoundingBox()
     wing_box = wing_shape.BoundingBox()
     stem_front_z = D.foot_stick_front_z - D.foot_stem_front_setback
-    carrier_body_attachment = carrier.intersect(body_shape).Volume()
-    carrier_bearing = carrier.intersect(bearing).Volume()
+    integral_body_bearing = integral_body_shape.intersect(bearing).Volume()
     bearing_cup = bearing.intersect(cup).Volume()
     cup_adapter = cup.intersect(adapter).Volume()
     adapter_horn = adapter.intersect(horn).Volume()
     for name, value in {
-        "carrier/bearing": carrier_bearing,
+        "integral body-drive/bearing": integral_body_bearing,
         "bearing/cup": bearing_cup,
         "cup/adapter": cup_adapter,
         "adapter/horn": adapter_horn,
     }.items():
         if value > 1e-6:
             raise AssertionError((name, value))
-    if carrier_body_attachment <= 1.0:
-        raise AssertionError(("carrier/body attachment overlap", carrier_body_attachment))
-    if float(clearance["carrier-minimum"]) + 1e-6 < D.minimum_free_wing_clearance:
+    if joining_overlap <= 1.0:
+        raise AssertionError(("integral body/web seam", joining_overlap))
+    if float(clearance["drive-core-minimum"]) + 1e-6 < D.minimum_free_wing_clearance:
         raise AssertionError(
             (
-                "carrier/free-wing clearance below constraint",
-                clearance["carrier-minimum"],
+                "integral drive-core/free-wing clearance below constraint",
+                clearance["drive-core-minimum"],
                 D.minimum_free_wing_clearance,
             )
+        )
+    if float(clearance["integral-body-maximum-overlap"]) > 1e-6:
+        raise AssertionError(
+            ("integral body/free-wing overlap", clearance["integral-body-maximum-overlap"])
         )
     if float(clearance["features-minimum"]) + 1e-6 < D.minimum_free_wing_clearance:
         raise AssertionError(
@@ -1656,7 +1862,7 @@ def validate_and_export(
     # Kinematics: body rotates with servo; free wing receives translation only.
     pose_checks: list[tuple[float, np.ndarray, float, float, float]] = []
     for angle in (-D.render_motion_degrees, 0.0, D.render_motion_degrees):
-        body_pose = body_shape.rotate((0, 0, 0), (0, 0, 1), angle)
+        body_pose = integral_body_shape.rotate((0, 0, 0), (0, 0, 1), angle)
         shoulder = shoulder_position(angle)
         delta = shoulder - SHOULDER_NEUTRAL
         wing_pose = wing_shape.translate(tuple(delta))
@@ -1679,15 +1885,15 @@ def validate_and_export(
             raise AssertionError((angle, alignment_error, intersection, wing_absolute_angle))
         pose_checks.append((angle, shoulder, alignment_error, intersection, relative_wing_angle))
 
-    body_back_z = float(body_mesh.bounds[0, 2])
+    body_back_z = float(archived_body_mesh.bounds[0, 2])
     retainer_front_z = -D.free_wing_axial_gap
     measured_no_clamp_gap = body_back_z - retainer_front_z
     if abs(measured_no_clamp_gap - D.free_wing_axial_gap) > 1e-5:
         raise AssertionError(measured_no_clamp_gap)
 
-    total_volume = float(body_mesh.volume + wing_mesh.volume)
+    total_volume = float(integral_body_mesh.volume + wing_mesh.volume)
     bird_com = (
-        np.asarray(body_mesh.center_mass) * body_mesh.volume
+        np.asarray(integral_body_mesh.center_mass) * integral_body_mesh.volume
         + np.asarray(wing_mesh.center_mass) * wing_mesh.volume
     ) / total_volume
     com_lever = float(np.linalg.norm(bird_com[:2] - AXIS[:2]))
@@ -1695,11 +1901,10 @@ def validate_and_export(
     estimated_wall_moment_nm = estimated_solid_pla_mass_kg * 9.80665 * com_lever / 1000
 
     assembly = cq.Assembly(name="Canary circular-foot pivot concept")
-    assembly.add(body_shape, name="BODY DRIVEN - archived body at original scale", color=cq.Color(1.0, 0.80, 0.03))
+    assembly.add(integral_body_shape, name="BODY + PIVOT DRIVEN - one continuous printed solid", color=cq.Color(1.0, 0.80, 0.03))
     assembly.add(wing_shape, name=f"WING FREE - {wing_source_label}", color=cq.Color(0.93, 0.60, 0.03))
     assembly.add(solid(parts["free_wing_retainer"]), name="Round free-wing retainer - no key", color=cq.Color(0.66, 0.68, 0.72))
     assembly.add(solid(parts["free_wing_screw"]), name="Free-wing retention screw envelope", color=cq.Color(0.58, 0.60, 0.64))
-    assembly.add(carrier, name="Rigid body drive with coaxial nub and two circular toe arcs", color=cq.Color(0.91, 0.48, 0.09))
     assembly.add(bearing, name="Stationary enclosure bearing", color=cq.Color(0.77, 0.79, 0.76))
     assembly.add(solid(parts["deck"]), name="Enclosure top proxy", color=cq.Color(0.80, 0.81, 0.78, 0.25))
     assembly.add(cup, name="D-keyed screw-retained drive cup", color=cq.Color(0.88, 0.29, 0.13))
@@ -1710,25 +1915,26 @@ def validate_and_export(
     step_path = OUT / "foot-pivot-concept.step"
     assembly.export(str(step_path))
     imported = cq.importers.importStep(str(step_path)).val()
-    if not imported.isValid() or len(imported.Solids()) < 12:
+    if not imported.isValid() or len(imported.Solids()) != 11:
         raise AssertionError((imported.isValid(), len(imported.Solids())))
 
     report.extend(
         [
             f"- STEP re-import: valid={imported.isValid()}, solids={len(imported.Solids())}",
-            f"- Archived body.stl inverse-aligned: watertight={body_mesh.is_watertight}, bodies={body_mesh.body_count}, extents={body_mesh.extents[0]:.3f} × {body_mesh.extents[1]:.3f} × {body_mesh.extents[2]:.3f} mm",
+            f"- Archived body.stl inverse-aligned before union: watertight={archived_body_mesh.is_watertight}, bodies={archived_body_mesh.body_count}, extents={archived_body_mesh.extents[0]:.3f} × {archived_body_mesh.extents[1]:.3f} × {archived_body_mesh.extents[2]:.3f} mm",
+            f"- Integral body/pivot mesh: watertight={integral_body_mesh.is_watertight}, bodies={integral_body_mesh.body_count}, extents={integral_body_mesh.extents[0]:.3f} × {integral_body_mesh.extents[1]:.3f} × {integral_body_mesh.extents[2]:.3f} mm",
             f"- {wing_source_label}: watertight={wing_mesh.is_watertight}, bodies={wing_mesh.body_count}, extents={wing_mesh.extents[0]:.3f} × {wing_mesh.extents[1]:.3f} × {wing_mesh.extents[2]:.3f} mm",
-            "- Kinematics keep separate body and free-wing shapes; the active wing is aligned to the unchanged archived shoulder center.",
+            "- Kinematics keep one integral body/pivot shape and one separate free-wing shape; the active wing is aligned to the unchanged archived shoulder center.",
             "- Archived bird body scale is unchanged; the active free-wing face is uniformly enlarged by 8% in-plane.",
             "",
             "ZERO-OVERLAP CHECKS (assembled nominal geometry)",
-            f"- moving carrier ↔ stationary bearing: {carrier_bearing:.6f} mm³",
+            f"- integral moving body-drive ↔ stationary bearing: {integral_body_bearing:.6f} mm³",
             f"- stationary bearing ↔ drive cup: {bearing_cup:.6f} mm³",
             f"- drive cup ↔ adapter: {cup_adapter:.6f} mm³",
             f"- adapter ↔ horn: {adapter_horn:.6f} mm³",
             "- Result: no unintended overlap in the checked coaxial stack.",
-            f"- Intended hidden diagonal carrier bridge ↔ body overlap: {carrier_body_attachment:.6f} mm³.",
-            "- The bridge establishes a positive modeled body attachment; final pocket, fastener, and print strategy remain unresolved.",
+            f"- Pre-union integral web ↔ archived body seam overlap: {joining_overlap:.6f} mm³.",
+            "- Post-union result: body, web, shaft, nub, and toe arcs are one valid solid; no detachable body/pivot interface remains.",
             "",
             "COAXIALITY — ALL REFERENCED TO CIRCULAR-BASE CENTER (0, 0)",
             *[f"- {name}: offset={value:.3f} mm" for name, value in coaxial_offsets.items()],
@@ -1748,9 +1954,9 @@ def validate_and_export(
             "- BODY is rigidly keyed to the foot drive and follows the SG90.",
             "- WING receives pure shoulder translation only; it is not rotated by the body/servo transform.",
             "",
-            "DENSE CARRIER / ROUND-NUB / TOE-ARC ↔ FREE-WING CLEARANCE",
+            "DENSE INTEGRAL BODY-DRIVE / ROUND-NUB / TOE-ARC ↔ FREE-WING CLEARANCE",
             f"- Required minimum modeled clearance: {D.minimum_free_wing_clearance:.3f} mm.",
-            f"- Entire driven carrier z extent: {carrier_box.zmin:.3f} to {carrier_box.zmax:.3f} mm.",
+            f"- Integral drive-core z extent: {drive_core_box.zmin:.3f} to {drive_core_box.zmax:.3f} mm.",
             f"- Hidden concentric stem z extent: {D.foot_stem_back_z:.3f} to {stem_front_z:.3f} mm.",
             f"- Visible circular nub/toe plane z extent: {D.foot_toe_back_z:.3f} to {D.foot_stick_front_z:.3f} mm.",
             f"- Active free-wing z extent: {wing_box.zmin:.3f} to {wing_box.zmax:.3f} mm.",
@@ -1762,9 +1968,9 @@ def validate_and_export(
             ),
             "- Method: conservative AABB separation when disjoint; exact OCC distance and Boolean overlap when bounding boxes overlap.",
             (
-                f"- Entire rigid carrier minimum clearance to free wing: "
-                f"{float(clearance['carrier-minimum']):.3f} mm at body="
-                f"{float(clearance['carrier-minimum-angle']):+.1f}°."
+                f"- Integral foot-drive core minimum clearance to free wing: "
+                f"{float(clearance['drive-core-minimum']):.3f} mm at body="
+                f"{float(clearance['drive-core-minimum-angle']):+.1f}°."
             ),
             (
                 f"- Visible round nub + two toe arcs minimum clearance to free wing: "
@@ -1772,14 +1978,18 @@ def validate_and_export(
                 f"{float(clearance['features-minimum-angle']):+.1f}°."
             ),
             (
-                f"- Maximum carrier/wing overlap: "
-                f"{float(clearance['carrier-maximum-overlap']):.6f} mm³."
+                f"- Maximum integral drive-core/wing overlap: "
+                f"{float(clearance['drive-core-maximum-overlap']):.6f} mm³."
+            ),
+            (
+                f"- Maximum complete integral body/wing overlap: "
+                f"{float(clearance['integral-body-maximum-overlap']):.6f} mm³."
             ),
             (
                 f"- Maximum visible-feature/wing overlap: "
                 f"{float(clearance['features-maximum-overlap']):.6f} mm³."
             ),
-            "- Result: the compact carrier/nub/toe arcs do not hit the free wing anywhere in the sampled ±15° stop range.",
+            "- Result: neither the complete integral body/pivot nor its compact nub/toe features hit the free wing anywhere in the sampled ±15° stop range.",
             "",
             "FREE WING BEARING / RETENTION",
             f"- Original round wing shaft / body bore: Ø{D.shaft_diameter:.2f} / Ø{D.bearing_bore_diameter:.2f} mm",
@@ -1800,11 +2010,11 @@ def validate_and_export(
             f"- Toe angular spans / top separation: {right_toe_span:.1f}° and {left_toe_span:.1f}° / {toe_angular_gap:.1f}°.",
             f"- Nub and toe arcs occupy the same z={D.foot_toe_back_z:.2f} to {toe_front:.2f} mm front plane.",
             f"- Nub-to-toe radial clearance: {rod_to_collar_radial_gap:.2f} mm/side; toes fuse to the hidden Ø{D.foot_stem_diameter:.2f} stem.",
-            f"- Hidden concentric carrier stem: Ø{D.foot_stem_diameter:.2f} mm; radial toe overlap={toe_stem_overlap:.2f} mm",
+            f"- Hidden concentric integral stem: Ø{D.foot_stem_diameter:.2f} mm; radial toe overlap={toe_stem_overlap:.2f} mm",
             (
-                f"- Hidden body bridge: {D.body_bridge_width:.2f} mm capsule to "
-                f"({D.body_bridge_anchor_x:.2f}, {D.body_bridge_anchor_y:.2f}) mm × "
-                f"{D.body_bridge_thickness:.2f} mm axial thickness."
+                f"- Hidden integral body web: {D.integral_web_width:.2f} mm capsule to "
+                f"({D.integral_web_anchor_x:.2f}, {D.integral_web_anchor_y:.2f}) mm × "
+                f"{D.integral_web_thickness:.2f} mm axial thickness."
             ),
             "- No long external stalk is present.",
             f"- Circular base proxy: Ø{D.enclosure_diameter:.1f} mm, centered on the drive axis; size is an electronics-packaging placeholder, not a bird-fit boundary.",
@@ -1817,7 +2027,7 @@ def validate_and_export(
             f"- Root support flange: Ø{D.root_flange_diameter:.2f} × {D.root_flange_thickness:.2f} mm",
             f"- Root-flange axial running gap: {D.bearing_to_flange_axial_gap:.2f} mm",
             f"- Drive cup / bearing axial gap: {D.cup_to_bearing_gap:.2f} mm",
-            f"- Receiving/thread pilot in moving carrier: Ø{D.receiving_pilot_diameter:.2f} mm (undersized role)",
+            f"- Receiving/thread pilot in integral body/rod: Ø{D.receiving_pilot_diameter:.2f} mm (undersized role)",
             f"- Retainer screw pass-through in drive cup: Ø{D.screw_clearance_diameter:.2f} mm (oversized role)",
             f"- Counterbore: Ø{D.counterbore_diameter:.2f} × {D.counterbore_depth:.2f} mm",
             f"- Shaft/cup D-key engagement: {D.shaft_key_engagement:.2f} mm with {D.shaft_key_clearance:.2f} mm nominal profile clearance",
@@ -1828,7 +2038,7 @@ def validate_and_export(
             "- The stationary enclosure bearing and root flange carry structural support; the SG90 does not.",
             "",
             "LOAD CONTEXT — NOT A MOTOR VALIDATION",
-            f"- Combined separate-mesh center of mass at neutral: ({bird_com[0]:.3f}, {bird_com[1]:.3f}, {bird_com[2]:.3f}) mm",
+            f"- Integral body/pivot + separate free-wing center of mass at neutral: ({bird_com[0]:.3f}, {bird_com[1]:.3f}, {bird_com[2]:.3f}) mm",
             f"- Bird COM-to-foot-axis in-plane lever: {com_lever:.2f} mm",
             f"- Solid-PLA mass illustration at 1.24 g/cm³: {estimated_solid_pla_mass_kg * 1000:.1f} g",
             f"- Corresponding static wall-plane gravity moment illustration: {estimated_wall_moment_nm:.4f} N·m",
@@ -1836,7 +2046,7 @@ def validate_and_export(
             "- Actual mass/infill, acceleration, duty cycle, backlash, friction, stops, and SG90 torque require measurement.",
             "",
             "UNVALIDATED",
-            "- Rigid body-to-carrier attachment, printed thread formation, screw/head standard, counterbore fit, and access.",
+            "- Integral-web strength/print orientation, printed thread formation, screw/head standard, counterbore fit, and access.",
             "- Free-wing retainer/screw proxy has not yet been integrated into production bird solids or physically tested.",
             "- Adapter press fit, material shrink, horn/spline geometry, bearing wear, noise, and fatigue.",
             "- Internal stop construction, real balance, servo current/power integrity, and physical fit.",
@@ -1847,8 +2057,9 @@ def validate_and_export(
 
 def main() -> None:
     foot_roles = make_visible_foot_feature_components()
+    drive_core = make_integral_drive_core()
     parts = {
-        "carrier": make_carrier(),
+        "drive_core": drive_core,
         "foot_features": foot_roles["fused"],
         "bearing": make_bearing_block(),
         "cup": make_drive_cup(),
@@ -1867,19 +2078,32 @@ def main() -> None:
         make_larger_wing(include_foot_sweep_relief=False),
         source_label="approved +8% full-profile free-wing concept (no relief)",
     )
-    body = archived["body_mesh"]
+    archived = with_integral_body_drive(archived, drive_core)
+    integral_body_shape = archived["integral_body_shape"]
+    integral_body = archived["integral_body_mesh"]
+    archived_body = archived["body_mesh"]
     wing = archived["wing_mesh"]
-    assert isinstance(body, tm.Trimesh) and isinstance(wing, tm.Trimesh)
+    assert isinstance(integral_body_shape, cq.Shape)
+    assert isinstance(integral_body, tm.Trimesh)
+    assert isinstance(archived_body, tm.Trimesh)
+    assert isinstance(wing, tm.Trimesh)
+    parts["integral_body"] = integral_body_shape
     wing_shape = archived["wing_shape"]
     assert isinstance(wing_shape, cq.Shape)
-    clearance = sample_carrier_to_wing_clearance(parts, wing_shape)
+    clearance = sample_drive_core_to_wing_clearance(parts, wing_shape)
     validate_and_export(parts, archived, clearance)
-    render_assembled(parts, body, wing, OUT / "foot-pivot-assembled.png")
+    render_assembled(parts, integral_body, wing, OUT / "foot-pivot-assembled.png")
     render_feet_closeup(parts, clearance, OUT / "foot-pivot-feet-closeup.png")
-    render_feet_on_bird(body, wing, clearance, OUT / "foot-pivot-feet-on-bird.png")
-    render_motion(parts, body, wing, OUT / "foot-pivot-motion.png")
+    render_feet_on_bird(archived_body, wing, clearance, OUT / "foot-pivot-feet-on-bird.png")
+    render_motion(parts, integral_body, wing, OUT / "foot-pivot-motion.png")
     render_section(parts, clearance, OUT / "foot-pivot-section.png")
-    render_exploded(parts, body, wing, OUT / "foot-pivot-exploded.png")
+    render_exploded(parts, integral_body, wing, OUT / "foot-pivot-exploded.png")
+    render_integral_body_proof(
+        parts,
+        wing,
+        clearance,
+        OUT / "foot-pivot-integral-body.png",
+    )
     print("wrote foot-pivot concept outputs to", OUT)
 
 

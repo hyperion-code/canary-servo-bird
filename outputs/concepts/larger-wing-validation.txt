@@ -24,13 +24,13 @@ DENSE BODY-DRIVE / FREE-WING SWEEP
 - Minimum body ↔ larger-wing BRep distance: 0.000 mm.
 - Minimum compact-nub ↔ larger-wing BRep distance: 0.559 mm.
 
-COMPACT NUB ENVELOPE USED FOR THE CROSS-CHECK
+COMPACT INTEGRAL FOOT ENVELOPE USED FOR THE CROSS-CHECK
 - Rod: Ø5.00 × 1.00 mm; front face z=18.15 mm.
 - Two circumferential C-shaped feet share a conservative annular envelope Ø8.00 / Ø5.40 × 1.00 mm at z=17.15 mm.
 - No wing relief is used; the lowered true-foot axis places the complete stem sweep outside the wing outline.
-- This nub is a conservative collision envelope coordinated with the parallel foot-axis revision, not a second canonical carrier definition.
-- Old centered 14 × 10 × 1.8 mm hidden hub ↔ translated body overlap: 0.000 mm³.
-- The zero old-hub overlap is intentional evidence that the lowered true-foot axis needs a new hidden diagonal bridge/pocket into the body; the parallel foot-carrier pass owns and must validate that attachment.
+- This nub is a conservative collision envelope coordinated with the canonical integral body-drive revision, not a second drive-part definition.
+- Old centered 14 × 10 × 1.8 mm web proxy ↔ translated body overlap: 0.000 mm³.
+- The zero old-proxy overlap shows that a centered pad alone cannot form the continuous body/pivot solid; the canonical foot-pivot source supplies and validates the diagonal integral web.
 
 EXPORT CHECKS
 - STL: watertight=True, volume=True, bodies=1; extents=27.595 × 56.558 × 16.150 mm.
@@ -38,4 +38,4 @@ EXPORT CHECKS
 
 UNVALIDATED
 - Physical balance, added inertia, SG90 acceleration/current margin, print quality, and wear.
-- Final screw-retainer integration, body/carrier attachment, exact foot-band printability, and real hardware fit.
+- Final screw-retainer integration, integral-web strength and print orientation, exact foot-band printability, physical print testing, and real hardware fit.

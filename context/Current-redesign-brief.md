@@ -13,17 +13,21 @@ the original coupled interpretation remains here as design history.
   This moves the pivot 0.10 mm closer to the lower body than the prior
   `(-1, -43)` checkpoint without relaxing the wing-clearance rule.
 - Rigidly drive the **body** at that foot axis.
+- Make the archived body geometry, hidden integral web, pivot rod/shaft, and
+  visible feet one continuous printable driven solid. Do not introduce a
+  detachable body-to-carrier attachment.
 - Keep the **wing** separate and free on its original round shoulder bearing,
   retained axially with deliberate no-clamp running clearance.
 - Enlarge the complete visible wing outline uniformly by 8% about the unchanged
   shoulder center without scaling its shaft, boss, or bearing hardware.
 - Make the visible perch an almost end-on circular nub on the rotation axis,
   with two small same-plane circular toe/claw arcs around it. Carry body torque
-  through a hidden diagonal bridge from the centered carrier into the lower
-  body. A horizontal bar, long stalk, full axial collars, or straight tabs are
-  not the requested geometry.
-- Keep the nub/pivot axially short and prove that the complete driven carrier
-  does not touch the enlarged free wing anywhere in the modeled travel.
+  through the hidden integral web between the centered shaft and lower body.
+  A horizontal bar, long stalk, full axial collars, or straight tabs are not
+  the requested geometry.
+- Keep the nub/pivot axially short and prove that the complete integral
+  body-drive solid does not touch the enlarged free wing anywhere in the
+  modeled travel.
 
 See [`Foot-pivot-revision.md`](Foot-pivot-revision.md) for the corrected
 kinematics, current provisional dimensions, renders, and checks.

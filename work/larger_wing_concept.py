@@ -39,13 +39,13 @@ SHOULDER_NEUTRAL = np.asarray((X + BIRD_SHIFT[0], Y + BIRD_SHIFT[1], 0.0), dtype
 COLORS = {
     "body": "#FFD21F",
     "wing": "#EFB41A",
-    "carrier": "#E69325",
+    "drive_highlight": "#E69325",
     "axis": "#B82457",
 }
 
-# Compact foot nub under development in the parallel foot-axis pass.  It is
-# reproduced here only as a collision envelope; the canonical carrier remains
-# owned by work/foot_pivot_concept.py.
+# Compact integral foot nub under development in the foot-axis pass.  It is
+# reproduced here only as a conservative collision envelope; the canonical
+# continuous body-drive/web geometry remains owned by work/foot_pivot_concept.py.
 NUB_ROD_DIAMETER = 5.0
 NUB_ROD_LENGTH = 1.0
 NUB_FRONT_Z = 18.15
@@ -237,8 +237,8 @@ def make_compact_nub_envelope() -> cq.Shape:
     return result
 
 
-def make_body_attachment_hub_proxy() -> cq.Shape:
-    """Current provisional hidden carrier pad used to check body engagement."""
+def make_integral_body_web_proxy() -> cq.Shape:
+    """Conservative old centered pad used to cross-check integral web reach."""
 
     return (
         cq.Workplane("XY", origin=(0, 0, -0.75))
@@ -382,7 +382,7 @@ def render_motion_clearance(
         wing_pose = mesh_translated(larger_wing_mesh, delta)
         add_mesh(ax, body_pose, COLORS["body"], 0.92)
         add_mesh(ax, wing_pose, COLORS["wing"], 0.98)
-        add_mesh(ax, nub_mesh, COLORS["carrier"], 1.0)
+        add_mesh(ax, nub_mesh, COLORS["drive_highlight"], 1.0)
         ax.scatter([0], [0], [NUB_FRONT_Z + 0.05], marker="+", s=75, linewidths=2, c=COLORS["axis"])
         ax.text2D(0.5, 0.98, f"BODY {angle:+.0f}° / WING FREE", transform=ax.transAxes, ha="center", va="top", fontsize=13, weight="bold", color="#17333B")
     fig.text(0.025, 0.95, "LARGER FREE WING — FULL ±15° BODY SWEEP", fontsize=20, weight="bold", color="#17333B")
@@ -409,7 +409,7 @@ def export_and_validate() -> None:
     body_local, archived_wing_local = archived_model()
     larger_wing_local = make_larger_wing()
     compact_nub = make_compact_nub_envelope()
-    attachment_hub = make_body_attachment_hub_proxy()
+    integral_web_proxy = make_integral_body_web_proxy()
 
     body = body_local.translate(tuple(BIRD_SHIFT))
     archived_wing = archived_wing_local.translate(tuple(BIRD_SHIFT))
@@ -424,7 +424,7 @@ def export_and_validate() -> None:
     face_area_growth_percent = (larger_face_area / archived_face_area - 1.0) * 100
     if face_area_growth_percent <= 0:
         raise AssertionError((archived_face_area, larger_face_area))
-    hub_body_overlap = float(body.intersect(attachment_hub).Volume())
+    web_proxy_body_overlap = float(body.intersect(integral_web_proxy).Volume())
 
     # Check unchanged shaft and boss in Z bands below the visible face.
     shaft_probe = (
@@ -528,13 +528,13 @@ def export_and_validate() -> None:
         f"- Minimum body ↔ larger-wing BRep distance: {minimum_body_clearance:.3f} mm.",
         f"- Minimum compact-nub ↔ larger-wing BRep distance: {minimum_nub_clearance:.3f} mm.",
         "",
-        "COMPACT NUB ENVELOPE USED FOR THE CROSS-CHECK",
+        "COMPACT INTEGRAL FOOT ENVELOPE USED FOR THE CROSS-CHECK",
         f"- Rod: Ø{NUB_ROD_DIAMETER:.2f} × {NUB_ROD_LENGTH:.2f} mm; front face z={NUB_FRONT_Z:.2f} mm.",
         f"- Two circumferential C-shaped feet share a conservative annular envelope Ø{NUB_BAND_OUTER_DIAMETER:.2f} / Ø{NUB_BAND_INNER_DIAMETER:.2f} × {NUB_BAND_WIDTH:.2f} mm at z={NUB_BAND_Z:.2f} mm.",
         "- No wing relief is used; the lowered true-foot axis places the complete stem sweep outside the wing outline.",
-        "- This nub is a conservative collision envelope coordinated with the parallel foot-axis revision, not a second canonical carrier definition.",
-        f"- Old centered 14 × 10 × 1.8 mm hidden hub ↔ translated body overlap: {hub_body_overlap:.3f} mm³.",
-        "- The zero old-hub overlap is intentional evidence that the lowered true-foot axis needs a new hidden diagonal bridge/pocket into the body; the parallel foot-carrier pass owns and must validate that attachment.",
+        "- This nub is a conservative collision envelope coordinated with the canonical integral body-drive revision, not a second drive-part definition.",
+        f"- Old centered 14 × 10 × 1.8 mm web proxy ↔ translated body overlap: {web_proxy_body_overlap:.3f} mm³.",
+        "- The zero old-proxy overlap shows that a centered pad alone cannot form the continuous body/pivot solid; the canonical foot-pivot source supplies and validates the diagonal integral web.",
         "",
         "EXPORT CHECKS",
         f"- STL: watertight={exported.is_watertight}, volume={exported.is_volume}, bodies={exported.body_count}; extents={exported.extents[0]:.3f} × {exported.extents[1]:.3f} × {exported.extents[2]:.3f} mm.",
@@ -542,7 +542,7 @@ def export_and_validate() -> None:
         "",
         "UNVALIDATED",
         "- Physical balance, added inertia, SG90 acceleration/current margin, print quality, and wear.",
-        "- Final screw-retainer integration, body/carrier attachment, exact foot-band printability, and real hardware fit.",
+        "- Final screw-retainer integration, integral-web strength and print orientation, exact foot-band printability, physical print testing, and real hardware fit.",
     ]
     (OUT / "larger-wing-validation.txt").write_text("\n".join(report) + "\n", encoding="utf-8", newline="\n")
 

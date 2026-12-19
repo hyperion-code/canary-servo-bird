@@ -29,10 +29,12 @@
   the Ø105 mm circular base and through the bird's active local foot point
   `(-1, -42.9)`. This is 0.10 mm closer to the lower body than the prior
   `(-1, -43)` checkpoint while retaining at least 0.50 mm modeled free-wing
-  clearance. Rigidly key the body to that drive through a hidden diagonal
-  carrier bridge, but keep the wing as a separate free-floating shoulder part
-  retained axially with running clearance. Never carry servo torque through or
-  clamp the wing bearing. The visible perch is an almost end-on circular nub
+  clearance. The archived body geometry, hidden integral web, pivot rod/shaft,
+  and visible feet are one continuous printable driven solid; there is no
+  detachable body-to-carrier interface. Keep the wing as a separate
+  free-floating shoulder part retained axially with running clearance. Never
+  carry servo torque through or clamp the wing bearing. The visible perch is an
+  almost end-on circular nub
   running front-to-back on that same axis, with two small same-plane circular
   toe/claw arcs wrapped concentrically around it. Keep it axially short and
   outside the full free-wing sweep. Its front projection is circular; a
@@ -41,6 +43,9 @@
   its unchanged shoulder center while its pivot hardware remains unscaled.
   Keep superseded concepts out of the live gallery and label retained artifacts
   as historical.
+- Validate the integral body's single-solid topology and the hidden web's
+  strength and print orientation. Treat those structural questions and all
+  physical fits as provisional until print-tested.
 - The archived bayonet joint deliberately releases when its key aligns with the
   slot. Replace that release behavior with a screw-retained coaxial pivot.
 - Treat the requested Ø2.9 mm axial feature as the thread-engaging pilot in the

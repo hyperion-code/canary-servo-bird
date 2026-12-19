@@ -5,7 +5,7 @@ Last updated: **2026-12-19 15:39 CST**
 ## Git state
 
 - Shared branch: `main`
-- Parent of the active checkpoint: `2c281f6a43c06df3133f81bc37f5f170b729b3cb`
+- Parent of the active checkpoint: `c85639d2a08c568e5d333923def13d70519a0716`
 - Remote: `hyperion-code/canary-servo-bird`
 - Verified concept checkpoints are integrated directly to `main`; draft pull
   requests are not part of the requested workflow.
@@ -21,13 +21,16 @@ Last updated: **2026-12-19 15:39 CST**
   lands on that same `(0, 0)` axis. This is 0.10 mm closer to the lower body
   than the prior `(-1.0, -43.0)` checkpoint. The earlier `(-1.0, -28.5)` point
   was too high and lay inside the lower wing envelope.
-- Rigidly key the **body** and circular-foot carrier to the servo drive.
+- The archived **body**, hidden integral web, pivot rod/shaft, and circular feet
+  are one continuous printable solid keyed to the servo drive. There is no
+  detachable body-to-carrier attachment.
 - Keep the **wing** separate and gravity-referenced on the original round
   shoulder bearing. Its retainer must leave axial running clearance and must
   not key, clamp, or transmit servo torque to the wing.
 - The visible perch is a Ø5 × 1 mm almost end-on circular nub along the rotation
   axis, with two same-plane Ø8/Ø5.4 × 1 mm toe/claw arcs around it. A hidden
-  6 mm-wide diagonal carrier bridge carries torque into the lower body. A
+  6 mm-wide diagonal integral web carries torque through the same printed solid
+  into the lower body. A
   horizontal bar, long stalk, full axial collars, and straight foot tabs are
   superseded.
 - The visible free-wing outline is uniformly 8% larger about its unchanged
@@ -48,16 +51,18 @@ Last updated: **2026-12-19 15:39 CST**
 - The visible foot feature is a Ø5 × 1 mm end-on nub with two same-plane
   Ø8/Ø5.4 × 1 mm toe arcs at `z=17.15–18.15 mm`. The enlarged wing's true front
   is `z=16.613 mm`, leaving 0.537 mm axial separation.
-- A hidden 6 mm-wide, 1.8 mm-thick diagonal bridge joins the centered carrier to
-  the lower body so the body remains rigidly driven after the foot axis moved
-  below the wing silhouette.
-- The body rotates with the carrier; the free wing receives shoulder translation
-  only and remains at constant absolute angle. No notch, relief, key, or torque
-  path is added to the wing.
+- A hidden 6 mm-wide, 1.8 mm-thick diagonal integral web continues from the
+  centered shaft into the lower body. Body, web, shaft, nub, and toes are one
+  continuous printable driven solid.
+- The integral body-drive solid rotates with the servo; the free wing receives
+  shoulder translation only and remains at constant absolute angle. No notch,
+  relief, key, or torque path is added to the wing.
 - The fail-closed validation samples 61 body poses from −15° through +15° in
-  0.5° increments. Maximum carrier/wing and visible-feature/wing overlap are
-  both 0.000000 mm³; minimum distances are 0.559 mm for the complete carrier
-  and 0.550 mm for the visible nub/toes.
+  0.5° increments. Maximum foot-drive/wing and visible-feature/wing overlap are
+  both 0.000000 mm³; minimum distances are 0.559 mm for the foot-drive geometry
+  outside the archived body and 0.550 mm for the visible nub/toes.
+- The fused body/pivot exports as one valid watertight STL body, and the updated
+  assembly STEP re-imports as 11 valid solids.
 
 ## Superseded published foot-axis checkpoint
 
@@ -141,7 +146,8 @@ mistake those files for the active geometry.
 
 Before print approval, measure the real USB adapter, populated SEN0678
 height/cable exit, SG90/horn, selected screws, and power-distribution hardware.
-Print fit/tolerance coupons for the Ø2.9 mm receiving pilot, Ø3.4 mm pass-through,
-counterbore, bearing clearances, one-orientation adapter, and body/carrier
-attachment. Confirm actual mass, balance, acceleration, current draw, stops,
-wear, and fatigue on the assembled mechanism.
+Print fit/tolerance coupons for the Ø2.9 mm receiving pilot, Ø3.4 mm
+pass-through, counterbore, bearing clearances, and one-orientation adapter.
+Validate integral-web strength and print orientation, then confirm actual mass,
+balance, acceleration, current draw, stops, physical fits, wear, and fatigue on
+the assembled mechanism.

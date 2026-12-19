@@ -12,8 +12,9 @@ preferred over generated concept art.
 | [Enclosure underside](enclosure-underside-concept.png) | Show SG90, Teensy/header-wire volume, SEN0678 vent zone, USB-C side opening, screw bosses, two wall keyholes, and two command-strip guides | Geometry/export, envelope checks, and wall-mount separation checks passed; hardware verification pending |
 | [Enclosure diameter comparison](enclosure-diameter-comparison.png) | Compare the previous Ø110 layout with the repacked Ø105 layout using the same electronics and cable envelopes | Ø105 preserves at least 3.00 mm modeled inner-wall margin; physical hardware pending |
 | [Larger free wing](larger-wing-before-after.png) | Compare the archived wing with the full outline enlarged 8% about its unchanged shoulder center | Face area +16.64%; shaft, boss, and bearing hardware unchanged |
-| [Foot-axis motion](foot-pivot-motion.png) | Show the body rotating ±12° about the centered true-foot axis while the larger separate wing stays gravity-referenced | Dense 61-pose interference check and exports validate; torque, final attachment, stops, and physical fit pending |
+| [Foot-axis motion](foot-pivot-motion.png) | Show the body rotating ±12° about the centered true-foot axis while the larger separate wing stays gravity-referenced | Dense 61-pose interference check and exports validate; torque, integral-web strength, stops, and physical fit pending |
 | [Feet in body context](foot-pivot-feet-on-bird.png) | Show the actual lower body with the central circular nub and two toe arcs, including the 0.10 mm closer before/after | Geometry-derived true-scale crop; physical appearance pending |
+| [Integral body and pivot](foot-pivot-integral-body.png) | Show that the archived body geometry, hidden web, pivot shaft, nub, and feet are one continuous printable driven solid while the wing remains separate | Geometry-derived single-solid continuity view; web strength, print orientation, and physical fit pending |
 
 ## Proposed render legend
 
@@ -104,35 +105,41 @@ physical-print validation claim.
 - [Assembled foot-axis concept](foot-pivot-assembled.png)
 - [Circular nub/toe close-up](foot-pivot-feet-closeup.png)
 - [Feet in actual lower-body context](foot-pivot-feet-on-bird.png)
+- [Integral body/pivot continuity](foot-pivot-integral-body.png)
 - [Three-position ±12° motion view](foot-pivot-motion.png)
 - [Bearing and fastener half-section](foot-pivot-section.png)
 - [Exploded assembly](foot-pivot-exploded.png)
 - [STEP assembly](foot-pivot-concept.step)
 - [Validation report](foot-pivot-validation.txt)
-- Six printable concept STLs: carrier, bearing block, drive cup, adapter, horn,
-  and wing retainer
+- Six printable concept STLs: integral body-drive, bearing block, drive cup,
+  adapter, horn, and wing retainer
 - Source: [`work/foot_pivot_concept.py`](../../work/foot_pivot_concept.py)
+
+`foot-pivot-carrier.stl` is retained only as the superseded pre-union reference
+from the prior checkpoint. It is not a current printable part; use
+`foot-pivot-integral-body-drive.stl` for the continuous body/pivot concept.
 
 This corrected pass translates local foot point `(-1.0, -42.9)` mm to the exact
 center of the Ø105 mm base and SG90 axis, placing the pivot 0.10 mm closer to
-the lower body than the prior `(-1.0, -43.0)` checkpoint. The body and
-circular-foot carrier rotate; the separate wing receives only shoulder
-translation and stays at a constant gravity-referenced angle. A hidden
-6 mm-wide diagonal bridge joins the centered carrier to the lower body. The
-visible perch is a provisional
+the lower body than the prior `(-1.0, -43.0)` checkpoint. The archived body
+geometry, hidden diagonal integral web, pivot rod/shaft, and feet are one
+continuous printable driven solid; the separate wing receives only shoulder
+translation and stays at a constant gravity-referenced angle. The visible perch
+is a provisional
 Ø5.0 × 1.0 mm circular nub with two same-plane Ø8.0 OD / Ø5.4 ID × 1.0 mm toe
 arcs. Its `z=17.15–18.15 mm` plane begins 0.537 mm ahead of the larger wing's
 true `z=16.613 mm` front limit, so it reads as little feet around a circle
 rather than a projecting stalk.
 
-All seven modeled axis references have 0.000 mm offset. The complete carrier and
-visible foot feature were checked against the larger free wing at 61 body poses
-from −15° through +15°. Both maximum overlap values are 0.000000 mm³; minimum
-clearances are 0.559 mm for the complete carrier and 0.550 mm for the visible
-nub/toes. At −12°, 0°, and +12°, shoulder error and body/wing intersection are
-zero; the wing retainer leaves a provisional 0.55 mm no-clamp gap. The enclosure
-bearing carries structural load; the SG90 does not. Motor adequacy, printed
-interfaces, final body attachment, stops, wear, and physical fit remain
+All seven modeled axis references have 0.000 mm offset. The integral foot-drive
+geometry outside the archived body and the visible foot feature were checked
+against the larger free wing at 61 body poses from −15° through +15°. Both
+maximum overlap values are 0.000000 mm³; minimum clearances are 0.559 mm for
+the foot-drive geometry and 0.550 mm for the visible nub/toes. At −12°, 0°, and
++12°, shoulder error and body/wing intersection are zero; the wing retainer
+leaves a provisional 0.55 mm no-clamp gap. The enclosure bearing carries
+structural load; the SG90 does not. Motor adequacy, integral-web strength,
+print orientation, printed interfaces, stops, wear, and physical fit remain
 unvalidated.
 
 ## Larger free-wing files
