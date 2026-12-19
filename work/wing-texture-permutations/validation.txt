@@ -1,0 +1,13 @@
+Canary wing A/C/D texture permutation study
+
+variant count: 36 (4 controls + 16 raw blends + 16 paired down-wing structured blends)
+canonical work/wing.stl projected extent: 25.551 x 52.369 mm
+sampling pitch: 0.150 mm
+mixed texture relief cap: 0.340 mm (provisional)
+R-series: fixed/global pattern coordinates clipped to the wing outline.
+K-series: identical A/C/D weights arranged as gently bowed, overlapping feather rows progressing down the wing.
+K-series keeps D grain inside the rows, uses A mainly to break selected row edges, and turns C into broad overlap ramps rather than teardrop scales.
+
+This is a geometry-derived height-field visualization, not a printable wing revision.
+No canonical wing mesh, pivot hardware, bearing, fit, or kinematics were changed.
+Not checked: watertight textured-wing export, supported print orientation, minimum ridge width after slicing, motion clearance, tactile result, or physical appearance.
