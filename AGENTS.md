@@ -26,8 +26,10 @@
 ## Current mechanical direction
 
 - The newest motion direction places the servo axis at the geometric center of
-  the Ø105 mm circular base and through the bird's true local foot point
-  `(-1, -43)`. Rigidly key the body to that drive through a hidden diagonal
+  the Ø105 mm circular base and through the bird's active local foot point
+  `(-1, -42.9)`. This is 0.10 mm closer to the lower body than the prior
+  `(-1, -43)` checkpoint while retaining at least 0.50 mm modeled free-wing
+  clearance. Rigidly key the body to that drive through a hidden diagonal
   carrier bridge, but keep the wing as a separate free-floating shoulder part
   retained axially with running clearance. Never carry servo torque through or
   clamp the wing bearing. The visible perch is an almost end-on circular nub

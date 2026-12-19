@@ -1,11 +1,11 @@
 # Live collaboration status
 
-Last updated: **2026-12-19 15:15 CST**
+Last updated: **2026-12-19 15:39 CST**
 
 ## Git state
 
 - Shared branch: `main`
-- Parent of the active checkpoint: `58bb440aa604466fd95d377b3b94e8c688ebce7c`
+- Parent of the active checkpoint: `2c281f6a43c06df3133f81bc37f5f170b729b3cb`
 - Remote: `hyperion-code/canary-servo-bird`
 - Verified concept checkpoints are integrated directly to `main`; draft pull
   requests are not part of the requested workflow.
@@ -17,9 +17,10 @@ Last updated: **2026-12-19 15:15 CST**
 - Keep the archived bird at its approximately 80 mm scale; it may overhang the
   enclosure.
 - Put the SG90/body rotation axis at the exact geometric center of the circular
-  base and translate the bird so its corrected true-foot point `(-1.0, -43.0)`
-  lands on that same `(0, 0)` axis. The earlier `(-1.0, -28.5)` point was too
-  high and lay inside the lower wing envelope.
+  base and translate the bird so its active local foot point `(-1.0, -42.9)`
+  lands on that same `(0, 0)` axis. This is 0.10 mm closer to the lower body
+  than the prior `(-1.0, -43.0)` checkpoint. The earlier `(-1.0, -28.5)` point
+  was too high and lay inside the lower wing envelope.
 - Rigidly key the **body** and circular-foot carrier to the servo drive.
 - Keep the **wing** separate and gravity-referenced on the original round
   shoulder bearing. Its retainer must leave axial running clearance and must
@@ -38,6 +39,9 @@ Last updated: **2026-12-19 15:15 CST**
 
 ## True-foot / larger-wing checkpoint
 
+- The foot/pivot moved 0.10 mm closer to the lower body, from local
+  `(-1, -43.0)` to `(-1, -42.9)`. A dedicated before/after/body-context feet
+  render shows the two toe arcs and central circular nub at true scale.
 - The active free-wing outline is uniformly 8% larger about the unchanged
   shoulder center. Mid-face planar area increases 16.64%; the Ø7 shaft, Ø19.1
   boss, 4.8 mm face thickness, and body bearing remain unchanged.
@@ -52,7 +56,7 @@ Last updated: **2026-12-19 15:15 CST**
   path is added to the wing.
 - The fail-closed validation samples 61 body poses from −15° through +15° in
   0.5° increments. Maximum carrier/wing and visible-feature/wing overlap are
-  both 0.000000 mm³; minimum distances are 0.659 mm for the complete carrier
+  both 0.000000 mm³; minimum distances are 0.559 mm for the complete carrier
   and 0.550 mm for the visible nub/toes.
 
 ## Superseded published foot-axis checkpoint
@@ -86,7 +90,7 @@ mistake those files for the active geometry.
   command-strip guides—not from shrinking component or cable keepouts.
 - Minimum modeled inner-wall margins are 3.00 mm at the bosses, 3.29 mm at the
   Teensy/wire envelope, and 3.32 mm at SEN0678. With the corrected true-foot
-  mapping, the unchanged bird intentionally overhangs the disk by 30.47 mm.
+  mapping, the unchanged bird intentionally overhangs the disk by 30.37 mm.
 - The three top support pads were repositioned to follow the translated body;
   each probe has 100% projected archived-body footprint coverage in the digital
   check.

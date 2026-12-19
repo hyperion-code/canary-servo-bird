@@ -13,6 +13,7 @@ preferred over generated concept art.
 | [Enclosure diameter comparison](enclosure-diameter-comparison.png) | Compare the previous Ø110 layout with the repacked Ø105 layout using the same electronics and cable envelopes | Ø105 preserves at least 3.00 mm modeled inner-wall margin; physical hardware pending |
 | [Larger free wing](larger-wing-before-after.png) | Compare the archived wing with the full outline enlarged 8% about its unchanged shoulder center | Face area +16.64%; shaft, boss, and bearing hardware unchanged |
 | [Foot-axis motion](foot-pivot-motion.png) | Show the body rotating ±12° about the centered true-foot axis while the larger separate wing stays gravity-referenced | Dense 61-pose interference check and exports validate; torque, final attachment, stops, and physical fit pending |
+| [Feet in body context](foot-pivot-feet-on-bird.png) | Show the actual lower body with the central circular nub and two toe arcs, including the 0.10 mm closer before/after | Geometry-derived true-scale crop; physical appearance pending |
 
 ## Proposed render legend
 
@@ -63,9 +64,9 @@ four screw bosses to an Ø85 mm pitch circle, using a provisional Ø7.4 mm boss,
 and shifting the command-strip guides inward preserves modeled inner-wall
 margins of 3.00 mm at the bosses, 3.29 mm at the full 20 mm Dupont/header
 keepout, and 3.32 mm at the SEN0678 envelope. The unscaled 80 mm bird is
-translated so its corrected local true-foot point `(-1, -43)` lands at the
+translated so its active local foot point `(-1, -42.9)` lands at the
 exact base/SG90 center and intentionally overhangs the smaller disk by
-30.47 mm. Three repositioned support probes each have 100% projected body
+30.37 mm. Three repositioned support probes each have 100% projected body
 footprint coverage. The SG90 retains 2.00 mm bottom and 2.50 mm deck clearance.
 These remain envelope checks, not recommended manufacturing fits.
 
@@ -102,6 +103,7 @@ physical-print validation claim.
 
 - [Assembled foot-axis concept](foot-pivot-assembled.png)
 - [Circular nub/toe close-up](foot-pivot-feet-closeup.png)
+- [Feet in actual lower-body context](foot-pivot-feet-on-bird.png)
 - [Three-position ±12° motion view](foot-pivot-motion.png)
 - [Bearing and fastener half-section](foot-pivot-section.png)
 - [Exploded assembly](foot-pivot-exploded.png)
@@ -111,11 +113,13 @@ physical-print validation claim.
   and wing retainer
 - Source: [`work/foot_pivot_concept.py`](../../work/foot_pivot_concept.py)
 
-This corrected pass translates the true local foot point `(-1.0, -43.0)` mm to
-the exact center of the Ø105 mm base and SG90 axis. The body and circular-foot
-carrier rotate; the separate wing receives only shoulder translation and stays
-at a constant gravity-referenced angle. A hidden 6 mm-wide diagonal bridge
-joins the centered carrier to the lower body. The visible perch is a provisional
+This corrected pass translates local foot point `(-1.0, -42.9)` mm to the exact
+center of the Ø105 mm base and SG90 axis, placing the pivot 0.10 mm closer to
+the lower body than the prior `(-1.0, -43.0)` checkpoint. The body and
+circular-foot carrier rotate; the separate wing receives only shoulder
+translation and stays at a constant gravity-referenced angle. A hidden
+6 mm-wide diagonal bridge joins the centered carrier to the lower body. The
+visible perch is a provisional
 Ø5.0 × 1.0 mm circular nub with two same-plane Ø8.0 OD / Ø5.4 ID × 1.0 mm toe
 arcs. Its `z=17.15–18.15 mm` plane begins 0.537 mm ahead of the larger wing's
 true `z=16.613 mm` front limit, so it reads as little feet around a circle
@@ -124,7 +128,7 @@ rather than a projecting stalk.
 All seven modeled axis references have 0.000 mm offset. The complete carrier and
 visible foot feature were checked against the larger free wing at 61 body poses
 from −15° through +15°. Both maximum overlap values are 0.000000 mm³; minimum
-clearances are 0.659 mm for the complete carrier and 0.550 mm for the visible
+clearances are 0.559 mm for the complete carrier and 0.550 mm for the visible
 nub/toes. At −12°, 0°, and +12°, shoulder error and body/wing intersection are
 zero; the wing retainer leaves a provisional 0.55 mm no-clamp gap. The enclosure
 bearing carries structural load; the SG90 does not. Motor adequacy, printed
@@ -144,5 +148,5 @@ The whole visible profile is scaled 1.08× around the unchanged shoulder center,
 raising its planar face area from 1042.631 to 1216.131 mm² (+16.64%). The Ø7
 shaft, Ø19.1 boss, 4.8 mm face thickness, lug, retainer axis, and body bearing
 remain unchanged. The standalone cross-check reports zero body/wing and compact
-nub/wing overlap across the same 61-pose ±15° sweep, with 0.659 mm minimum
+nub/wing overlap across the same 61-pose ±15° sweep, with 0.559 mm minimum
 compact-nub distance. No notch, slot, relief, or forced wing angle is used.

@@ -11,7 +11,7 @@ WING SIZE / HARDWARE
 - Archived overall wing bounding box: 25.581 × 52.392 × 16.168 mm.
 - Larger overall wing bounding box: 27.627 × 56.582 × 16.168 mm.
 - Shoulder center remains (-1.274117, 4.683240) mm in archived bird coordinates.
-- Foot/rotation axis is lowered to (-1.00, -43.00) mm in archived bird coordinates.
+- Foot/rotation axis is lowered to (-1.00, -42.90) mm in archived bird coordinates.
 - Shaft slice remains Ø7.00 mm; boss slice remains Ø19.10 mm.
 - Wing face thickness remains 4.80 mm.
 - No scaling is applied to the shaft, boss, lug, retainer axis, or body bearing.
@@ -22,11 +22,11 @@ DENSE BODY-DRIVE / FREE-WING SWEEP
 - Maximum body ↔ larger-wing intersection: 0.000000 mm³.
 - Maximum compact-nub ↔ larger-wing intersection: 0.000000 mm³.
 - Minimum body ↔ larger-wing BRep distance: 0.000 mm.
-- Minimum compact-nub ↔ larger-wing BRep distance: 0.659 mm.
+- Minimum compact-nub ↔ larger-wing BRep distance: 0.559 mm.
 
 COMPACT NUB ENVELOPE USED FOR THE CROSS-CHECK
-- Rod: Ø5.00 × 1.00 mm; front face z=18.10 mm.
-- Two circumferential C-shaped feet share a conservative annular envelope Ø8.00 / Ø5.40 × 1.00 mm at z=17.10 mm.
+- Rod: Ø5.00 × 1.00 mm; front face z=18.15 mm.
+- Two circumferential C-shaped feet share a conservative annular envelope Ø8.00 / Ø5.40 × 1.00 mm at z=17.15 mm.
 - No wing relief is used; the lowered true-foot axis places the complete stem sweep outside the wing outline.
 - This nub is a conservative collision envelope coordinated with the parallel foot-axis revision, not a second canonical carrier definition.
 - Old centered 14 × 10 × 1.8 mm hidden hub ↔ translated body overlap: 0.000 mm³.

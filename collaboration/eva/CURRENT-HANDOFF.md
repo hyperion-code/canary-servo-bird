@@ -72,10 +72,15 @@
   spans `z=17.15–18.15 mm`, 0.537 mm ahead of the enlarged wing's true front.
   A hidden 6 mm-wide diagonal bridge gives the centered carrier a rigid lower-
   body torque path; it does not cross the free shoulder bearing.
+- Ian asked for the pivot a little closer to the bird body and for the feet to
+  be rendered explicitly. The active local foot point is now `(-1, -42.9)`, a
+  0.10 mm move toward the lower body from `(-1, -43)`. A dedicated true-scale
+  before/after, front, and oblique body-context feet render is published. The
+  coordinated foot/wing/enclosure checks pass.
 - The archived bird remains at its approximately 80 mm scale and may overhang
   the base. The enclosure is now repacked to Ø105 × 40 mm; the bird is
-  translated only. The corrected true-foot mapping moves local `(-1, -43)` to
-  base center and intentionally overhangs the disk by 30.47 mm.
+  translated only. The active foot mapping moves local `(-1, -42.9)` to
+  base center and intentionally overhangs the disk by 30.37 mm.
 - The Ø105 package retains the full 20 mm Dupont keepout and separate
   20 × 14 × 10 mm servo-power keepout. Minimum modeled inner-wall margins are
   3.00 mm at the bosses, 3.29 mm at Teensy/wires, and 3.32 mm at SEN0678. All
@@ -86,10 +91,10 @@
   while leaving the Ø7 shaft, Ø19.1 boss, 4.8 mm face thickness, and bearing
   interface unchanged. It uses no notch, relief, or forced wing angle.
 - The earlier `(-1, -28.5)` point and Ø110 foot-pivot proxy are superseded. The
-  true-foot `(-1, -43)` axis, Ø105 base proxy, short nub/toes, and larger free
-  wing are integrated. A fail-closed 61-pose exact BRep sweep from −15° through
-  +15° reports 0.000000 mm³ maximum overlap, 0.659 mm complete-carrier minimum
-  clearance, and 0.550 mm visible-nub/toe minimum clearance.
+  active `(-1, -42.9)` foot axis, Ø105 base proxy, short nub/toes, and larger
+  free wing are integrated. A fail-closed 61-pose exact BRep sweep from −15°
+  through +15° reports 0.000000 mm³ maximum overlap, 0.559 mm complete-carrier
+  minimum clearance, and 0.550 mm visible-nub/toe minimum clearance.
 - The removable bottom now has two Ø8-entry/4.2-neck keyholes and two shallow
   18 × 46 mm command-strip guides, all clear of its four enclosure fasteners.
 - The enclosure sensor envelope now uses the official 32 × 22 × 1.6 mm SEN0678

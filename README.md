@@ -15,8 +15,9 @@ the next servo-driven revision.
 - **Current concept:** a screw-retained coaxial pivot, a one-orientation SG90
   adapter, and a Ø105 mm circular electronics enclosure, with geometry-derived
   renders.
-- **Active revision:** rotate the body about the true local foot point
-  `(-1, -43)` at base center through a hidden carrier bridge. The visible perch
+- **Active revision:** rotate the body about local foot point `(-1, -42.9)` at
+  base center through a hidden carrier bridge. This places the pivot 0.10 mm
+  closer to the lower body than the prior `(-1, -43)` checkpoint. The visible perch
   is a Ø5 × 1 mm front circular nub with two tiny same-plane toe arcs; the
   separate wing remains free on its original shoulder bearing and its visible
   outline is enlarged 8% without scaling the pivot hardware.

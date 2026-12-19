@@ -29,8 +29,9 @@ This is a starting point for visualization, not approved CAD:
    retainer leaves axial running clearance; no D-key, clamp, or servo torque
    path crosses that bearing.
 5. Put the SG90/body/foot axis at the geometric center of the provisional
-   Ø105 mm circular base and map the bird's true local foot point `(-1, -43)`
-   onto it.
+   Ø105 mm circular base and map the bird's active local foot point
+   `(-1, -42.9)` onto it. This is 0.10 mm closer to the lower body than the
+   prior `(-1, -43)` checkpoint.
 6. Use a Ø5 × 1 mm almost end-on circular nub with two same-plane Ø8/Ø5.4 ×
    1 mm toe arcs rather than a horizontal perch, long stalk, full axial collars,
    or straight tabs. A hidden diagonal carrier bridge provides the rigid body

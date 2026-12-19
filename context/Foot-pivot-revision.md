@@ -25,8 +25,9 @@ drive rotate with the servo. The wing stays a separate gravity-referenced,
 free-floating part on the original round shoulder bearing and is only retained
 axially, with deliberate no-clamp/no-preload clearance.
 
-The active mapping moves the bird's true local foot point `(-1, -43)` onto the
-Ø105 mm base and SG90 center at `(0, 0)`. The visible perch is deliberately
+The active mapping moves local foot point `(-1, -42.9)` onto the Ø105 mm base
+and SG90 center at `(0, 0)`. This places the pivot 0.10 mm closer to the lower
+body than the prior `(-1, -43)` checkpoint. The visible perch is deliberately
 almost end-on: a provisional Ø5.0 × 1.0 mm circular nub with two same-plane
 Ø8.0 OD / Ø5.4 ID × 1.0 mm toe arcs. Their front faces are coplanar at
 `z=18.15 mm`, so the front view reads as two little feet around a circle rather
@@ -45,6 +46,12 @@ shoulder center (+16.64% planar face area). Its Ø7 shaft, Ø19.1 boss, 4.8 mm
 face thickness, and bearing interface are not scaled. The nub, toes,
 body-drive shaft, stationary bearing, SG90 output, and base share one modeled
 centerline with 0.000 mm offset.
+
+The revised `-42.9 mm` mapping passes the exact 61-pose ±15° sweep with zero
+overlap. Minimum clearance is 0.559 mm for the complete carrier and 0.550 mm
+for the visible nub/toes. The intended hidden bridge/body overlap increases to
+39.896 mm³. A second 0.10 mm move to `-42.8 mm` was rejected because it reduces
+the critical carrier/wing clearance to 0.459 mm, below the 0.50 mm constraint.
 
 The prior wing-axis servo concept remains in the repository as traceable design
 history. This corrected revision is separate source and output rather than a

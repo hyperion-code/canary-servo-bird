@@ -9,7 +9,9 @@ the original coupled interpretation remains here as design history.
 - Keep the archived bird at its approximately 80 mm scale; it may overhang the
   enclosure.
 - Put the servo/body rotation axis at the geometric center of the Ø105 mm
-  circular base and through the bird's true local foot point `(-1, -43)`.
+  circular base and through the bird's active local foot point `(-1, -42.9)`.
+  This moves the pivot 0.10 mm closer to the lower body than the prior
+  `(-1, -43)` checkpoint without relaxing the wing-clearance rule.
 - Rigidly drive the **body** at that foot axis.
 - Keep the **wing** separate and free on its original round shoulder bearing,
   retained axially with deliberate no-clamp running clearance.

@@ -36,9 +36,12 @@ OUT.mkdir(parents=True, exist_ok=True)
 class Dims:
     # Archived / measured geometry.
     bird_foot_axis_local_x: float = -1.0
+    previous_bird_foot_axis_local_y: float = -43.0
     # True perched-foot location: just below the archived body ymin≈-40.05,
     # rather than the earlier arbitrary -28.5 point inside the wing silhouette.
-    bird_foot_axis_local_y: float = -43.0
+    # The active point moves 0.10 mm toward the lower body from the prior -43.0
+    # checkpoint while preserving the >=0.50 mm free-wing clearance constraint.
+    bird_foot_axis_local_y: float = -42.9
     archived_wing_axis_local_x: float = -1.27411675
     archived_wing_axis_local_y: float = 4.68323994
     # The entire bird is translated so the foot axis lands exactly at the
@@ -1123,6 +1126,156 @@ def render_feet_closeup(
     plt.close(fig)
 
 
+def render_feet_on_bird(
+    body: tm.Trimesh,
+    wing: tm.Trimesh,
+    clearance: dict[str, float | int],
+    path: Path,
+) -> None:
+    """Show the fused circular nub/toe geometry against the actual lower body."""
+
+    roles = make_visible_foot_feature_components()
+    role_meshes = {name: cq_mesh(shape) for name, shape in roles.items() if name != "fused"}
+    previous_shift_y = -D.previous_bird_foot_axis_local_y
+    active_shift_y = float(BIRD_SHIFT[1])
+    body_move = previous_shift_y - active_shift_y
+    before_body = translated(body, (0.0, body_move, 0.0))
+    before_wing = translated(wing, (0.0, body_move, 0.0))
+    nub_top = D.foot_stick_diameter / 2
+    previous_body_low = float(before_body.bounds[0, 1])
+    active_body_low = float(body.bounds[0, 1])
+    previous_gap = previous_body_low - nub_top
+    active_gap = active_body_low - nub_top
+
+    def lower_body_crop(centers: np.ndarray) -> np.ndarray:
+        return (
+            (centers[:, 0] >= -12.0)
+            & (centers[:, 0] <= 12.0)
+            & (centers[:, 1] >= -6.0)
+            & (centers[:, 1] <= 16.0)
+        )
+
+    fig = plt.figure(figsize=(15, 7), dpi=150, facecolor="#F5F3EE")
+    panels = [
+        (
+            f"BEFORE\nlocal foot y={D.previous_bird_foot_axis_local_y:.1f} mm",
+            before_body,
+            before_wing,
+            90,
+            -90,
+            previous_gap,
+        ),
+        (
+            f"0.10 mm CLOSER\nlocal foot y={D.bird_foot_axis_local_y:.1f} mm",
+            body,
+            wing,
+            90,
+            -90,
+            active_gap,
+        ),
+        (
+            "REVISED FEET\nvisible-cap oblique",
+            body,
+            wing,
+            45,
+            -60,
+            active_gap,
+        ),
+    ]
+    for index, (title, panel_body, panel_wing, elev, azim, central_gap) in enumerate(
+        panels,
+        start=1,
+    ):
+        ax = fig.add_subplot(1, 3, index, projection="3d", facecolor="#F5F3EE")
+        ax.set_proj_type("ortho")
+        ax.set_xlim(-10.0, 10.0)
+        ax.set_ylim(-6.0, 14.0)
+        ax.set_zlim(-1.0, 19.0)
+        ax.set_box_aspect((20.0, 20.0, 7.0 if elev == 90 else 20.0))
+        ax.view_init(elev=elev, azim=azim)
+        ax.set_axis_off()
+        add_mesh(
+            ax,
+            panel_body,
+            COLORS["body"],
+            0.62,
+            centroid_filter=lower_body_crop,
+        )
+        add_mesh(
+            ax,
+            panel_wing,
+            COLORS["wing"],
+            0.14,
+            centroid_filter=lower_body_crop,
+        )
+        add_mesh(ax, role_meshes["stem"], "#C97520", 0.28)
+        add_mesh(ax, role_meshes["rod"], "#82552D", 1.0)
+        add_mesh(ax, role_meshes["right-foot"], "#E69B22", 1.0)
+        add_mesh(ax, role_meshes["left-foot"], "#F4C43B", 1.0)
+        ax.scatter(
+            [D.foot_axis_x],
+            [D.foot_axis_y],
+            [D.foot_stick_front_z + 0.02],
+            s=48,
+            c=COLORS["axis"],
+            marker="+",
+            linewidths=1.5,
+            depthshade=False,
+        )
+        ax.set_title(title, fontsize=11.5, weight="bold", color="#17333B", pad=2)
+        if index < 3:
+            ax.text2D(
+                0.5,
+                0.04,
+                f"central nub-to-body projection gap {central_gap:.2f} mm",
+                transform=ax.transAxes,
+                ha="center",
+                fontsize=8.5,
+                color="#7A4031",
+            )
+        else:
+            ax.text2D(
+                0.5,
+                0.04,
+                "dark circle = nub · gold arcs = feet · hidden stem omitted",
+                transform=ax.transAxes,
+                ha="center",
+                fontsize=8.5,
+                color="#7A4031",
+            )
+
+    fig.text(
+        0.026,
+        0.955,
+        "FEET IN BODY CONTEXT — PIVOT MOVED 0.10 mm CLOSER",
+        fontsize=20,
+        weight="bold",
+        color="#17333B",
+    )
+    fig.text(
+        0.026,
+        0.918,
+        "True-scale comparison. The Ø5 × 1 mm nub and two same-plane toe arcs remain concentric with the base/servo axis.",
+        fontsize=10.5,
+        color="#52646A",
+    )
+    fig.text(
+        0.5,
+        0.035,
+        (
+            f"Wing ghosted for inspection · feet fuse to a hidden stem · 61-pose minimum clearances: "
+            f"carrier {float(clearance['carrier-minimum']):.2f} mm, visible feet "
+            f"{float(clearance['features-minimum']):.2f} mm"
+        ),
+        ha="center",
+        fontsize=10,
+        color="#A13C32",
+    )
+    fig.subplots_adjust(left=0.015, right=0.985, top=0.86, bottom=0.09, wspace=0.02)
+    fig.savefig(path, dpi=150, facecolor=fig.get_facecolor())
+    plt.close(fig)
+
+
 def render_motion(
     parts: dict[str, cq.Workplane],
     body: tm.Trimesh,
@@ -1723,6 +1876,7 @@ def main() -> None:
     validate_and_export(parts, archived, clearance)
     render_assembled(parts, body, wing, OUT / "foot-pivot-assembled.png")
     render_feet_closeup(parts, clearance, OUT / "foot-pivot-feet-closeup.png")
+    render_feet_on_bird(body, wing, clearance, OUT / "foot-pivot-feet-on-bird.png")
     render_motion(parts, body, wing, OUT / "foot-pivot-motion.png")
     render_section(parts, clearance, OUT / "foot-pivot-section.png")
     render_exploded(parts, body, wing, OUT / "foot-pivot-exploded.png")

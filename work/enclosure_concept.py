@@ -82,12 +82,12 @@ class Dims:
     # exact coaxial line in base coordinates.
     pivot_x: float = 0.0
     pivot_y: float = 0.0
-    # Archived bird translation only (never scale): the corrected true foot
-    # point (-1, -43) moves to the base origin.
+    # Archived bird translation only (never scale): the revised true-foot point
+    # moves 0.10 mm toward the lower body and lands at the base origin.
     bird_foot_local_x: float = -1.0
-    bird_foot_local_y: float = -43.0
+    bird_foot_local_y: float = -42.9
     bird_shift_x: float = 1.0
-    bird_shift_y: float = 43.0
+    bird_shift_y: float = 42.9
     # Generic component envelopes used only for layout communication.
     sg90_x: float = 22.7
     sg90_y: float = 12.2
