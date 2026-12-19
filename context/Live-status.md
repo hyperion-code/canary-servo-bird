@@ -1,6 +1,6 @@
 # Live collaboration status
 
-Last updated: **2026-12-19 12:36 CST**
+Last updated: **2026-12-19 12:38 CST**
 
 ## Git state
 
@@ -61,7 +61,9 @@ Create quick, geometry-derived concept renders for:
 - Planned new source files: `work/servo_concept.py` and
   `work/render_servo_concept.py`.
 - A pivot-only draft is being validated in `work/servo_pivot_concept.py`; it is
-  not a reviewed deliverable until its geometry and render outputs are pushed.
+  now reproducibly exporting valid single solids, watertight STLs, STEP, an
+  annotated render, and a validation report. It is a local bearing proxy, not
+  yet integrated into the full bird.
 - `work/enclosure_concept.py` is also being validated independently.
 - The temporary environment has conflicting VTK distributions from CadQuery and
   PyVista. Concept scripts must export geometry with CadQuery and render via
@@ -75,5 +77,5 @@ Create quick, geometry-derived concept renders for:
 
 ## Next checkpoint
 
-Build and validate the isolated pivot/adapter detail first, export STEP/STL, and
-push a section/detail render before modeling the full enclosure.
+Push the independently generated enclosure/electronics layout, then integrate
+the validated pivot stack and archived bird into one exploded assembly render.

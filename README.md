@@ -24,6 +24,8 @@ brief, not yet a validated model.
 
 | Need | Open |
 | --- | --- |
+| Live branch handoff | [Live status](context/Live-status.md) |
+| Servo/enclosure concept renders | [Concept gallery](outputs/concepts/README.md) |
 | Current redesign requirements | [Current redesign brief](context/Current-redesign-brief.md) |
 | Original request, verbatim | [Current request](context/Current-request-verbatim.md) |
 | Context order and document roles | [Context index](context/README.md) |

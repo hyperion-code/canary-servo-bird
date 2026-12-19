@@ -9,7 +9,7 @@ concept art.
 
 | View | Purpose | Status |
 | --- | --- | --- |
-| Pivot section/detail | Show screw retention, 2.9 mm axis hole, counterbore, keyed drive pocket, adapter stop, and no-contact gap | In progress |
+| [Pivot section/detail](pivot-detail.png) | Show screw retention, 2.9 mm axis hole, counterbore, keyed drive pocket, adapter stop, and no-contact gap | Geometry and export checks passed; physical fit pending |
 | Enclosure underside | Show SG90, Teensy/header-wire volume, sensor vent zone, USB-C side opening, and screw bosses | In progress |
 | Exploded assembly | Show assembly order from wing through adapter/horn/servo and top/bottom housing | Pending integration |
 | Bird support section | Show the hidden recess and independent front supports that prevent rubbing | Pending integration |
@@ -25,3 +25,16 @@ concept art.
 
 Every render must state which dimensions are supplied, inherited from the
 archived model, or provisional. Source scripts for these views live in `work/`.
+
+## Pivot concept files
+
+- [Annotated pivot detail](pivot-detail.png)
+- [Exploded render](pivot-exploded.png)
+- [Axial section](pivot-section.png)
+- [STEP assembly](pivot-concept.step)
+- [Validation report](pivot-validation.txt)
+- Source: [`work/servo_pivot_concept.py`](../../work/servo_pivot_concept.py)
+
+The pivot view is deliberately a local bearing proxy rather than a replacement
+for the full bird model. It validates and communicates the proposed stack before
+that mechanism is integrated into the archived bird geometry.
