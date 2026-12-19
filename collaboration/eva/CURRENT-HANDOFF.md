@@ -2,6 +2,9 @@
 
 ## Ian asked for
 
+- Develop a Bambu-printable surface texture that reads like directed feather
+  grain rather than ordinary random fuzzy skin. First compare several styles on
+  1 × 1 inch squares before changing the bird.
 - Put the servo axis at the geometric center of the circular base and position
   the bird so that same coaxial line crosses the bird at its feet.
 - Rigidly key the **body** to the servo drive at that foot/base-center axis.
@@ -33,6 +36,14 @@
 
 ## What is changing now
 
+- Four provisional 25.4 × 25.4 mm modeled-relief coupons are ready for style
+  selection: swept micro-barbs, rachis/herringbone vanes, overlapping contour
+  feathers, and wind-combed flow lines. The bird geometry is unchanged.
+- The local Bambu Studio fuzzy-skin implementation provides random wall-normal
+  jitter but no directional parameter and does not texture a flat top face, so
+  these first options use explicit watertight surface geometry. Feature scale,
+  Bambu slicing, curved-surface mapping, and physical print response remain
+  unvalidated.
 - The first horizontal-perch/rigid-wing render is superseded. The corrected
   assembled/motion/section/exploded set now has the body driven, the wing
   gravity-referenced and free, and the motor/foot axis exactly at base center.

@@ -1,0 +1,30 @@
+Directional feather texture coupon study
+nominal coupon planform: 25.400 x 25.400 mm
+base thickness: 1.600 mm (provisional)
+height-field sample pitch: 0.200 mm
+All feature scales are provisional and require slicing plus a physical test.
+Bambu Studio fuzzy skin is wall-normal random jitter; these directed patterns are modeled relief.
+
+A  Swept micro-barbs
+  STL: work/feather-texture-coupons/a-swept-microbarbs-25p4mm.stl
+  watertight=True, volume=True, winding_consistent=True
+  bounds=25.400 x 25.400 x 1.980 mm
+  measured max relief=0.380 mm; faces=33782
+B  Rachis + herringbone vanes
+  STL: work/feather-texture-coupons/b-herringbone-vanes-25p4mm.stl
+  watertight=True, volume=True, winding_consistent=True
+  bounds=25.400 x 25.400 x 2.050 mm
+  measured max relief=0.450 mm; faces=33782
+C  Overlapping contour feathers
+  STL: work/feather-texture-coupons/c-overlapping-shingles-25p4mm.stl
+  watertight=True, volume=True, winding_consistent=True
+  bounds=25.400 x 25.400 x 2.220 mm
+  measured max relief=0.620 mm; faces=33782
+D  Wind-combed flow lines
+  STL: work/feather-texture-coupons/d-wind-combed-flow-25p4mm.stl
+  watertight=True, volume=True, winding_consistent=True
+  bounds=25.400 x 25.400 x 1.930 mm
+  measured max relief=0.330 mm; faces=33782
+
+Not checked: slicing behavior, minimum printable ridge width, overhang quality, tactile result, curved-bird mapping, seam placement, material shrink, or physical appearance.
+A flat coupon does not reproduce native fuzzy skin on its top face; the top texture here is explicit mesh geometry.
