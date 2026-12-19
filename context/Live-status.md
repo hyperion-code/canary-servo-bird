@@ -1,6 +1,6 @@
 # Live collaboration status
 
-Last updated: **2026-12-19 12:28 CST**
+Last updated: **2026-12-19 12:31 CST**
 
 ## Git state
 
@@ -49,6 +49,9 @@ Create quick, geometry-derived concept renders for:
 
 - Ian requested frequent pushes so Eva and her agents can inspect work in
   parallel.
+- The existing local Codex project `birdie` was an empty Git repository. It now
+  tracks this GitHub repository and has `codex/servo-concept-v1` checked out at
+  `C:\Users\314fo\OneDrive\Documents\ChatGPT\birdie`.
 - Planned new source files: `work/servo_concept.py` and
   `work/render_servo_concept.py`.
 - Planned concept outputs: `outputs/concepts/`.
