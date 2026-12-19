@@ -2,6 +2,13 @@
 
 ## Ian asked for
 
+- Develop a Bambu-printable surface texture that reads like directed feather
+  grain rather than ordinary random fuzzy skin. First compare several styles on
+  1 × 1 inch squares before changing the bird.
+- Ian selected wind-combed option D as the closest starting language, rejected
+  the literal rachis/herringbone option B, and asked for 36 A/C/D studies: four
+  controls, 16 raw mixes, and the same 16 mixes organized as softly curved
+  feather layers progressing down the wing rather than converging on one root.
 - Put the servo axis at the geometric center of the circular base and position
   the bird so that same coaxial line crosses the bird at its feet.
 - Rigidly key the **body** to the servo drive at that foot/base-center axis.
@@ -33,6 +40,19 @@
 
 ## What is changing now
 
+- Four provisional 25.4 × 25.4 mm modeled-relief coupons are ready for style
+  selection: swept micro-barbs, rachis/herringbone vanes, overlapping contour
+  feathers, and wind-combed flow lines. The bird geometry is unchanged.
+- A 36-option follow-up now compares the 16 raw mixes with matched K-series
+  down-wing structures on the exact projected silhouette of `work/wing.stl`.
+  D supplies fine grain inside each layer, A breaks selected layer edges, and C
+  becomes a broad overlap ramp instead of repeating teardrop scales. These are
+  visualization-only height fields; no canonical wing mesh has changed.
+- The local Bambu Studio fuzzy-skin implementation provides random wall-normal
+  jitter but no directional parameter and does not texture a flat top face, so
+  these first options use explicit watertight surface geometry. Feature scale,
+  Bambu slicing, curved-surface mapping, and physical print response remain
+  unvalidated.
 - The first horizontal-perch/rigid-wing render is superseded. The corrected
   assembled/motion/section/exploded set now has the body driven, the wing
   gravity-referenced and free, and the motor/foot axis exactly at base center.
