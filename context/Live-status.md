@@ -1,6 +1,6 @@
 # Live collaboration status
 
-Last updated: **2026-12-19 12:46 CST**
+Last updated: **2026-12-19 12:47 CST**
 
 ## Git state
 
@@ -68,13 +68,18 @@ Create quick, geometry-derived concept renders for:
   short split-finger adapter with provisional ±2° / ±0.25 mm compliance intent.
   All solids and STLs validate, but flexure stress/fatigue and physical fit are
   still explicitly unvalidated.
-- `work/enclosure_concept.py` is being corrected before publication. Do not use
-  its earlier uncommitted outputs. The corrected version now uses Teensy 4.0 at
+- The corrected `work/enclosure_concept.py` is published; do not use its earlier
+  uncommitted outputs. The current version uses Teensy 4.0 at
   35.56 × 17.78 × 1.57 mm, the full 30.3 mm SG90 envelope, a 20 mm Dupont
   keepout, Ø22 rotating-cup clearance, 1.2 mm counterbore roof, boss webs, a real
   USB opening/cradle, and hidden central bird retention with three load pads.
   Fourteen unintended overlap checks are zero. The 0.2/0.3 mm SG90 envelope
-  gaps remain illustrative, not recommended manufacturing clearances.
+  gaps remain illustrative, not recommended manufacturing clearances. Published
+  checkpoint: `7a49c6b`.
+- `work/integrated_concept.py` now combines the actual archived bird with the
+  revised pivot and enclosure meshes in exploded and side-cutaway views. It
+  communicates assembly and clearance intent but explicitly makes no new
+  integrated collision or physical-fit claim.
 - The temporary environment has conflicting VTK distributions from CadQuery and
   PyVista. Concept scripts must export geometry with CadQuery and render via
   `trimesh` + Matplotlib/Pillow without importing PyVista/VTK in the same process.
@@ -87,5 +92,6 @@ Create quick, geometry-derived concept renders for:
 
 ## Next checkpoint
 
-Push corrected pivot and enclosure/electronics checkpoints with their new QA
-checks, then regenerate the archived-bird integrated exploded assembly render.
+Collect review on the concept renders, identify the exact STCC4 carrier and USB
+adapter, measure the actual SG90/horn and header direction, then convert the
+approved concept into production-oriented full-bird CAD and a physical fit test.

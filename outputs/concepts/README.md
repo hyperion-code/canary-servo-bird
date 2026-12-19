@@ -11,8 +11,8 @@ concept art.
 | --- | --- | --- |
 | [Pivot section/detail](pivot-detail.png) | Show screw retention, 2.9 mm axis hole, counterbore, keyed drive pocket, adapter stop, and no-contact gap | Geometry and export checks passed; physical fit pending |
 | [Enclosure underside](enclosure-underside-concept.png) | Show SG90, Teensy/header-wire volume, sensor vent zone, USB-C side opening, and screw bosses | Geometry/export and 14 zero-overlap checks passed; hardware verification pending |
-| Exploded assembly | Show assembly order from wing through adapter/horn/servo and top/bottom housing | Pending integration |
-| Bird support section | Show the hidden recess and independent front supports that prevent rubbing | Pending integration |
+| [Exploded assembly](integrated-exploded.png) | Show assembly order from wing through adapter/horn/servo and top/bottom housing | Complete concept render; real-hardware fit pending |
+| [Bird support section](integrated-side-cutaway.png) | Show the hidden recess and independent front supports that prevent rubbing | Complete clearance-intent render; physical validation pending |
 
 ## Proposed render legend
 
@@ -58,3 +58,16 @@ The enclosure uses sourced outer envelopes for Teensy 4.0 and SG90, but detailed
 mounts still require the exact physical hardware. The SG90's 0.2 mm deck and
 0.3 mm bottom envelope gaps are visibility/packaging checks, not recommended
 manufacturing clearances. The STCC4 carrier and USB adapter remain unidentified.
+
+## Integrated concept files
+
+- [Combined integrated overview](integrated-overview.png)
+- [Full exploded assembly](integrated-exploded.png)
+- [Assembled side cutaway](integrated-side-cutaway.png)
+- [Referenced-mesh validation report](integrated-validation.txt)
+- Source: [`work/integrated_concept.py`](../../work/integrated_concept.py)
+
+The integrated views use the actual archived two-shell bird mesh and the current
+pivot/enclosure concept meshes. Exploded spacing is illustrative. These renders
+do not add a new integrated collision, thermal, airflow, screw, press-fit, or
+physical-print validation claim.

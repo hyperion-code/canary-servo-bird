@@ -1,0 +1,18 @@
+bird: watertight=True, bodies=2, extents=52.047 x 79.999 x 16.600 mm
+top: watertight=True, bodies=1, extents=119.973 x 119.987 x 37.200 mm
+bottom: watertight=True, bodies=1, extents=112.875 x 112.887 x 2.200 mm
+cup: watertight=True, bodies=1, extents=16.000 x 12.000 x 7.000 mm
+adapter: watertight=True, bodies=1, extents=17.600 x 13.600 x 3.300 mm
+horn: watertight=True, bodies=1, extents=28.199 x 8.200 x 1.300 mm
+bird/deck no-rub gap: 1.200 mm (provisional)
+retainer/body axial clearance: 0.550 mm (provisional)
+adapter nose no-contact gap: 0.750 mm (provisional; inherited from pivot concept)
+wing/cup D-key anti-rotation: 1.0 mm axial engagement with 0.15 mm nominal socket clearance (provisional)
+split adapter compliance intent: 1.8 mm engagement, ±2 degrees / ±0.25 mm; not structurally validated
+Dupont/header wire keepout height: 20.0 mm (provisional)
+SG90 output envelope is centered on the archived wing pivot axis.
+STCC4 object is an unidentified carrier envelope, not the bare 4 x 3 mm LGA sensor.
+USB object is an unidentified adapter envelope; exact part is required.
+Referenced pivot report confirms the provisional 1.0 mm D-key engagement and split-adapter clearances.
+Referenced enclosure report confirms zero overlap for its checked placeholder envelopes.
+No integrated collision, airflow, thermal, screw, thread, press-fit, or physical print test has been completed.
