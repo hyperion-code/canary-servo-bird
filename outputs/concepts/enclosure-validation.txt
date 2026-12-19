@@ -80,9 +80,12 @@ PROVISIONAL ENCLOSURE / INTERFACE DIMENSIONS
 - Repacked Teensy/wire-envelope center: (-24.16, 16.92) mm
 - Command-strip guide center Y shifted inward to -12.00 mm to preserve fastener separation
 - Three bird supports: Ø7.60 × 1.20 mm standoff
+- Repositioned support centers after true-foot correction: (5.0, 15.0), (-8.0, 27.0), (8.0, 27.0) mm
+- Archived-body footprint coverage at support probes: 100.0%, 100.0%, 100.0% (projected digital contact only)
 - Archived bird source bounding box, unscaled: 52.05 × 80.00 × 16.60 mm
-- Bird XY translation only: (1.00, 28.50) mm; archived foot (-1.00, -28.50) → base center (0.00, 0.00)
-- Bird footprint radial extent / overhang beyond Ø105 base: 68.48 / 15.98 mm
+- Bird XY translation only: (1.00, 43.00) mm; archived true foot (-1.00, -43.00) → base center (0.00, 0.00)
+- Bird footprint radial extent / overhang beyond Ø105 base: 82.97 / 30.47 mm
+- True-foot correction increases modeled radial extent versus the superseded (-1.00, -28.50) mapping by 14.49 mm
 - Bird overhang is intentional; enclosure diameter is governed by internal packing, not the silhouette.
 - Hidden rear-feature recess: 36.00 × 24.00 × 1.80 mm
 - Rotating drive-cup envelope / diagonal: 16.00 × 12.00 / 20.00 mm

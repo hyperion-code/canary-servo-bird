@@ -82,10 +82,12 @@ class Dims:
     # exact coaxial line in base coordinates.
     pivot_x: float = 0.0
     pivot_y: float = 0.0
-    # Archived bird translation only (never scale): foot point (-1, -28.5)
-    # moves to the base origin.
+    # Archived bird translation only (never scale): the corrected true foot
+    # point (-1, -43) moves to the base origin.
+    bird_foot_local_x: float = -1.0
+    bird_foot_local_y: float = -43.0
     bird_shift_x: float = 1.0
-    bird_shift_y: float = 28.5
+    bird_shift_y: float = 43.0
     # Generic component envelopes used only for layout communication.
     sg90_x: float = 22.7
     sg90_y: float = 12.2
@@ -200,8 +202,9 @@ def bolt_points() -> list[tuple[float, float]]:
 
 def support_points() -> list[tuple[float, float]]:
     # Three discrete pads support the archived flat-back body independently of
-    # the servo shaft. Locations are provisional and hidden by the bird.
-    return [(-14.0, 16.0), (14.0, 16.0), (0.0, -20.0)]
+    # the servo shaft.  These locations follow the corrected foot translation
+    # and sit fully inside the archived body footprint, outside the rear recess.
+    return [(5.0, 15.0), (-8.0, 27.0), (8.0, 27.0)]
 
 
 def make_top() -> tuple[cq.Workplane, cq.Workplane, cq.Workplane]:
@@ -680,9 +683,9 @@ def studio_axes(*, underside: bool = False):
         ax.view_init(elev=-31, azim=-52)
     else:
         ax.set_xlim(-70, 70)
-        ax.set_ylim(-70, 75)
+        ax.set_ylim(-60, 95)
         ax.set_zlim(-3, 83)
-        ax.set_box_aspect((140, 145, 86))
+        ax.set_box_aspect((140, 155, 86))
         ax.view_init(elev=42, azim=-49)
     ax.set_axis_off()
     fig.subplots_adjust(left=0, right=1, top=0.93, bottom=0.02)
@@ -760,7 +763,7 @@ def render_top(
     add_number_markers(
         ax,
         [
-            (-14, 16, D.enclosure_height + 1.3),
+            (*support_points()[0], D.enclosure_height + 1.3),
             (0, 0, D.enclosure_height + D.bird_standoff + bird_lift + 0.8),
             (D.pivot_x, D.pivot_y, D.enclosure_height - 0.9),
             (*SENSOR_CENTER, D.enclosure_height + 0.5),
@@ -1061,6 +1064,9 @@ def write_validation_report(
     bird_mesh = tm.load_mesh(ROOT / "work" / "folded.stl")
     if isinstance(bird_mesh, tm.Scene):
         bird_mesh = tm.util.concatenate(tuple(bird_mesh.geometry.values()))
+    archived_bird_shape = cq.importers.importStep(
+        str(ROOT / "outputs" / "Canary - Assembled.step")
+    ).val()
     wire_box = wire_volume.val().BoundingBox()
     teensy_box = teensy.val().BoundingBox()
     sg90_box = sg90.val().BoundingBox()
@@ -1131,10 +1137,33 @@ def write_validation_report(
         np.max(np.hypot(bird_vertices[:, 0], bird_vertices[:, 1]))
     )
     bird_overhang = bird_radial_extent - R
-    translated_foot = (
-        -1.0 + D.bird_shift_x,
-        -28.5 + D.bird_shift_y,
+    prior_bird_vertices = np.asarray(bird_mesh.vertices, dtype=float) + np.asarray(
+        (1.0, 28.5, 0.0)
     )
+    prior_bird_radial_extent = float(
+        np.max(np.hypot(prior_bird_vertices[:, 0], prior_bird_vertices[:, 1]))
+    )
+    overhang_increase = bird_radial_extent - prior_bird_radial_extent
+    translated_foot = (
+        D.bird_foot_local_x + D.bird_shift_x,
+        D.bird_foot_local_y + D.bird_shift_y,
+    )
+    support_probe_height = 0.5
+    support_radius = 3.8
+    support_coverages: list[float] = []
+    for x, y in support_points():
+        local_x = x - D.bird_shift_x
+        local_y = y - D.bird_shift_y
+        probe = (
+            cq.Workplane("XY", origin=(0, 0, 0.5))
+            .center(local_x, local_y)
+            .circle(support_radius)
+            .extrude(support_probe_height)
+        )
+        contact_volume = archived_bird_shape.intersect(probe.val()).Volume()
+        support_coverages.append(
+            contact_volume / (math.pi * support_radius**2 * support_probe_height)
+        )
     keyhole_edge_margin = BOTTOM_R - math.hypot(
         D.wall_keyhole_spacing / 2,
         D.wall_keyhole_entry_y
@@ -1171,6 +1200,7 @@ def write_validation_report(
     assert sensor_deck_gap >= D.comfortable_vertical_margin - geometry_tolerance
     assert power_bottom_gap >= D.comfortable_vertical_margin - geometry_tolerance
     assert translated_foot == (D.pivot_x, D.pivot_y) == (0.0, 0.0)
+    assert all(coverage >= 0.95 for coverage in support_coverages), support_coverages
     assert 79.99 <= bird_extents[1] <= 80.01
     assert bird_overhang > 0
     overlaps = {
@@ -1309,16 +1339,31 @@ def write_validation_report(
         ),
         f"- Three bird supports: Ø7.60 × {D.bird_standoff:.2f} mm standoff",
         (
+            "- Repositioned support centers after true-foot correction: "
+            + ", ".join(f"({x:.1f}, {y:.1f})" for x, y in support_points())
+            + " mm"
+        ),
+        (
+            "- Archived-body footprint coverage at support probes: "
+            + ", ".join(f"{100 * coverage:.1f}%" for coverage in support_coverages)
+            + " (projected digital contact only)"
+        ),
+        (
             "- Archived bird source bounding box, unscaled: "
             f"{bird_extents[0]:.2f} × {bird_extents[1]:.2f} × {bird_extents[2]:.2f} mm"
         ),
         (
             f"- Bird XY translation only: ({D.bird_shift_x:.2f}, {D.bird_shift_y:.2f}) mm; "
-            f"archived foot (-1.00, -28.50) → base center ({translated_foot[0]:.2f}, {translated_foot[1]:.2f})"
+            f"archived true foot ({D.bird_foot_local_x:.2f}, {D.bird_foot_local_y:.2f}) → "
+            f"base center ({translated_foot[0]:.2f}, {translated_foot[1]:.2f})"
         ),
         (
             f"- Bird footprint radial extent / overhang beyond Ø{D.enclosure_od:.0f} base: "
             f"{bird_radial_extent:.2f} / {bird_overhang:.2f} mm"
+        ),
+        (
+            "- True-foot correction increases modeled radial extent versus the superseded "
+            f"(-1.00, -28.50) mapping by {overhang_increase:.2f} mm"
         ),
         "- Bird overhang is intentional; enclosure diameter is governed by internal packing, not the silhouette.",
         (

@@ -42,15 +42,17 @@
   poses report zero shoulder error and zero body/wing intersection.
 - The archived bird remains at its approximately 80 mm scale and may overhang
   the base. The enclosure is now repacked to Ø105 × 40 mm; the bird is
-  translated only and intentionally overhangs it by 15.98 mm.
+  translated only. The corrected true-foot mapping moves local `(-1, -43)` to
+  base center and intentionally overhangs the disk by 30.47 mm.
 - The Ø105 package retains the full 20 mm Dupont keepout and separate
   20 × 14 × 10 mm servo-power keepout. Minimum modeled inner-wall margins are
   3.00 mm at the bosses, 3.29 mm at Teensy/wires, and 3.32 mm at SEN0678. All
   checked unintended overlaps are zero; top/bottom STLs are watertight single
   bodies and STEP re-import has 21 valid solids.
 - Ian next asked for a larger free wing and an even shorter, almost end-on
-  circular foot feature that remains clear of the wing throughout travel. That
-  combined wing/foot sweep is still being resolved; do not treat the current
+  circular foot feature that remains clear of the wing throughout travel. The
+  earlier `(-1, -28.5)` point was inside the wing envelope, so it is superseded;
+  the true-foot `(-1, -43)` axis is the active mapping. Do not treat the current
   Ø110 foot-pivot proxy render as the final integrated base view.
 - The removable bottom now has two Ø8-entry/4.2-neck keyholes and two shallow
   18 × 46 mm command-strip guides, all clear of its four enclosure fasteners.

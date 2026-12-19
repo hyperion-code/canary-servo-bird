@@ -62,10 +62,11 @@ four screw bosses to an Ø85 mm pitch circle, using a provisional Ø7.4 mm boss,
 and shifting the command-strip guides inward preserves modeled inner-wall
 margins of 3.00 mm at the bosses, 3.29 mm at the full 20 mm Dupont/header
 keepout, and 3.32 mm at the SEN0678 envelope. The unscaled 80 mm bird is
-translated so its foot axis lands at the exact base/SG90 center and intentionally
-overhangs the smaller disk by 15.98 mm. The SG90 retains 2.00 mm bottom and
-2.50 mm deck clearance. These remain envelope checks, not recommended
-manufacturing fits.
+translated so its corrected local true-foot point `(-1, -43)` lands at the
+exact base/SG90 center and intentionally overhangs the smaller disk by
+30.47 mm. Three repositioned support probes each have 100% projected body
+footprint coverage. The SG90 retains 2.00 mm bottom and 2.50 mm deck clearance.
+These remain envelope checks, not recommended manufacturing fits.
 
 The source retains the actual Teensy 4.0 dimensions of 35.56 × 17.78 × 1.57 mm
 and reports its rotated axis-aligned box separately. The STCC4 carrier is the

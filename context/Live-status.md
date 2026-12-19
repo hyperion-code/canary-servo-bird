@@ -1,11 +1,11 @@
 # Live collaboration status
 
-Last updated: **2026-12-19 13:19 CST**
+Last updated: **2026-12-19 14:50 CST**
 
 ## Git state
 
 - Shared branch: `main`
-- Parent of the active checkpoint: `11897f173a83be7b1a6f33ee3abf6503e2916dc9`
+- Parent of the active checkpoint: `50f2ed2713182ca186f40748b9dc662c877d18e3`
 - Remote: `hyperion-code/canary-servo-bird`
 - Verified concept checkpoints are integrated directly to `main`; draft pull
   requests are not part of the requested workflow.
@@ -17,8 +17,9 @@ Last updated: **2026-12-19 13:19 CST**
 - Keep the archived bird at its approximately 80 mm scale; it may overhang the
   enclosure.
 - Put the SG90/body rotation axis at the exact geometric center of the circular
-  base and translate the bird so its local foot point `(-1.0, -28.5)` lands on
-  that same `(0, 0)` axis.
+  base and translate the bird so its corrected true-foot point `(-1.0, -43.0)`
+  lands on that same `(0, 0)` axis. The earlier `(-1.0, -28.5)` point was too
+  high and lay inside the lower wing envelope.
 - Rigidly key the **body** and circular-foot carrier to the servo drive.
 - Keep the **wing** separate and gravity-referenced on the original round
   shoulder bearing. Its retainer must leave axial running clearance and must
@@ -30,7 +31,11 @@ Last updated: **2026-12-19 13:19 CST**
   pass-throughs slightly oversized. The current provisional pivot pair is
   Ø2.9 / Ø3.4 mm.
 
-## Corrected foot-axis checkpoint
+## Superseded published foot-axis checkpoint
+
+The following values describe commit `16a6bbd` and are being replaced by the
+true-foot/larger-wing pass. They remain listed only so parallel agents do not
+mistake those files for the active geometry.
 
 - Generator: `work/foot_pivot_concept.py`
 - Renders: assembled, three-position motion, dual axial section, and exploded
@@ -56,8 +61,11 @@ Last updated: **2026-12-19 13:19 CST**
   repacking the four bosses on an Ø85 mm pitch circle, and shifting the
   command-strip guides—not from shrinking component or cable keepouts.
 - Minimum modeled inner-wall margins are 3.00 mm at the bosses, 3.29 mm at the
-  Teensy/wire envelope, and 3.32 mm at SEN0678. The unchanged bird overhang is
-  15.98 mm.
+  Teensy/wire envelope, and 3.32 mm at SEN0678. With the corrected true-foot
+  mapping, the unchanged bird intentionally overhangs the disk by 30.47 mm.
+- The three top support pads were repositioned to follow the translated body;
+  each probe has 100% projected archived-body footprint coverage in the digital
+  check.
 - Packaging retains the full 20 mm Teensy/Dupont wire keepout and adds a
   separate 20 × 14 × 10 mm servo-power keepout.
 - The DFRobot Gravity STCC4 carrier is `SEN0678`; its official PCB outline is
