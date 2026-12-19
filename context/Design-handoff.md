@@ -19,8 +19,9 @@ This is a starting point for visualization, not approved CAD:
 
 1. Preserve a round bearing between the wing shaft and body.
 2. Replace the alignment-dependent bayonet retention with a coaxial,
-   screw-retained feature using the requested 2.9 mm axial hole and a counterbore
-   on the retainer side.
+   screw-retained feature using the requested Ø2.9 mm receiving pilot, a
+   separately oversized mating clearance bore, and a counterbore on the
+   retainer side.
 3. Transmit servo torque through a separate, one-orientation adapter and
    non-radially-symmetric drive pocket rather than relying on screw friction.
 4. Give the adapter its own positive insertion stop and leave axial/radial relief
@@ -32,8 +33,11 @@ This is a starting point for visualization, not approved CAD:
 
 ## Open questions that must remain visible in renders
 
-- Is the 2.9 mm hole intended as an M3 printed pilot, a tapped hole, or a close
-  clearance hole?
+- The Ø2.9 mm feature is now treated as the receiving thread pilot. Confirm
+  whether it will be printed undersize for direct thread forming or tapped
+  after printing, and validate it with the selected material/process.
+- What exact oversized clearance diameter should the mating retainer use after
+  a physical coupon test? The current M3-scale concept value is Ø3.4 mm.
 - What screw head diameter and depth should set the counterbore?
 - Which SG90 horn and hole pattern will be used?
 - What exact press-fit allowance, material, printer, and process are intended?
@@ -42,6 +46,8 @@ This is a starting point for visualization, not approved CAD:
 - What are the exact dimensions of the short USB micro-to-USB-C adapter?
 - What circular enclosure diameter, thickness, mounting orientation, and screw
   size are desired?
+- What drywall screw-head and command-strip SKU should set the final bottom
+  keyhole and placement-guide dimensions?
 - What wing travel and servo neutral angle are required?
 
 All dimensions introduced while answering these questions should be called out

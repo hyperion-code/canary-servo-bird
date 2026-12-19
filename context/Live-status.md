@@ -1,25 +1,29 @@
 # Live collaboration status
 
-Last updated: **2026-12-19 12:47 CST**
+Last updated: **2026-12-19 12:53 CST**
 
 ## Git state
 
-- Working branch: `codex/servo-concept-v1`
+- Shared branch: `main`
 - Exact base: `0eaee4c15a5840f6092e4648e2f342d13fd76921`
 - Remote: `hyperion-code/canary-servo-bird`
-- Draft review: [PR #1](https://github.com/hyperion-code/canary-servo-bird/pull/1)
-- The archived release on `main` is the immutable reference for this concept
-  pass. New CAD and renders belong on this branch until reviewed.
+- Ordinary checkpoints are integrated directly after verification; draft PRs
+  are not part of the requested workflow.
+- The archived release remains traceable in Git history. Do not rewrite or
+  delete it when adding concepts to `main`.
 
 ## Active objective
 
-Create quick, geometry-derived concept renders for:
+The initial servo/enclosure concept is published. The active revision is to:
 
-1. a screw-retained coaxial wing pivot that cannot release at a rotation angle;
-2. a separate, one-orientation press-fit servo adapter;
-3. an SG90 mounted coaxially behind the wing pivot;
-4. a circular top/bottom enclosure with bird support, electronics volume,
-   header-wire clearance, sensor ventilation, and a flush USB-C side opening.
+1. rotate the whole bird about a hidden axis located at its feet/perch rather
+   than about its body or shoulder center;
+2. make the foot-to-pivot connection substantially shorter than the supplied
+   long-stalk reference to reduce servo load;
+3. add a compact horizontal perch so the form reads as a bird perched on a
+   stick; and
+4. retain the screw-retained geometry and enclosure/electronics constraints
+   already documented, unless the new kinematics require an explicit revision.
 
 ## Verified inputs
 
@@ -29,13 +33,19 @@ Create quick, geometry-derived concept renders for:
 - Existing key / slot: 4.6 / 5.4 mm.
 - The old joint intentionally has zero pull-out obstruction at its 180-degree
   insertion angle; the failure is inherent to the bayonet design.
-- The user-specified axial hole is 2.9 mm. Fastener and counterbore dimensions
-  are not yet specified.
+- The user-specified Ø2.9 mm axial feature is now treated as the receiving
+  thread pilot. Mating pass-through holes must be slightly oversized; Ø3.4 mm
+  is the provisional M3-scale clearance value. Exact screw/head geometry and
+  printed fit remain unvalidated.
 - `STCC4` is confirmed as Sensirion's bare 4.0 × 3.0 × 1.17 mm LGA sensor,
-  not SCD4x. Bare STCC4 requires reflow mounting, so the no-solder/header-wire
-  requirement implies an unidentified carrier or evaluation board. See
-  [`Component-dimensions.md`](Component-dimensions.md); do not size a final
-  sensor mount to a guessed breakout.
+  not SCD4x. The actual solderless carrier is now identified as DFRobot Gravity
+  STCC4 `SEN0678`, with an official 32 × 22 mm PCB. Populated height,
+  connector/cable exit, and mounting details remain to be measured. See
+  [`Component-dimensions.md`](Component-dimensions.md).
+- The imported working prototype uses Teensy pins 18/19 for I2C and pin 23 for
+  SG90 signal. The SG90 needs a separate regulated 4.8–5 V supply with common
+  ground; that power-distribution volume is missing from the current enclosure
+  render and must be added in the next packaging revision.
 
 ## Provisional interpretation for the first render
 
@@ -50,11 +60,26 @@ Create quick, geometry-derived concept renders for:
 - Keep the SG90 output axis coaxial with the wing pivot for the first concept.
 - Treat enclosure diameter, wall thickness, screw sizes, PCB retention, exact
   STCC4 module, and USB adapter dimensions as unmeasured placeholders.
+- Fastener-hole rule: undersize thread-forming/receiving pilots and oversize
+  pass-through clearances. The enclosure already illustrates this with Ø2.8 mm
+  top-boss pilots and Ø3.4 mm bottom clearance holes. The next pivot export must
+  separate the Ø2.9 mm wing pilot from an oversized retainer clearance bore.
+- The next bottom-plate revision adds two provisional keyhole-style drywall
+  screw slots plus shallow placement outlines for two adhesive command strips,
+  clear of the four enclosure screws.
 
 ## Coordination notes
 
 - Ian requested frequent pushes so Eva and her agents can inspect work in
   parallel.
+- Ian requested direct verified integration to `main`, without draft PRs.
+- Named handoff notes live in [`collaboration/ian/`](../collaboration/ian/) and
+  [`collaboration/eva/`](../collaboration/eva/). Canonical project artifacts
+  stay in their existing source, output, and context folders.
+- Ian's imported Teensy/STCC4/SG90 package, its original ZIP, and its exact
+  extracted files are preserved under
+  [`collaboration/ian/`](../collaboration/ian/). The absorbed project summary is
+  [`Firmware-handoff.md`](Firmware-handoff.md).
 - The existing local Codex project `birdie` was an empty Git repository. It now
   tracks this GitHub repository and has `codex/servo-concept-v1` checked out at
   `C:\Users\314fo\OneDrive\Documents\ChatGPT\birdie`.
@@ -92,6 +117,9 @@ Create quick, geometry-derived concept renders for:
 
 ## Next checkpoint
 
-Collect review on the concept renders, identify the exact STCC4 carrier and USB
-adapter, measure the actual SG90/horn and header direction, then convert the
-approved concept into production-oriented full-bird CAD and a physical fit test.
+Publish a first geometry-derived foot/perch-axis render and kinematic section,
+including a short-lever comparison to the supplied reference. Update the sensor
+envelope from the old 30 × 22 mm placeholder to the identified 32 × 22 mm
+SEN0678 PCB, reserve external-servo-power wiring volume, then collect review,
+identify the exact USB adapter, measure populated heights/connector exits and
+the actual SG90/horn, and plan a physical fit test.

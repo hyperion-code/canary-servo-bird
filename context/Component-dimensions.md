@@ -3,7 +3,7 @@
 These dimensions are for concept packaging only unless the exact physical part
 is identified. Clone SG90s, breakout boards, headers, and USB adapters vary.
 
-## Sensirion STCC4
+## DFRobot Gravity STCC4 carrier (SEN0678)
 
 `STCC4` is a real Sensirion CO2 sensor, not a mistaken reference to SCD4x.
 The bare 8-pad LGA package is **4.0 ±0.15 × 3.0 ±0.15 × 1.17 ±0.15 mm** and is
@@ -13,20 +13,27 @@ humidity compensation, commonly with an SHT4x.
 
 Source: [Sensirion STCC4 datasheet](https://sensirion.com/media/documents/6AED4B15/69295E41/CD_DS_STCC4_D1.pdf)
 
-The no-solder/Dupont requirement therefore implies a carrier or evaluation
-board that has not yet been identified:
+The imported working prototype identifies the exact solderless carrier as the
+**DFRobot Gravity STCC4 CO2 Sensor, SKU SEN0678**. DFRobot's official dimension
+drawing specifies a **32 × 22 mm**, two-layer PCB with **1.6 mm** board
+thickness. The populated height and connector/cable envelope are not specified
+by that drawing and still require measurement. The board includes an SHT40 and
+a perforated thermal-isolation region; do not obstruct the yellow STCC4 membrane
+or bridge the thermal cutout with a clamp or glue.
 
-- Sensirion's [SEK-STCC4 evaluation kit](https://sensirion.com/products/catalog/SEK-STCC4-evaluation-kit)
-  includes an STCC4, SHT4x, cable, and jumpers, but its board outline is not
-  published on the product page.
-- SparkFun's assembled STCC4/SHT40 Qwiic board has an official
-  **25.4 × 25.4 mm** drawing and four 4-40 mounting holes. This is one possible
-  board, not an assumption about the user's hardware. See the
-  [hardware overview](https://docs.sparkfun.com/SparkFun_CO2_Sensor_STCC4_SHT40_Qwiic/hardware/hardware%20overview)
-  and [dimension drawing](https://docs.sparkfun.com/SparkFun_CO2_Sensor_STCC4_SHT40_Qwiic/assets/files/SparkFun_Qwiic_CO2_Sensor_STCC4-a1ba1bd7235e0a2206540418842ddb1f.png).
+Sources: [DFRobot product page](https://www.dfrobot.com/product-3098.html),
+[DFRobot wiki](https://wiki.dfrobot.com/sen0678), and
+[official dimension drawing](https://dfimg.dfrobot.com/wiki/24074/SEN0678_gravity-stcc4-co2-sensor_dimension_V1.0.pdf).
 
-**Concept rule:** show a clearly labeled, unidentified sensor-board keepout and
-vent zone. Do not finalize mounting holes or place glue over the sensing path.
+The current enclosure render predates this identification and uses a
+**30 × 22 × 6 mm** generic placeholder. That render remains valid only as
+design history; the next packaging render must use at least the official
+32 × 22 mm PCB outline plus a measured populated-height and cable keepout.
+
+**Concept rule:** expose the sensing and thermal-isolation region to airflow,
+provide a removable carrier strategy, and leave a cable-bend volume. Do not
+finalize mounting holes, populated height, or clamp locations from the outline
+alone.
 
 ## TowerPro SG90
 
@@ -83,8 +90,10 @@ examples.
 
 ## Required measurements before production CAD
 
-1. Exact STCC4 carrier/evaluation board SKU or a photo with calipers.
-2. Actual SG90 body, spline/horn, ear holes, and desired travel.
+1. SEN0678 populated height, connector location/cable bend, thermal-isolation
+   keepout, and any usable mounting features.
+2. Actual SG90 body, spline/horn, ear holes, desired travel, and external
+   4.8–5 V supply/power-distribution hardware.
 3. Teensy header population and which side the Dupont housings occupy.
 4. Exact USB adapter or cable, including flange, plug housing, cable exit, and
    insertion/removal clearance.

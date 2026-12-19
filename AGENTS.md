@@ -21,10 +21,20 @@
 
 ## Current mechanical direction
 
+- The newest motion direction supersedes the earlier shoulder/center-axis
+  presentation: rotate the whole bird about a hidden axis at its feet/perch.
+  Keep the foot-to-axis connection substantially shorter than the supplied
+  long-stalk reference and make the silhouette read as a bird perched on a
+  stick. Preserve the earlier concept as design history rather than overwriting
+  it.
 - The archived bayonet joint deliberately releases when its key aligns with the
   slot. Replace that release behavior with a screw-retained coaxial pivot.
-- The requested axial hole is 2.9 mm, with a counterbore on the key/retainer
-  side. Do not silently change this value or infer a fastener standard.
+- Treat the requested Ø2.9 mm axial feature as the thread-engaging pilot in the
+  receiving wing unless Ian says otherwise. Preserve that value. A mating part
+  that the screw only passes through must use a distinct, slightly oversized
+  clearance bore (Ø3.4 mm is the current provisional M3-scale concept value).
+  Keep the counterbore on the key/retainer side; do not infer a final fastener
+  standard, head envelope, or printed fit without a physical test.
 - The SG90 drive adapter must engage a non-radially-symmetric pocket so it has a
   single intended orientation and transmits torque without depending on screw
   friction alone.
@@ -33,6 +43,11 @@
   bearing friction.
 - Keep all unmeasured fit, press-fit, counterbore, fastener, board, and enclosure
   dimensions explicitly provisional until they are measured or confirmed.
+- Across the design, receiving holes intended to form or hold screw threads are
+  modestly undersized relative to the screw major diameter; pass-through holes
+  are modestly oversized. Name both roles in source and validation reports so a
+  pilot is never reused accidentally as a clearance hole. Exact offsets remain
+  material, printer, orientation, and screw dependent.
 
 ## Enclosure and electronics constraints
 
@@ -41,9 +56,15 @@
   that the bird cannot rub the base.
 - The circular bottom fits into a recess in the top and uses four recessed screw
   holes.
-- Context parts are an SG90 servo, Teensy 4.0, an `STCC4` CO2 sensor (retain this
-  exact designation until the specific part is identified), and a short USB
-  micro-to-USB-C adapter.
+- Context parts are an SG90 servo, Teensy 4.0, the identified DFRobot Gravity
+  STCC4 carrier (`SEN0678`), and a short USB micro-to-USB-C adapter.
+- The SEN0678 PCB is officially 32 × 22 mm. Its populated height, Gravity
+  connector/cable exit, mounting strategy, and required sensing clearance still
+  need measurement. Keep its perforated thermal-isolation region and yellow
+  sensing membrane exposed to airflow and free of glue or mechanical contact.
+- The SG90 requires a separate regulated 4.8–5 V supply with common ground.
+  Reserve power-distribution and wiring space; do not imply it can be powered
+  from a Teensy GPIO or 3.3 V rail.
 - Wiring uses traditional header/Dupont leads rather than soldered connections.
   Leave practical connector and bend clearance beneath the Teensy.
 - The USB-C receptacle is intended to sit flush at the enclosure side and be
@@ -57,3 +78,15 @@
 - Run the relevant geometry, manifold, interference, and export checks for each
   model revision, and record what was checked versus what still needs a physical
   print test.
+
+## Collaboration and merge workflow
+
+- `main` is the shared working branch. Do not open draft pull requests for
+  ordinary concept checkpoints; fetch first, verify the intended diff and
+  deterministic checks, then integrate and push a fast-forward or reviewed
+  merge to `main`.
+- Use `collaboration/ian/` and `collaboration/eva/` for named handoff notes.
+  Canonical CAD, renders, requirements, and validation remain in `work/`,
+  `outputs/`, and `context/`; do not duplicate them into the handoff folders.
+- Push small, coherent checkpoints frequently so parallel agents can rebase or
+  merge without losing work. Never force-push shared history.

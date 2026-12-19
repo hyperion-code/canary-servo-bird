@@ -12,8 +12,10 @@ the next servo-driven revision.
 - **Archived release:** two printable parts with a bayonet-style wing pivot.
 - **Known issue:** the wing is intentionally removable when its key aligns with
   the insertion slot, so it can fall out at that angle.
-- **Next revision:** a screw-retained coaxial pivot, a one-orientation SG90
-  adapter, and a circular electronics enclosure.
+- **Current concept:** a screw-retained coaxial pivot, a one-orientation SG90
+  adapter, and a circular electronics enclosure, with geometry-derived renders.
+- **Active revision:** move the bird's motion axis to a short hidden foot/perch
+  pivot and refine the silhouette to look like a bird perched on a stick.
 - **Visualization rule:** every 3D-model change must include a geometry-derived
   render or section before it is treated as approved.
 
@@ -25,6 +27,9 @@ brief, not yet a validated model.
 | Need | Open |
 | --- | --- |
 | Live branch handoff | [Live status](context/Live-status.md) |
+| Ian/Eva collaboration lanes | [Collaboration index](collaboration/README.md) |
+| Foot/perch pivot direction | [Foot-pivot revision](context/Foot-pivot-revision.md) |
+| Teensy/STCC4/servo firmware handoff | [Firmware handoff context](context/Firmware-handoff.md) |
 | Servo/enclosure concept renders | [Concept gallery](outputs/concepts/README.md) |
 | Current redesign requirements | [Current redesign brief](context/Current-redesign-brief.md) |
 | Original request, verbatim | [Current request](context/Current-request-verbatim.md) |
@@ -83,6 +88,7 @@ wear, and print quality remain untested.
 ```text
 .
 ├── AGENTS.md       project-specific guidance for future agents
+├── collaboration/  Ian and Eva handoff lanes for parallel work
 ├── context/        transcript, briefs, handoff, dimensions, and checks
 ├── outputs/        released STEP, STL, 3MF, render, and animation
 ├── reference/      original reference image

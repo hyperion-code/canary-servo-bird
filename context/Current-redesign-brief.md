@@ -9,7 +9,10 @@ project notes remain historical context.
 1. The current wing can fall out when the bayonet key aligns with its insertion
    slot. Remove that failure mode.
 2. Replace the key with a part of the same general axial form, revolved about the
-   pivot axis, with a 2.9 mm center hole and a counterbore on the key side.
+   pivot axis, with a 2.9 mm thread-engaging center pilot in the receiving wing
+   and a counterbore on the key side. A mating part that the screw merely passes
+   through uses a separate, slightly oversized clearance bore; do not reuse the
+   pilot diameter for both functions.
 3. Provide enough surrounding geometry for a non-radially-symmetric pocket that
    accepts a separate plastic adapter connected to an SG90 servo horn.
 4. Intended assembly sequence:
@@ -28,17 +31,32 @@ project notes remain historical context.
 - Mount the mechanism and electronics to the top half.
 - Make the bottom a circular insert seated in a recess in the top half, retained
   by four recessed screw holes arranged around the enclosure.
+- Holes intended to receive screw threads are modestly undersized; holes that
+  only pass a screw are modestly oversized. These offsets are provisional until
+  the actual screws, plastic, print orientation, and printer are tested.
 
 ## Electronics and wiring
 
 - SG90 servo.
 - Teensy 4.0.
-- `STCC4` CO2 sensor; the exact module or breakout remains to be identified.
+- DFRobot Gravity STCC4 CO2 Sensor, SKU `SEN0678`; its PCB is 32 × 22 mm, while
+  populated height, connector/cable exit, and clamp locations still require
+  measurement.
 - Short USB micro-to-USB-C adapter, with the USB-C end glued flush to the side.
 - Use traditional header/Dupont wires rather than soldered interconnects.
 - Reserve reasonable space below the Teensy for connector bodies, wire exit,
   and bend radius.
 - The Teensy mounting method is open for design exploration.
+
+## Wall mounting
+
+- Add two keyhole-style screw slots to the removable bottom plate for a
+  drywall-screw mounting option.
+- Add shallow guide outlines for two adhesive command strips as an alternative.
+  Keep the adhesive faces essentially flat and keep both mounting systems clear
+  of the four enclosure screws.
+- Keyhole and strip dimensions are provisional until the actual drywall screw
+  heads and command-strip SKU are measured.
 
 ## Required design communication
 
