@@ -1,0 +1,27 @@
+# Servo/enclosure concept gallery
+
+All files in this folder are **concepts with provisional dimensions** until a
+specific fastener, SG90 horn, STCC4 module, USB adapter, printer, and enclosure
+size are confirmed. Geometry-derived renders should be preferred over generated
+concept art.
+
+## Planned views
+
+| View | Purpose | Status |
+| --- | --- | --- |
+| Pivot section/detail | Show screw retention, 2.9 mm axis hole, counterbore, keyed drive pocket, adapter stop, and no-contact gap | In progress |
+| Enclosure underside | Show SG90, Teensy/header-wire volume, sensor vent zone, USB-C side opening, and screw bosses | In progress |
+| Exploded assembly | Show assembly order from wing through adapter/horn/servo and top/bottom housing | Pending integration |
+| Bird support section | Show the hidden recess and independent front supports that prevent rubbing | Pending integration |
+
+## Proposed render legend
+
+- Yellow: archived bird/wing geometry.
+- Teal: separate servo adapter.
+- Blue: SG90 and horn placeholders.
+- Light gray: top and bottom enclosure parts.
+- Green: electronics placeholders.
+- Orange: required clearance or wire-routing volume.
+
+Every render must state which dimensions are supplied, inherited from the
+archived model, or provisional. Source scripts for these views live in `work/`.
