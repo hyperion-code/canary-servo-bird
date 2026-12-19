@@ -1,6 +1,6 @@
 # Live collaboration status
 
-Last updated: **2026-12-19 12:45 CST**
+Last updated: **2026-12-19 12:46 CST**
 
 ## Git state
 
@@ -69,11 +69,12 @@ Create quick, geometry-derived concept renders for:
   All solids and STLs validate, but flexure stress/fatigue and physical fit are
   still explicitly unvalidated.
 - `work/enclosure_concept.py` is being corrected before publication. Do not use
-  its uncommitted outputs: an initial draft accidentally used a 61 mm Teensy
-  4.1-length placeholder and shortened SG90. The required correction is Teensy
-  4.0 at 35.56 × 17.78 × 1.57 mm and the full 30.3 mm SG90 envelope. QA also
-  requires zero unintended layout intersections, a larger/shaped pivot recess,
-  a thicker counterbore roof, and gusseted screw bosses before publication.
+  its earlier uncommitted outputs. The corrected version now uses Teensy 4.0 at
+  35.56 × 17.78 × 1.57 mm, the full 30.3 mm SG90 envelope, a 20 mm Dupont
+  keepout, Ø22 rotating-cup clearance, 1.2 mm counterbore roof, boss webs, a real
+  USB opening/cradle, and hidden central bird retention with three load pads.
+  Fourteen unintended overlap checks are zero. The 0.2/0.3 mm SG90 envelope
+  gaps remain illustrative, not recommended manufacturing clearances.
 - The temporary environment has conflicting VTK distributions from CadQuery and
   PyVista. Concept scripts must export geometry with CadQuery and render via
   `trimesh` + Matplotlib/Pillow without importing PyVista/VTK in the same process.

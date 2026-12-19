@@ -10,7 +10,7 @@ concept art.
 | View | Purpose | Status |
 | --- | --- | --- |
 | [Pivot section/detail](pivot-detail.png) | Show screw retention, 2.9 mm axis hole, counterbore, keyed drive pocket, adapter stop, and no-contact gap | Geometry and export checks passed; physical fit pending |
-| Enclosure underside | Show SG90, Teensy/header-wire volume, sensor vent zone, USB-C side opening, and screw bosses | In progress |
+| [Enclosure underside](enclosure-underside-concept.png) | Show SG90, Teensy/header-wire volume, sensor vent zone, USB-C side opening, and screw bosses | Geometry/export and 14 zero-overlap checks passed; hardware verification pending |
 | Exploded assembly | Show assembly order from wing through adapter/horn/servo and top/bottom housing | Pending integration |
 | Bird support section | Show the hidden recess and independent front supports that prevent rubbing | Pending integration |
 
@@ -44,3 +44,17 @@ now transfers torque from the wing shaft into the drive cup without relying on
 the center screw's clamp friction. The short split-finger adapter communicates
 provisional ±2° / ±0.25 mm compliance intent, but its stress, fatigue, material,
 and physical fit remain unvalidated.
+
+## Enclosure concept files
+
+- [Annotated top and underside overview](enclosure-concept-overview.png)
+- [Top / bird-support view](enclosure-top-support-concept.png)
+- [Underside electronics view](enclosure-underside-concept.png)
+- [STEP assembly](enclosure-concept.step)
+- [Validation and overlap report](enclosure-validation.txt)
+- Source: [`work/enclosure_concept.py`](../../work/enclosure_concept.py)
+
+The enclosure uses sourced outer envelopes for Teensy 4.0 and SG90, but detailed
+mounts still require the exact physical hardware. The SG90's 0.2 mm deck and
+0.3 mm bottom envelope gaps are visibility/packaging checks, not recommended
+manufacturing clearances. The STCC4 carrier and USB adapter remain unidentified.

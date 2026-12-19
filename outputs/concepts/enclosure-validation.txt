@@ -1,0 +1,85 @@
+CANARY ENCLOSURE CONCEPT VALIDATION
+====================================
+
+Status: geometry-derived provisional concept; not approved for print.
+Generator: work/enclosure_concept.py
+
+SOLID / EXPORT CHECKS
+- Top CadQuery shape: valid=True, solids=1
+- Top STL: watertight=True, volume=True, bodies=1, euler=-16
+- Bottom CadQuery shape: valid=True, solids=1
+- Bottom STL: watertight=True, volume=True, bodies=1, euler=-6
+- Assembly STEP re-import: valid=True, solids=20
+
+PLACEHOLDER-ENVELOPE ZERO-OVERLAP CHECKS
+- top shell ↔ bottom insert: 0.000000 mm³
+- top shell ↔ SG90 placeholder: 0.000000 mm³
+- bottom insert ↔ SG90 placeholder: 0.000000 mm³
+- top shell ↔ Teensy placeholder: 0.000000 mm³
+- bottom insert ↔ wire keepout: 0.000000 mm³
+- top shell ↔ wire keepout: 0.000000 mm³
+- top shell ↔ STCC4 carrier placeholder: 0.000000 mm³
+- top shell ↔ USB adapter placeholder: 0.000000 mm³
+- USB cradle ↔ USB adapter placeholder: 0.000000 mm³
+- top shell ↔ hidden bird-retention coupling: 0.000000 mm³
+- bottom insert ↔ hidden bird-retention coupling: 0.000000 mm³
+- SG90 placeholder ↔ Teensy placeholder: 0.000000 mm³
+- SG90 placeholder ↔ STCC4 carrier placeholder: 0.000000 mm³
+- Teensy placeholder ↔ STCC4 carrier placeholder: 0.000000 mm³
+- Result: no unintended overlap among the checked placeholder envelopes.
+
+INTENDED PRINTED / COUPLING CONTACTS
+- top shell ↔ printed USB cradle/hangers: 653.579113 mm³
+- SG90 output placeholder ↔ central bird-retention coupling: 48.066368 mm³
+- The USB adapter itself remains clear; only its printed cradle/hangers are fused to the top shell.
+- The central retention coupling intentionally overlaps the SG90 output placeholder to show a coaxial connection.
+
+- Zero overlap does not validate real-part fit, connectors, horn motion, wiring, tolerances, or assembly access.
+
+PROVISIONAL ENCLOSURE / INTERFACE DIMENSIONS
+- Top shell nominal OD × body height: 120.00 × 36.00 mm
+- Top shell bounding box with bird supports: 120.07 × 120.09 × 37.25 mm
+- Wall / top deck: 3.30 / 3.00 mm
+- Bottom insert bounding box: 112.93 × 112.94 × 2.25 mm
+- Bottom radial clearance: 0.25 mm/side
+- Bottom through-hole / counterbore: Ø3.40 / Ø6.40 mm
+- Counterbore depth: 1.00 mm
+- Counterbore roof: 1.20 mm
+- Four top-boss pilot holes: Ø2.80 mm on Ø45.00 mm bolt circle
+- Full-height boss-to-wall/deck radial webs: 2.80 mm thick
+- Three bird supports: Ø7.60 × 1.20 mm standoff
+- Hidden rear-feature recess: 36.00 × 24.00 × 1.80 mm
+- Rotating drive-cup envelope / diagonal: 16.00 × 12.00 / 20.00 mm
+- Pivot clearance: Ø22.00 mm (1.00 mm radial beyond the cup diagonal)
+- Hidden bird-retention flange / stem: Ø26.00 × 1.40 mm / Ø10.00 mm
+- Retention-flange gap below deck: 0.50 mm
+- Retention intent: central flange prevents lift-off; three pads carry axial support.
+- Top vent slots: 4 × (2.20 × 12.00 mm)
+
+PROVISIONAL COMPONENT / KEEPOUT ENVELOPES
+- SG90 sourced body envelope: 22.70 × 12.20 × 27.00 mm
+- SG90 sourced width across ears: 32.30 mm
+- SG90 sourced overall height including output: 30.30 mm
+- SG90 body + ears + output bounding box: 32.30 × 12.20 × 30.30 mm
+- SG90 placeholder to bottom-insert top gap: 0.30 mm
+- SG90 placeholder to deck underside gap: 0.20 mm
+- Teensy 4.0 sourced board dimensions: 35.56 × 17.78 × 1.57 mm
+- Teensy removable edge-rail envelope: 37.56 × 22.38 × 5.50 mm
+- Dupont/header wire keepout: 37.56 × 24.78 × 20.00 mm
+- Keepout height: 20.00 mm
+- Keepout to bottom-insert top clearance: 4.00 mm
+- Keepout to Teensy-board underside gap: 0.40 mm
+- Unidentified STCC4 carrier placeholder: 30.00 × 22.00 × 7.80 mm
+- USB adapter placeholder: 22.40 × 12.00 × 6.60 mm
+- Printed USB cradle/hanger envelope: 22.20 × 16.60 × 17.60 mm
+
+UNRESOLVED INPUTS
+- Exact STCC4 carrier/breakout and its ventilation requirements.
+- Detailed SG90 mounting-tab, spline, and horn geometry beyond the sourced envelope.
+- Exact short micro-USB-to-USB-C adapter geometry.
+- Screw standard, head geometry, insert/pilot strategy, material, and print process.
+- Final press fits, tolerances, wire bend radii, and enclosure diameter/height.
+
+The enclosure body height was increased from the first 30 mm sketch to
+36 mm so the sourced 20 mm header/wire keepout does not intersect the
+Teensy placeholder or removable bottom insert.
