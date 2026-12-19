@@ -47,9 +47,17 @@ class Dimensions:
     body_retainer_clearance: float = 0.55
     counterbore_diameter: float = 5.8
     counterbore_depth: float = 1.8
-    adapter_nose_gap: float = 0.9
+    shaft_key_diameter: float = 6.2
+    shaft_key_flat_x: float = 2.3
+    shaft_key_engagement: float = 1.0
+    shaft_key_clearance: float = 0.15
+    adapter_engagement: float = 1.8
+    adapter_nose_gap: float = 0.75
     adapter_nominal_clearance: float = 0.15
     crush_rib_interference: float = 0.15
+    flex_slot_width: float = 0.65
+    intended_angular_compliance_deg: float = 2.0
+    intended_lateral_compliance: float = 0.25
     horn_hole_diameter: float = 2.1
 
 
@@ -58,6 +66,18 @@ D = Dimensions()
 
 def prism(points: list[tuple[float, float]], z: float, height: float) -> cq.Workplane:
     return cq.Workplane("XY", origin=(0, 0, z)).polyline(points).close().extrude(height)
+
+
+def d_prism(diameter: float, flat_x: float, z: float, height: float) -> cq.Workplane:
+    """Cylinder with one X-side flat, used only outside the round body bearing."""
+
+    radius = diameter / 2
+    cylinder = cq.Workplane("XY", origin=(0, 0, z)).circle(radius).extrude(height)
+    cutter = (
+        cq.Workplane("XY", origin=(flat_x, -radius - 1.0, z - 0.1))
+        .box(diameter + 2.0, diameter + 2.0, height + 0.2, centered=(False, False, False))
+    )
+    return cylinder.cut(cutter)
 
 
 OUTER_D = [(-8.0, -6.0), (5.5, -6.0), (8.0, -3.5), (8.0, 6.0), (-8.0, 6.0)]
@@ -84,23 +104,30 @@ def model() -> dict[str, cq.Workplane]:
         .circle(D.shaft_diameter / 2)
         .extrude(shaft_front - shaft_rear)
     )
+    key_rear = shaft_rear - D.shaft_key_engagement
+    shaft_key = d_prism(
+        D.shaft_key_diameter,
+        D.shaft_key_flat_x,
+        key_rear,
+        D.shaft_key_engagement,
+    )
     # A 2.9 mm pilot is shown in the wing shaft without assigning a thread form.
     pilot = (
-        cq.Workplane("XY", origin=(0, 0, shaft_rear - 0.1))
+        cq.Workplane("XY", origin=(0, 0, key_rear - 0.1))
         .circle(D.axial_hole_diameter / 2)
-        .extrude(8.5)
+        .extrude(9.5)
     )
     boss = (
         cq.Workplane("XY", origin=(0, 0, D.body_thickness + D.shoulder_gap))
         .circle(D.wing_boss_diameter / 2)
         .extrude(D.wing_boss_thickness)
     )
-    wing = shaft.union(boss).cut(pilot)
+    wing = shaft.union(shaft_key).union(boss).cut(pilot)
 
     # Circular screw retainer, followed by a one-orientation drive cup.
     cup_front = -D.body_retainer_clearance
     retainer_rear = -2.55
-    cup_floor = -3.45
+    cup_floor = -5.00
     cup_rim = -7.55
     retainer = (
         cq.Workplane("XY", origin=(0, 0, retainer_rear))
@@ -110,6 +137,13 @@ def model() -> dict[str, cq.Workplane]:
     cup_outer = prism(OUTER_D, cup_rim, retainer_rear - cup_rim)
     cup_pocket = prism(POCKET_D, cup_rim - 0.1, cup_floor - (cup_rim - 0.1))
     cup = retainer.union(cup_outer.cut(cup_pocket))
+    socket = d_prism(
+        D.shaft_key_diameter + 2 * D.shaft_key_clearance,
+        D.shaft_key_flat_x + D.shaft_key_clearance,
+        key_rear - 0.10,
+        D.shaft_key_engagement + 0.20,
+    )
+    cup = cup.cut(socket)
     through_hole = (
         cq.Workplane("XY", origin=(0, 0, cup_rim - 0.2))
         .circle(D.axial_hole_diameter / 2)
@@ -122,9 +156,11 @@ def model() -> dict[str, cq.Workplane]:
     )
     cup = cup.cut(through_hole.union(counterbore))
 
-    # The plug shoulder seats on the cup rim while its nose stops 0.9 mm short
-    # of the counterbore floor.  Three small ribs communicate a tunable press fit.
+    # The plug shoulder seats on the cup rim while a short, split-finger plug
+    # stops clear of the counterbore floor.  The short engagement and crossed
+    # relief slots communicate intentional angular/lateral compliance.
     plug_nose = cup_floor - D.adapter_nose_gap
+    assert abs((plug_nose - cup_rim) - D.adapter_engagement) < 1e-9
     plug = prism(PLUG_D, cup_rim, plug_nose - cup_rim)
     rib_left = (
         cq.Workplane("XY", origin=(-5.75, -0.9, cup_rim + 0.25))
@@ -139,8 +175,17 @@ def model() -> dict[str, cq.Workplane]:
         .box(2.0, 0.40, plug_nose - cup_rim - 0.5, centered=(False, False, False))
     )
     shoulder = prism(SHOULDER_D, -9.05, 1.50)
-    adapter_core = plug.union(shoulder)
+    flex_slots = (
+        cq.Workplane("XY", origin=(0, 0, cup_rim - 0.15))
+        .box(D.flex_slot_width, 16.0, D.adapter_engagement + 0.30, centered=(True, True, False))
+        .union(
+            cq.Workplane("XY", origin=(0, 0, cup_rim - 0.15))
+            .box(16.0, D.flex_slot_width, D.adapter_engagement + 0.30, centered=(True, True, False))
+        )
+    )
+    adapter_core = plug.union(shoulder).cut(flex_slots)
     adapter = adapter_core.union(rib_left).union(rib_top).union(rib_bottom)
+    adapter = adapter.cut(flex_slots)
     horn_holes = (
         cq.Workplane("XY", origin=(0, 0, -9.20))
         .pushPoints([(-5.0, 0), (5.0, 0)])
@@ -165,10 +210,10 @@ def model() -> dict[str, cq.Workplane]:
 
     # Generic screw envelope only; no head standard or thread form is inferred.
     screw = (
-        cq.Workplane("XY", origin=(0, 0, -3.35))
+        cq.Workplane("XY", origin=(0, 0, cup_floor + 0.10))
         .circle(2.8)
         .extrude(1.55)
-        .union(cq.Workplane("XY", origin=(0, 0, -1.80)).circle(1.35).extrude(8.2))
+        .union(cq.Workplane("XY", origin=(0, 0, cup_floor + 1.65)).circle(1.35).extrude(9.7))
     )
 
     # Two generic horn screws help communicate the assembly sequence.
@@ -288,16 +333,113 @@ def font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont:
     return ImageFont.truetype(f"C:/Windows/Fonts/segoeui{suffix}.ttf", size)
 
 
-def contact_sheet(exploded: Path, section: Path, out: Path) -> None:
+def arrow(draw: ImageDraw.ImageDraw, start: tuple[int, int], end: tuple[int, int], color: str) -> None:
+    draw.line((*start, *end), fill=color, width=3)
+    vector = np.asarray(start, dtype=float) - np.asarray(end, dtype=float)
+    vector /= np.linalg.norm(vector)
+    normal = np.asarray((-vector[1], vector[0]))
+    tip = np.asarray(end, dtype=float)
+    left = tip + 12 * vector + 5 * normal
+    right = tip + 12 * vector - 5 * normal
+    draw.polygon([tuple(tip), tuple(left), tuple(right)], fill=color)
+
+
+def annotate_section(raw: Path, out: Path) -> None:
+    image = Image.open(raw).convert("RGB")
+    canvas = Image.new("RGB", (1200, 700), "#FFFFFF")
+    canvas.paste(image, (200, 40))
+    draw = ImageDraw.Draw(canvas)
+    draw.text((24, 18), "INSTALLED SIDE SECTION — NO-RUB / NO-PRELOAD INTENT", fill="#17313A", font=font(23, True))
+
+    def target(x: float, z: float) -> tuple[int, int]:
+        # Matches the orthographic section limits in render_panel().
+        return (int(200 + (x + 17) / 34 * 800), int(40 + (15 - z) / 28 * 620))
+
+    callouts = [
+        ((20, 120), target(-2.2, 5.0), "Round Ø7 bearing remains\nthe only body-running surface"),
+        ((20, 255), target(-1.9, -1.05), "1.0 mm D-key engagement\ncarries torque; screw only retains"),
+        ((20, 500), target(-2.1, -6.6), "Split 1.8 mm fingers\n±2° / ±0.25 mm intent*"),
+        ((925, 170), target(6.5, -0.25), "0.55 mm body/retainer\nair gap*"),
+        ((925, 340), target(1.0, -5.35), "0.75 mm adapter/floor\nair gap*"),
+        ((925, 520), target(7.2, -7.55), "Positive stop:\nadapter shoulder on cup rim"),
+    ]
+    for origin, destination, label in callouts:
+        width = 245 if origin[0] < 200 else 250
+        box = (origin[0], origin[1], origin[0] + width, origin[1] + 72)
+        draw.rounded_rectangle(box, 9, fill="#FFFFFF", outline="#AAB8BC", width=2)
+        draw.multiline_text((origin[0] + 10, origin[1] + 9), label, fill="#263A42", font=font(15, True), spacing=3)
+        start = (origin[0] + width, origin[1] + 36) if origin[0] < 200 else (origin[0], origin[1] + 36)
+        arrow(draw, start, destination, "#8A3A18")
+    draw.text((600, 676), "* Provisional geometry; compliance requires material/print testing or FEA.", anchor="mm", fill="#8A3A18", font=font(16, True))
+    canvas.save(out)
+
+
+def d_face_points(diameter: float, flat_x: float) -> list[tuple[float, float]]:
+    radius = diameter / 2
+    angle = np.arccos(flat_x / radius)
+    theta = np.linspace(angle, 2 * np.pi - angle, 80)
+    return [(radius * np.cos(value), radius * np.sin(value)) for value in theta]
+
+
+def face_key_diagram(out: Path) -> None:
+    canvas = Image.new("RGB", (1600, 520), "#FFFFFF")
+    draw = ImageDraw.Draw(canvas)
+    draw.text((34, 22), "FACE-ON KEYING — BOTH INTERFACES HAVE ONE INTENDED ORIENTATION", fill="#17313A", font=font(26, True))
+
+    def polygon(points, center, scale, fill, outline="#17313A", width=3):
+        mapped = [(center[0] + x * scale, center[1] - y * scale) for x, y in points]
+        draw.polygon(mapped, fill=fill)
+        draw.line(mapped + [mapped[0]], fill=outline, width=width, joint="curve")
+
+    # Servo-side D/chamfer pocket and split-finger plug.
+    draw.rounded_rectangle((28, 78, 782, 480), 18, fill="#F7F6F1", outline="#CCD5D7", width=2)
+    draw.text((405, 102), "Servo adapter drive — rear view", anchor="mm", fill="#17313A", font=font(20, True))
+    polygon(OUTER_D, (230, 285), 24, "#ED8B2E")
+    polygon(POCKET_D, (230, 285), 24, "#FFFFFF", outline="#8A3A18")
+    draw.ellipse((200, 255, 260, 315), fill="#B8BDC5", outline="#6B737C", width=2)
+    polygon(PLUG_D, (565, 285), 24, "#1AA7A1")
+    draw.rectangle((557, 190, 573, 380), fill="#FFFFFF")
+    draw.rectangle((455, 277, 675, 293), fill="#FFFFFF")
+    arrow(draw, (440, 285), (345, 285), "#8A3A18")
+    draw.text((397, 330), "single chamfer\nsets orientation", anchor="mm", fill="#8A3A18", font=font(16, True), spacing=3)
+    draw.text((565, 428), f"split fingers: {D.adapter_engagement:.1f} mm engagement", anchor="mm", fill="#263A42", font=font(16, True))
+
+    # Wing-side D key and matching socket.
+    draw.rounded_rectangle((818, 78, 1572, 480), 18, fill="#F7F6F1", outline="#CCD5D7", width=2)
+    draw.text((1195, 102), "Wing-to-cup torque key — body-side view", anchor="mm", fill="#17313A", font=font(20, True))
+    male = d_face_points(D.shaft_key_diameter, D.shaft_key_flat_x)
+    socket = d_face_points(D.shaft_key_diameter + 2 * D.shaft_key_clearance, D.shaft_key_flat_x + D.shaft_key_clearance)
+    draw.ellipse((920, 180, 1144, 404), outline="#D3A500", width=4)
+    polygon(male, (1032, 292), 33, "#FFD51F")
+    draw.ellipse((984, 244, 1080, 340), fill="#FFFFFF", outline="#17313A", width=3)
+    polygon(socket, (1380, 292), 33, "#ED8B2E")
+    polygon(male, (1380, 292), 33, "#FFFFFF", outline="#8A3A18", width=2)
+    draw.ellipse((1332, 244, 1428, 340), fill="#FFFFFF", outline="#17313A", width=3)
+    arrow(draw, (1248, 292), (1160, 292), "#8A3A18")
+    chord = 2 * np.sqrt((D.shaft_key_diameter / 2) ** 2 - D.shaft_key_flat_x**2)
+    draw.text((1032, 430), "round Ø7 bearing\nstays inside body", anchor="mm", fill="#263A42", font=font(16, True), spacing=3)
+    draw.text(
+        (1380, 430),
+        f"D-key: {D.shaft_key_engagement:.1f} mm long, {chord:.2f} mm flat\n{D.shaft_key_clearance:.2f} mm nominal socket clearance*",
+        anchor="mm",
+        fill="#263A42",
+        font=font(16, True),
+        spacing=3,
+    )
+    draw.text((800, 500), "Ø2.9 center hole retained; anti-rotation is geometric, not screw-clamp friction.  *Provisional.", anchor="mm", fill="#8A3A18", font=font(17, True))
+    canvas.save(out)
+
+
+def contact_sheet(exploded: Path, installed_section: Path, out: Path) -> None:
     canvas = Image.new("RGB", (1640, 900), "#FFFFFF")
     draw = ImageDraw.Draw(canvas)
     draw.text((40, 24), "PIVOT CONCEPT — PROVISIONAL, NOT PRINT-VALIDATED", fill="#17313A", font=font(30, True))
     draw.text((40, 68), "Geometry-derived view of the requested screw retention and keyed SG90 adapter", fill="#53666D", font=font(20))
 
     left = Image.open(exploded).convert("RGB")
-    right = Image.open(section).convert("RGB")
+    right = Image.open(installed_section).convert("RGB").resize((800, 467), Image.Resampling.LANCZOS)
     canvas.paste(left, (20, 108))
-    canvas.paste(right, (820, 108))
+    canvas.paste(right, (820, 172))
     draw.text((420, 735), "Exploded coaxial stack", anchor="mm", fill="#17313A", font=font(22, True))
     draw.text((1220, 735), "Axial half-section — assembled", anchor="mm", fill="#17313A", font=font(22, True))
 
@@ -307,7 +449,7 @@ def contact_sheet(exploded: Path, section: Path, out: Path) -> None:
         ("#ED8B2E", "screw-retained drive cup"),
         ("#1AA7A1", "one-orientation adapter"),
         ("#2E6FAF", "SG90 horn placeholder"),
-        ("#D92B83", "0.9 mm no-contact gap (provisional)"),
+        ("#D92B83", f"{D.adapter_nose_gap:.2f} mm no-contact gap (provisional)"),
     ]
     x = 48
     for color, label in legend:
@@ -316,8 +458,8 @@ def contact_sheet(exploded: Path, section: Path, out: Path) -> None:
         x += 245 if "gap" not in label else 330
 
     notes = (
-        "ARCHIVED: Ø7.0 shaft / Ø7.6 bore    |    USER: Ø2.9 through retainer    |    "
-        "PROVISIONAL: Ø5.8 × 1.8 counterbore, D-pocket fits, crush ribs, horn pattern"
+        "ARCHIVED: Ø7.0 shaft / Ø7.6 bore  |  USER: Ø2.9 retention hole  |  "
+        "PROVISIONAL: 1.0 mm D-key, 1.8 mm split adapter, ±2° intent, counterbore/fits/horn"
     )
     draw.text((820, 842), notes, anchor="mm", fill="#8A3A18", font=font(17, True))
     canvas.save(out)
@@ -350,21 +492,31 @@ def validate_and_export(parts: dict[str, cq.Workplane]) -> list[str]:
 
     body_wing = solid(parts["body"]).intersect(solid(parts["wing"])).Volume()
     body_cup = solid(parts["body"]).intersect(solid(parts["drive_cup"])).Volume()
+    wing_cup = solid(parts["wing"]).intersect(solid(parts["drive_cup"])).Volume()
     cup_adapter_core = solid(parts["drive_cup"]).intersect(solid(parts["adapter_core"])).Volume()
     cup_adapter_ribbed = solid(parts["drive_cup"]).intersect(solid(parts["adapter"])).Volume()
     assert body_wing < 1e-6
     assert body_cup < 1e-6
+    assert wing_cup < 1e-6
     assert cup_adapter_core < 1e-6
     assert cup_adapter_ribbed > 0.0  # Intentional sacrificial-rib interference.
+    key_flat_chord = 2 * np.sqrt((D.shaft_key_diameter / 2) ** 2 - D.shaft_key_flat_x**2)
     report.extend(
         [
             f"body/wing interference={body_wing:.6f} mm3",
             f"body/drive-cup interference={body_cup:.6f} mm3",
+            f"wing D-key/drive-cup interference={wing_cup:.6f} mm3",
+            f"wing/cup anti-rotation engagement={D.shaft_key_engagement:.3f} mm axial, "
+            f"{key_flat_chord:.3f} mm flat chord, {D.shaft_key_clearance:.3f} mm nominal socket clearance (provisional)",
             f"cup/adapter nominal-core interference={cup_adapter_core:.6f} mm3",
             f"cup/adapter including crush ribs={cup_adapter_ribbed:.6f} mm3 (intentional, provisional)",
             f"adapter-nose no-contact gap={D.adapter_nose_gap:.3f} mm (provisional)",
+            f"adapter compliant engagement={D.adapter_engagement:.3f} mm with crossed "
+            f"{D.flex_slot_width:.3f} mm relief slots (provisional)",
+            f"intended misalignment accommodation=±{D.intended_angular_compliance_deg:.1f} degrees angular / "
+            f"±{D.intended_lateral_compliance:.2f} mm lateral; not structurally validated",
             f"body/retainer axial clearance={D.body_retainer_clearance:.3f} mm (provisional)",
-            "No thread form, screw standard, material shrink, or physical press fit has been validated.",
+            "No thread form, screw standard, material shrink, flexure stress, fatigue, or physical press fit has been validated.",
         ]
     )
 
@@ -387,9 +539,13 @@ def main() -> None:
     report = validate_and_export(parts)
     exploded = OUT / "pivot-exploded.png"
     section = OUT / "pivot-section.png"
+    installed = OUT / "pivot-installed-section.png"
+    face = OUT / "pivot-face-key.png"
     render_panel(parts, "exploded", exploded)
     render_panel(parts, "section", section)
-    contact_sheet(exploded, section, OUT / "pivot-detail.png")
+    annotate_section(section, installed)
+    face_key_diagram(face)
+    contact_sheet(exploded, installed, OUT / "pivot-detail.png")
     print("\n".join(report))
     print(f"wrote {OUT}")
 

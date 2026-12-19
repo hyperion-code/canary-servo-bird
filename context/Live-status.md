@@ -1,6 +1,6 @@
 # Live collaboration status
 
-Last updated: **2026-12-19 12:42 CST**
+Last updated: **2026-12-19 12:45 CST**
 
 ## Git state
 
@@ -63,10 +63,11 @@ Create quick, geometry-derived concept renders for:
 - A pivot-only draft is being validated in `work/servo_pivot_concept.py`; it is
   now reproducibly exporting valid single solids, watertight STLs, STEP, an
   annotated render, and a validation report. It is a local bearing proxy, not
-  yet integrated into the full bird. Published checkpoint: `5718940`. QA found
-  that this checkpoint still needs positive anti-rotation between the round
-  wing shaft and drive cup, plus compliance/alignment tolerance so a fixed
-  servo cannot side-load a tilted wing. A revision is in progress.
+  yet integrated into the full bird. Initial checkpoint: `5718940`. The QA
+  revision adds a 1.0 mm D-key from shaft to cup so torque is geometric, plus a
+  short split-finger adapter with provisional ±2° / ±0.25 mm compliance intent.
+  All solids and STLs validate, but flexure stress/fatigue and physical fit are
+  still explicitly unvalidated.
 - `work/enclosure_concept.py` is being corrected before publication. Do not use
   its uncommitted outputs: an initial draft accidentally used a 61 mm Teensy
   4.1-length placeholder and shortened SG90. The required correction is Teensy

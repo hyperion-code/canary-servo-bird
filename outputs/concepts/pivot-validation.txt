@@ -1,17 +1,21 @@
 body: valid single solid, volume=6388.341 mm3, bbox=28.000 x 28.000 x 11.200 mm
   STL: watertight=True, volume=6386.657 mm3, faces=1264
-wing: valid single solid, volume=654.747 mm3, bbox=19.100 x 19.100 x 13.170 mm
-  STL: watertight=True, volume=654.575 mm3, faces=1892
-drive_cup: valid single solid, volume=762.491 mm3, bbox=16.000 x 12.000 x 7.000 mm
-  STL: watertight=True, volume=762.458 mm3, faces=1938
-adapter: valid single solid, volume=602.663 mm3, bbox=17.600 x 13.600 x 4.700 mm
-  STL: watertight=True, volume=602.666 mm3, faces=1364
+wing: valid single solid, volume=676.051 mm3, bbox=19.100 x 19.100 x 14.170 mm
+  STL: watertight=True, volume=675.874 mm3, faces=2380
+drive_cup: valid single solid, volume=859.139 mm3, bbox=16.000 x 12.000 x 7.000 mm
+  STL: watertight=True, volume=859.115 mm3, faces=2430
+adapter: valid single solid, volume=464.111 mm3, bbox=17.600 x 13.600 x 3.300 mm
+  STL: watertight=True, volume=464.114 mm3, faces=1492
 horn: valid single solid, volume=165.970 mm3, bbox=28.200 x 8.200 x 1.300 mm
   STL: watertight=True, volume=165.955 mm3, faces=2332
 body/wing interference=0.000000 mm3
 body/drive-cup interference=0.000000 mm3
+wing D-key/drive-cup interference=0.000000 mm3
+wing/cup anti-rotation engagement=1.000 mm axial, 4.157 mm flat chord, 0.150 mm nominal socket clearance (provisional)
 cup/adapter nominal-core interference=0.000000 mm3
-cup/adapter including crush ribs=2.349000 mm3 (intentional, provisional)
-adapter-nose no-contact gap=0.900 mm (provisional)
+cup/adapter including crush ribs=0.853125 mm3 (intentional, provisional)
+adapter-nose no-contact gap=0.750 mm (provisional)
+adapter compliant engagement=1.800 mm with crossed 0.650 mm relief slots (provisional)
+intended misalignment accommodation=±2.0 degrees angular / ±0.25 mm lateral; not structurally validated
 body/retainer axial clearance=0.550 mm (provisional)
-No thread form, screw standard, material shrink, or physical press fit has been validated.
+No thread form, screw standard, material shrink, flexure stress, fatigue, or physical press fit has been validated.

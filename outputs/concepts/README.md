@@ -29,6 +29,8 @@ archived model, or provisional. Source scripts for these views live in `work/`.
 ## Pivot concept files
 
 - [Annotated pivot detail](pivot-detail.png)
+- [Face-on keying at both torque interfaces](pivot-face-key.png)
+- [Installed no-rub / no-preload section](pivot-installed-section.png)
 - [Exploded render](pivot-exploded.png)
 - [Axial section](pivot-section.png)
 - [STEP assembly](pivot-concept.step)
@@ -37,4 +39,8 @@ archived model, or provisional. Source scripts for these views live in `work/`.
 
 The pivot view is deliberately a local bearing proxy rather than a replacement
 for the full bird model. It validates and communicates the proposed stack before
-that mechanism is integrated into the archived bird geometry.
+that mechanism is integrated into the archived bird geometry. A 1.0 mm D-key
+now transfers torque from the wing shaft into the drive cup without relying on
+the center screw's clamp friction. The short split-finger adapter communicates
+provisional ±2° / ±0.25 mm compliance intent, but its stress, fatigue, material,
+and physical fit remain unvalidated.
