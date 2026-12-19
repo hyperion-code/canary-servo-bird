@@ -1,0 +1,29 @@
+Bambu comparison: selected textures on cropped canonical wing samples
+selected: C0, R12, R16, K16
+plan crop: retain Y >= 8.4088 mm (rounded shoulder plus 5.0 mm straight side)
+depth crop: retain Z <= 4.080 mm (front curve plus straight wall; pivot removed)
+relief fade before planar-face edge: 1.250 mm
+Exports are rotated with the flat cut on the bed and texture facing upward.
+Native Bambu fuzzy skin should remain off for this comparison.
+
+C0: work/wing-texture-bambu-check/C0-c-only-actual-wing-sample.stl
+  watertight=True, volume=True, bodies=1, winding_consistent=True
+  bounds=25.551 x 17.776 x 4.630 mm; faces=34380
+  faded modeled relief max=0.550 mm
+R12: work/wing-texture-bambu-check/R12-a25-c25-d50-actual-wing-sample.stl
+  watertight=True, volume=True, bodies=1, winding_consistent=True
+  bounds=25.551 x 17.776 x 4.420 mm; faces=34390
+  faded modeled relief max=0.340 mm
+R16: work/wing-texture-bambu-check/R16-a25-c35-d40-actual-wing-sample.stl
+  watertight=True, volume=True, bodies=1, winding_consistent=True
+  bounds=25.551 x 17.776 x 4.420 mm; faces=34390
+  faded modeled relief max=0.340 mm
+K16: work/wing-texture-bambu-check/K16-a25-c35-d40-context-actual-wing-sample.stl
+  watertight=True, volume=True, bodies=1, winding_consistent=True
+  bounds=25.551 x 17.776 x 4.448 mm; faces=34390
+  faded modeled relief max=0.368 mm
+
+Four-up Bambu import: work/wing-texture-bambu-check/C0-R12-R16-K16-actual-wing-samples.3mf
+
+No canonical wing geometry was modified.
+Not checked: sliced line-width retention, surface finish, tactile result, or physical print.

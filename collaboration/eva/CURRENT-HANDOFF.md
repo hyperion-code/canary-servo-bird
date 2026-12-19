@@ -9,6 +9,10 @@
   the literal rachis/herringbone option B, and asked for 36 A/C/D studies: four
   controls, 16 raw mixes, and the same 16 mixes organized as softly curved
   feather layers progressing down the wing rather than converging on one root.
+- For direct Bambu inspection, Ian selected C-only, R12, R16, and K16 together
+  on cropped copies of the actual wing rather than flat coupons. Keep the
+  rounded shoulder plus about 5 mm of straight side and remove the backside
+  pivot depth so only the visible wing cap remains.
 - Put the servo axis at the geometric center of the circular base and position
   the bird so that same coaxial line crosses the bird at its feet.
 - Rigidly key the **body** to the servo drive at that foot/base-center axis.
@@ -48,6 +52,13 @@
   D supplies fine grain inside each layer, A breaks selected layer edges, and C
   becomes a broad overlap ramp instead of repeating teardrop scales. These are
   visualization-only height fields; no canonical wing mesh has changed.
+- C0, R12, R16, and K16 now also exist as four watertight actual-wing shoulder
+  samples under `work/wing-texture-bambu-check/`. Each retains Y >= 8.4088 mm
+  (the rounded shoulder plus 5 mm of straight side), Z <= 4.08 mm (the visible
+  face, rounded edge, and straight wall; no pivot), and is rotated texture-up.
+  The four-up 3MF is open in its own Bambu Studio window. These remain
+  provisional slicer checks; no physical print or sliced feature-retention
+  check has been completed, and `work/wing.stl` is unchanged.
 - The local Bambu Studio fuzzy-skin implementation provides random wall-normal
   jitter but no directional parameter and does not texture a flat top face, so
   these first options use explicit watertight surface geometry. Feature scale,
