@@ -1,12 +1,13 @@
 # Live collaboration status
 
-Last updated: **2026-12-19 12:34 CST**
+Last updated: **2026-12-19 12:36 CST**
 
 ## Git state
 
 - Working branch: `codex/servo-concept-v1`
 - Exact base: `0eaee4c15a5840f6092e4648e2f342d13fd76921`
 - Remote: `hyperion-code/canary-servo-bird`
+- Draft review: [PR #1](https://github.com/hyperion-code/canary-servo-bird/pull/1)
 - The archived release on `main` is the immutable reference for this concept
   pass. New CAD and renders belong on this branch until reviewed.
 
@@ -61,6 +62,10 @@ Create quick, geometry-derived concept renders for:
   `work/render_servo_concept.py`.
 - A pivot-only draft is being validated in `work/servo_pivot_concept.py`; it is
   not a reviewed deliverable until its geometry and render outputs are pushed.
+- `work/enclosure_concept.py` is also being validated independently.
+- The temporary environment has conflicting VTK distributions from CadQuery and
+  PyVista. Concept scripts must export geometry with CadQuery and render via
+  `trimesh` + Matplotlib/Pillow without importing PyVista/VTK in the same process.
 - Planned concept outputs: `outputs/concepts/`.
 - Do not rewrite the archived `work/pivot.py` or released files during the
   concept pass.
