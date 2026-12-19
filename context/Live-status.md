@@ -1,0 +1,64 @@
+# Live collaboration status
+
+Last updated: **2026-12-19 12:28 CST**
+
+## Git state
+
+- Working branch: `codex/servo-concept-v1`
+- Exact base: `0eaee4c15a5840f6092e4648e2f342d13fd76921`
+- Remote: `hyperion-code/canary-servo-bird`
+- The archived release on `main` is the immutable reference for this concept
+  pass. New CAD and renders belong on this branch until reviewed.
+
+## Active objective
+
+Create quick, geometry-derived concept renders for:
+
+1. a screw-retained coaxial wing pivot that cannot release at a rotation angle;
+2. a separate, one-orientation press-fit servo adapter;
+3. an SG90 mounted coaxially behind the wing pivot;
+4. a circular top/bottom enclosure with bird support, electronics volume,
+   header-wire clearance, sensor ventilation, and a flush USB-C side opening.
+
+## Verified inputs
+
+- The complete supplied archive is committed, including the original transcript,
+  CadQuery sources, STEP/STL/3MF files, render, animation, and validation logs.
+- Existing shaft / bore: 7.0 / 7.6 mm.
+- Existing key / slot: 4.6 / 5.4 mm.
+- The old joint intentionally has zero pull-out obstruction at its 180-degree
+  insertion angle; the failure is inherent to the bayonet design.
+- The user-specified axial hole is 2.9 mm. Fastener and counterbore dimensions
+  are not yet specified.
+
+## Provisional interpretation for the first render
+
+- Preserve the original round shaft as the bearing surface.
+- Use a separate screw-retained rear drive cup/retainer with a centered 2.9 mm
+  hole and a visibly provisional counterbore.
+- Use a single-orientation D/chamfered drive pocket and matching adapter so servo
+  torque is carried by geometry rather than screw friction.
+- Give the adapter a positive stop with a 0.8–1.0 mm illustrated no-contact gap
+  to the wing-retaining feature. This clearance is provisional and exists to
+  communicate the intended no-preload behavior.
+- Keep the SG90 output axis coaxial with the wing pivot for the first concept.
+- Treat enclosure diameter, wall thickness, screw sizes, PCB retention, exact
+  STCC4 module, and USB adapter dimensions as unmeasured placeholders.
+
+## Coordination notes
+
+- Ian requested frequent pushes so Eva and her agents can inspect work in
+  parallel.
+- Planned new source files: `work/servo_concept.py` and
+  `work/render_servo_concept.py`.
+- Planned concept outputs: `outputs/concepts/`.
+- Do not rewrite the archived `work/pivot.py` or released files during the
+  concept pass.
+- Before editing a planned path, check the remote branch and this file for
+  parallel changes. Prefer new files and small commits over rebasing shared
+  history.
+
+## Next checkpoint
+
+Build and validate the isolated pivot/adapter detail first, export STEP/STL, and
+push a section/detail render before modeling the full enclosure.

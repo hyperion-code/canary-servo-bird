@@ -1,0 +1,12 @@
+* text=auto eol=lf
+
+*.3mf binary
+*.gif binary
+*.jpg binary
+*.png binary
+*.stl binary
+
+# Preserve the supplied archive bytes for files that originally used CRLF.
+context/joint-checks.txt -text
+result.json -text
+work/*.log -text
