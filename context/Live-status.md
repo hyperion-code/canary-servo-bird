@@ -1,6 +1,6 @@
 # Live collaboration status
 
-Last updated: **2026-12-19 12:31 CST**
+Last updated: **2026-12-19 12:34 CST**
 
 ## Git state
 
@@ -30,6 +30,11 @@ Create quick, geometry-derived concept renders for:
   insertion angle; the failure is inherent to the bayonet design.
 - The user-specified axial hole is 2.9 mm. Fastener and counterbore dimensions
   are not yet specified.
+- `STCC4` is confirmed as Sensirion's bare 4.0 × 3.0 × 1.17 mm LGA sensor,
+  not SCD4x. Bare STCC4 requires reflow mounting, so the no-solder/header-wire
+  requirement implies an unidentified carrier or evaluation board. See
+  [`Component-dimensions.md`](Component-dimensions.md); do not size a final
+  sensor mount to a guessed breakout.
 
 ## Provisional interpretation for the first render
 
@@ -54,6 +59,8 @@ Create quick, geometry-derived concept renders for:
   `C:\Users\314fo\OneDrive\Documents\ChatGPT\birdie`.
 - Planned new source files: `work/servo_concept.py` and
   `work/render_servo_concept.py`.
+- A pivot-only draft is being validated in `work/servo_pivot_concept.py`; it is
+  not a reviewed deliverable until its geometry and render outputs are pushed.
 - Planned concept outputs: `outputs/concepts/`.
 - Do not rewrite the archived `work/pivot.py` or released files during the
   concept pass.
