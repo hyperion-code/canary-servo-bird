@@ -9,20 +9,23 @@ the original coupled interpretation remains here as design history.
 - Keep the archived bird at its approximately 80 mm scale; it may overhang the
   enclosure.
 - Put the servo/body rotation axis at the geometric center of the Ø105 mm
-  circular base and through the bird's active local foot point `(-1, -42.9)`.
-  This moves the pivot 0.10 mm closer to the lower body than the prior
-  `(-1, -43)` checkpoint without relaxing the wing-clearance rule.
+  circular base and through the bird's active local foot point `(-1, -42.6)`.
+  This moves the pivot 0.30 mm closer to the lower body than the prior
+  `(-1, -42.9)` checkpoint without relaxing the wing-clearance rule.
 - Rigidly drive the **body** at that foot axis.
 - Make the archived body geometry, hidden integral web, pivot rod/shaft, and
   visible feet one continuous printable driven solid. Do not introduce a
   detachable body-to-carrier attachment.
-- Keep the **wing** separate and free on its original round shoulder bearing,
+- Keep the **wing** separate and free on the rebuilt round shoulder bearing at
+  the original shoulder axis,
   retained axially with deliberate no-clamp running clearance.
 - Enlarge the complete visible wing outline uniformly by 8% about the unchanged
   shoulder center without scaling its shaft, boss, or bearing hardware.
 - Make the visible perch an almost end-on circular nub on the rotation axis,
   with two small same-plane circular toe/claw arcs around it. Carry body torque
   through the hidden integral web between the centered shaft and lower body.
+  The active elegant geometry uses a Ø5.0 mm stem, Ø7.6/Ø4.8 mm toe arcs,
+  a Ø10.5 mm hub, a 5.0→6.4 mm tapered web, and a Ø16.5 mm root flange.
   A horizontal bar, long stalk, full axial collars, or straight tabs are not
   the requested geometry.
 - Keep the nub/pivot axially short and prove that the complete integral
@@ -36,11 +39,14 @@ kinematics, current provisional dimensions, renders, and checks.
 
 1. The current wing can fall out when the bayonet key aligns with its insertion
    slot. Remove that failure mode.
-2. Replace the key with a part of the same general axial form, revolved about the
-   pivot axis, with a 2.9 mm thread-engaging center pilot in the receiving wing
-   and a counterbore on the key side. A mating part that the screw merely passes
-   through uses a separate, slightly oversized clearance bore; do not reuse the
-   pilot diameter for both functions.
+2. Remove the active wing key, lug, and body keyway completely. Use a circular
+   Ø7 mm shaft in a circular Ø7.6 mm bore, with a blind Ø2.9 mm
+   thread-engaging center pilot in the receiving wing. Retain it with a
+   separate Ø14 × 2.4 mm circular part having a distinct Ø3.4 mm
+   pass-through, provisional Ø6.4→Ø3.4 × 1.5 mm countersink, and
+   provisional Ø6.2 mm-head / Ø3.0 mm-shank flat-head screw envelope.
+   The retainer bottoms on the extended shaft while preserving a 0.55 mm body
+   gap; it must not clamp the free bearing or transmit servo torque.
 3. Provide enough surrounding geometry for a non-radially-symmetric pocket that
    accepts a separate plastic adapter connected to an SG90 servo horn. In the
    corrected mechanism this drives the body at the foot axis, not the wing.
@@ -49,7 +55,7 @@ kinematics, current provisional dimensions, renders, and checks.
    - screw the servo horn to the SG90;
    - screw the horn to the separate plastic adapter;
    - press-fit the one-orientation adapter into the body-side foot-drive pocket.
-5. The body-drive adapter and the free-wing retainer remain mechanically
+5. The body-drive adapter and the circular free-wing retainer remain mechanically
    independent so the adapter cannot add axial load or friction to the wing,
    including when the wing is slightly tilted.
 

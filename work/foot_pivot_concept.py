@@ -3,7 +3,7 @@
 The archived bird body is fused with the short coaxial pivot rod, hidden drive
 web, circular nub, and two same-plane toe arcs as one continuous printable
 driven solid.  The wing remains a separate free shoulder part.  A stationary
-enclosure bearing, keyed drive cup, one-orientation adapter, horn, and SG90
+enclosure bearing, one-orientation drive cup, adapter, horn, and SG90
 envelope complete the centered drive stack.  All new fit, stop, fastener, and
 load dimensions are visualization assumptions pending hardware measurement
 and a physical print test.
@@ -26,6 +26,15 @@ import numpy as np
 import trimesh as tm
 
 from larger_wing_concept import make_larger_wing
+from round_wing_pivot import (
+    BODY_BORE_DIAMETER,
+    H,
+    WING_PILOT_BACK_Z,
+    WING_PILOT_DIAMETER,
+    WING_PILOT_FRONT_Z,
+    WING_SHAFT_DIAMETER,
+    make_round_bearing_body,
+)
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -37,12 +46,12 @@ OUT.mkdir(parents=True, exist_ok=True)
 class Dims:
     # Archived / measured geometry.
     bird_foot_axis_local_x: float = -1.0
-    previous_bird_foot_axis_local_y: float = -43.0
+    previous_bird_foot_axis_local_y: float = -42.9
     # True perched-foot location: just below the archived body ymin≈-40.05,
     # rather than the earlier arbitrary -28.5 point inside the wing silhouette.
-    # The active point moves 0.10 mm toward the lower body from the prior -43.0
-    # checkpoint while preserving the >=0.50 mm free-wing clearance constraint.
-    bird_foot_axis_local_y: float = -42.9
+    # The active point moves another 0.30 mm toward the lower body from the
+    # prior -42.9 checkpoint while preserving the >=0.50 mm free-wing clearance.
+    bird_foot_axis_local_y: float = -42.6
     archived_wing_axis_local_x: float = -1.27411675
     archived_wing_axis_local_y: float = 4.68323994
     # The entire bird is translated so the foot axis lands exactly at the
@@ -52,8 +61,12 @@ class Dims:
     shaft_diameter: float = 7.0
     bearing_bore_diameter: float = 7.6
     free_wing_axial_gap: float = 0.55
-    free_wing_retainer_diameter: float = 12.0
-    free_wing_retainer_thickness: float = 1.6
+    free_wing_retainer_diameter: float = 14.0
+    free_wing_retainer_thickness: float = 2.4
+    free_wing_countersink_diameter: float = 6.4
+    free_wing_countersink_depth: float = 1.5
+    free_wing_screw_head_diameter: float = 6.2
+    free_wing_screw_shank_diameter: float = 3.0
 
     # User-directed fastener convention.
     receiving_pilot_diameter: float = 2.9
@@ -69,29 +82,30 @@ class Dims:
     foot_stick_axial_length: float = 1.0
     foot_stick_diameter: float = 5.0
     foot_stick_front_z: float = 18.15
-    foot_stem_diameter: float = 5.6
+    foot_stem_diameter: float = 5.0
     foot_stem_back_z: float = 0.6
     foot_stem_front_setback: float = 0.8
     minimum_free_wing_clearance: float = 0.5
-    foot_collar_outer_diameter: float = 8.0
-    foot_collar_inner_diameter: float = 5.4
+    foot_collar_outer_diameter: float = 7.6
+    foot_collar_inner_diameter: float = 4.8
     foot_collar_axial_width: float = 1.0
     foot_toe_back_z: float = 17.15
     right_toe_start_degrees: float = 25.0
     right_toe_end_degrees: float = 80.0
     left_toe_start_degrees: float = 100.0
     left_toe_end_degrees: float = 155.0
-    hidden_hub_x: float = 14.0
-    hidden_hub_y: float = 10.0
+    hidden_hub_diameter: float = 10.5
     # At the true foot axis the archived body's lowest point is offset from
     # center.  A thin hidden diagonal web creates a continuous material path
     # from the centered drive core into the lower body behind the free wing.
     integral_web_anchor_x: float = 5.5
     integral_web_anchor_y: float = 7.5
-    integral_web_width: float = 6.0
+    integral_web_axis_width: float = 5.0
+    integral_web_body_width: float = 6.4
+    integral_web_edge_radius: float = 0.55
     integral_web_z: float = 0.0
     integral_web_thickness: float = 1.8
-    root_flange_diameter: float = 18.0
+    root_flange_diameter: float = 16.5
     root_flange_thickness: float = 1.5
 
     # Provisional bearing / drive stack.
@@ -101,10 +115,10 @@ class Dims:
     bearing_mount_flange_thickness: float = 1.8
     bearing_to_flange_axial_gap: float = 0.20
     cup_to_bearing_gap: float = 0.20
-    shaft_key_diameter: float = 6.8
-    shaft_key_flat_x: float = 2.2
-    shaft_key_clearance: float = 0.15
-    shaft_key_engagement: float = 1.0
+    drive_profile_diameter: float = 6.8
+    drive_profile_flat_x: float = 2.2
+    drive_profile_clearance: float = 0.15
+    drive_profile_engagement: float = 1.0
     drive_cup_diameter: float = 14.0
     drive_cup_thickness: float = 4.4
     counterbore_diameter: float = 5.8
@@ -239,7 +253,24 @@ def annular_sector(
         )
         for angle in inner_angles
     )
-    return at_axis(z).polyline(points).close().extrude(height)
+    sector = at_axis(z).polyline(points).close().extrude(height)
+    # Round each claw tip with a true circular cap instead of leaving a square
+    # radial cut at the sampled sector ends.
+    mid_radius = (outer_radius + inner_radius) / 2
+    cap_radius = (outer_radius - inner_radius) / 2
+    for angle in (start_degrees, end_degrees):
+        radians = math.radians(angle)
+        cap = (
+            at_point(
+                D.foot_axis_x + mid_radius * math.cos(radians),
+                D.foot_axis_y + mid_radius * math.sin(radians),
+                z,
+            )
+            .circle(cap_radius)
+            .extrude(height)
+        )
+        sector = sector.union(cap)
+    return sector
 
 
 def make_body_drive_receiving_pilot() -> cq.Workplane:
@@ -249,64 +280,83 @@ def make_body_drive_receiving_pilot() -> cq.Workplane:
     bearing_back = bearing_front - D.bearing_length
     cup_front = bearing_back - D.cup_to_bearing_gap
     return (
-        at_axis(cup_front - D.shaft_key_engagement - 0.2)
+        at_axis(cup_front - D.drive_profile_engagement - 0.2)
         .circle(D.receiving_pilot_diameter / 2)
-        .extrude(D.bearing_length + D.shaft_key_engagement + D.root_flange_thickness + 3.4)
+        .extrude(D.bearing_length + D.drive_profile_engagement + D.root_flange_thickness + 3.4)
     )
 
 
 def make_integral_drive_core() -> cq.Workplane:
     """Construction core fused into the bird body; never a separate print."""
 
-    # The shaft runs in the stationary 7.6 mm bore.  Its rear D stub transmits
-    # torque geometrically; the axial screw only retains the cup.
+    # The shaft runs in the stationary 7.6 mm bore.  Its one-orientation rear
+    # profile transmits torque geometrically; the axial screw only retains cup.
     bearing_front = -1.8
     bearing_back = bearing_front - D.bearing_length
     shaft_back = bearing_back - 0.05
     shaft_front = -1.45
     shaft = at_axis(shaft_back).circle(D.shaft_diameter / 2).extrude(shaft_front - shaft_back)
     cup_front = bearing_back - D.cup_to_bearing_gap
-    key = d_prism(
-        D.shaft_key_diameter,
-        D.shaft_key_flat_x,
-        cup_front - D.shaft_key_engagement,
-        D.shaft_key_engagement + D.cup_to_bearing_gap + 0.05,
+    servo_coupling = d_prism(
+        D.drive_profile_diameter,
+        D.drive_profile_flat_x,
+        cup_front - D.drive_profile_engagement,
+        D.drive_profile_engagement + D.cup_to_bearing_gap + 0.05,
     )
 
     flange_front = -D.bearing_to_flange_axial_gap
     flange_back = flange_front - D.root_flange_thickness
     flange = at_axis(flange_back).circle(D.root_flange_diameter / 2).extrude(D.root_flange_thickness)
-    hub = rounded_box_xy(
-        D.hidden_hub_x,
-        D.hidden_hub_y,
-        1.8,
-        center=(D.foot_axis_x, D.foot_axis_y),
-        z=-0.75,
-        radius=2.0,
+    hub = (
+        at_axis(-0.75)
+        .circle(D.hidden_hub_diameter / 2)
+        .extrude(1.8)
+        .edges("%CIRCLE")
+        .chamfer(0.22)
     )
     bridge_length = math.hypot(D.integral_web_anchor_x, D.integral_web_anchor_y)
-    bridge_angle = math.degrees(
-        math.atan2(D.integral_web_anchor_y, D.integral_web_anchor_x)
-    )
+    if bridge_length <= 0:
+        raise AssertionError("integral web anchor must be away from the axis")
+    ux = D.integral_web_anchor_x / bridge_length
+    uy = D.integral_web_anchor_y / bridge_length
+    nx, ny = -uy, ux
+    axis_half_width = D.integral_web_axis_width / 2
+    body_half_width = D.integral_web_body_width / 2
+    web_points = [
+        (-nx * axis_half_width, -ny * axis_half_width),
+        (
+            D.integral_web_anchor_x - nx * body_half_width,
+            D.integral_web_anchor_y - ny * body_half_width,
+        ),
+        (
+            D.integral_web_anchor_x + nx * body_half_width,
+            D.integral_web_anchor_y + ny * body_half_width,
+        ),
+        (nx * axis_half_width, ny * axis_half_width),
+    ]
     bridge_bar = (
         cq.Workplane("XY", origin=(0, 0, D.integral_web_z))
-        .rect(bridge_length, D.integral_web_width)
+        .polyline(web_points)
+        .close()
         .extrude(D.integral_web_thickness)
-        .rotate((0, 0, D.integral_web_z), (0, 0, D.integral_web_z + 1), bridge_angle)
-        .translate((D.integral_web_anchor_x / 2, D.integral_web_anchor_y / 2, 0))
+        .edges("|Z")
+        .fillet(D.integral_web_edge_radius)
     )
-    bridge_ends = (
+    axis_end = (
         at_axis(D.integral_web_z)
-        .pushPoints(
-            [
-                (0.0, 0.0),
-                (D.integral_web_anchor_x, D.integral_web_anchor_y),
-            ]
-        )
-        .circle(D.integral_web_width / 2)
+        .circle(D.integral_web_axis_width / 2)
         .extrude(D.integral_web_thickness)
     )
-    integral_web = bridge_bar.union(bridge_ends)
+    body_end = (
+        at_point(
+            D.integral_web_anchor_x,
+            D.integral_web_anchor_y,
+            D.integral_web_z,
+        )
+        .circle(D.integral_web_body_width / 2)
+        .extrude(D.integral_web_thickness)
+    )
+    integral_web = bridge_bar.union(axis_end).union(body_end)
 
     # A hidden round stem carries the body load directly back to the hub while
     # keeping every foot feature concentric with the drive axis.  It overlaps
@@ -358,7 +408,7 @@ def make_integral_drive_core() -> cq.Workplane:
 
     drive_core = (
         shaft
-        .union(key)
+        .union(servo_coupling)
         .union(flange)
         .union(hub)
         .union(integral_web)
@@ -459,11 +509,11 @@ def make_drive_cup() -> cq.Workplane:
     cup = at_axis(p["cup_back"]).circle(D.drive_cup_diameter / 2).extrude(D.drive_cup_thickness)
 
     # Slightly enlarged D socket: 0.15 mm nominal radial/profile clearance.
-    key_socket = d_prism(
-        D.shaft_key_diameter + 2 * D.shaft_key_clearance,
-        D.shaft_key_flat_x + D.shaft_key_clearance,
-        p["cup_front"] - D.shaft_key_engagement - 0.05,
-        D.shaft_key_engagement + 0.15,
+    drive_socket = d_prism(
+        D.drive_profile_diameter + 2 * D.drive_profile_clearance,
+        D.drive_profile_flat_x + D.drive_profile_clearance,
+        p["cup_front"] - D.drive_profile_engagement - 0.05,
+        D.drive_profile_engagement + 0.15,
     )
     pass_through = (
         at_axis(p["cup_back"] - 0.1)
@@ -482,7 +532,7 @@ def make_drive_cup() -> cq.Workplane:
         p["cup_back"] - 0.1,
         D.adapter_engagement + D.adapter_nose_gap + 0.1,
     )
-    return cup.cut(key_socket.union(pass_through).union(counterbore).union(adapter_pocket))
+    return cup.cut(drive_socket.union(pass_through).union(counterbore).union(adapter_pocket))
 
 
 def make_adapter() -> cq.Workplane:
@@ -575,40 +625,53 @@ def make_retainer_screw() -> cq.Workplane:
 
 
 def make_free_wing_retainer() -> cq.Workplane:
-    """Round axial retainer for the free wing; deliberately no torque key."""
+    """Enlarged round retainer with a flush countersink; never a torque key."""
 
     x, y = SHOULDER_NEUTRAL[:2]
     front = -D.free_wing_axial_gap
     back = front - D.free_wing_retainer_thickness
-    return (
+    retainer = (
         at_point(x, y, back)
         .circle(D.free_wing_retainer_diameter / 2)
-        .circle(D.screw_clearance_diameter / 2)
         .extrude(D.free_wing_retainer_thickness)
+        .edges("%CIRCLE")
+        .chamfer(0.18)
     )
+    pass_through = (
+        at_point(x, y, back - 0.1)
+        .circle(D.screw_clearance_diameter / 2)
+        .extrude(D.free_wing_retainer_thickness + 0.2)
+    )
+    countersink = (
+        at_point(x, y, back - 0.05)
+        .circle(D.free_wing_countersink_diameter / 2)
+        .workplane(offset=D.free_wing_countersink_depth + 0.05)
+        .circle(D.screw_clearance_diameter / 2)
+        .loft(combine=True)
+    )
+    return retainer.cut(pass_through.union(countersink))
 
 
 def make_free_wing_screw() -> cq.Workplane:
-    """Hardware envelope: passes the round retainer and enters a Ø2.9 pilot."""
+    """Provisional flat-head screw, flush in the round retainer countersink."""
 
     x, y = SHOULDER_NEUTRAL[:2]
     retainer_back = -D.free_wing_axial_gap - D.free_wing_retainer_thickness
-    head = at_point(x, y, retainer_back - 1.5).circle(2.75).extrude(1.55)
-    shaft = at_point(x, y, retainer_back).circle(1.45).extrude(13.2)
+    head = (
+        at_point(x, y, retainer_back)
+        .circle(D.free_wing_screw_head_diameter / 2)
+        .workplane(offset=D.free_wing_countersink_depth)
+        .circle(D.free_wing_screw_shank_diameter / 2)
+        .loft(combine=True)
+    )
+    shaft_back = retainer_back + D.free_wing_countersink_depth - 0.05
+    shaft_front = WING_PILOT_FRONT_Z - 0.5
+    shaft = (
+        at_point(x, y, shaft_back)
+        .circle(D.free_wing_screw_shank_diameter / 2)
+        .extrude(shaft_front - shaft_back)
+    )
     return head.union(shaft)
-
-
-def make_shoulder_body_bearing_proxy() -> cq.Workplane:
-    x, y = SHOULDER_NEUTRAL[:2]
-    return at_point(x, y, 0.0).circle(7.5).circle(D.bearing_bore_diameter / 2).extrude(11.2)
-
-
-def make_shoulder_wing_shaft_proxy() -> cq.Workplane:
-    x, y = SHOULDER_NEUTRAL[:2]
-    shaft = at_point(x, y, 0.45).circle(D.shaft_diameter / 2).extrude(11.0)
-    boss = at_point(x, y, 11.2).circle(9.55).extrude(0.82)
-    pilot = at_point(x, y, -2.5).circle(D.receiving_pilot_diameter / 2).extrude(15.0)
-    return shaft.union(boss).cut(pilot)
 
 
 def solid(part: cq.Workplane | cq.Shape) -> cq.Shape:
@@ -638,18 +701,18 @@ def load_mesh(path: Path) -> tm.Trimesh:
 
 
 def load_archived_components() -> dict[str, object]:
-    """Inverse the archived print-layout transforms on body.stl and wing.stl.
-
-    ``work/body.stl`` and ``work/wing.stl`` are print-layout exports.  The
-    retained parametric source supplies the exact pre-layout bounding boxes so
-    these two independent meshes can be returned to common assembly coordinates
-    without using the combined folded mesh for kinematics.
-    """
+    """Load the archived reference wing and the active circular-bore body."""
 
     from pivot import model as archived_model
 
-    body_shape_local, wing_shape_local = archived_model()
-    body_mesh = load_mesh(ROOT / "work" / "body.stl")
+    archived_body_shape_local, wing_shape_local = archived_model()
+    body_shape_local = make_round_bearing_body(archived_body_shape_local)
+    body_mesh = cq_mesh(body_shape_local, tolerance=0.04)
+    body_mesh.process(validate=True)
+    if not body_mesh.is_watertight or not body_mesh.is_volume or body_mesh.body_count != 1:
+        raise AssertionError(
+            ("active round-bore body mesh", body_mesh.is_watertight, body_mesh.is_volume, body_mesh.body_count)
+        )
     wing_mesh = load_mesh(ROOT / "work" / "wing.stl")
 
     body_box = body_shape_local.BoundingBox()
@@ -661,8 +724,6 @@ def load_archived_components() -> dict[str, object]:
         ),
         dtype=float,
     )
-    body_mesh.apply_translation(-body_layout_translation)
-
     wing_rotated_shape = wing_shape_local.rotate((0, 0, 0), (0, 1, 0), 180)
     wing_rotated_box = wing_rotated_shape.BoundingBox()
     wing_layout_translation = np.asarray(
@@ -680,6 +741,8 @@ def load_archived_components() -> dict[str, object]:
     wing_mesh.apply_translation(BIRD_SHIFT)
     body_shape = body_shape_local.translate(tuple(BIRD_SHIFT))
     wing_shape = wing_shape_local.translate(tuple(BIRD_SHIFT))
+    historical_body_shape = archived_body_shape_local.translate(tuple(BIRD_SHIFT))
+    historical_wing_shape = wing_shape_local.translate(tuple(BIRD_SHIFT))
 
     # Confirm that inverse-layout meshes match the aligned source envelopes.
     for name, mesh, shape in (
@@ -699,6 +762,10 @@ def load_archived_components() -> dict[str, object]:
         "wing_mesh": wing_mesh,
         "body_shape": body_shape,
         "wing_shape": wing_shape,
+        # These untouched BReps are retained only for the explicit
+        # superseded-versus-active shoulder comparison render.
+        "historical_body_shape": historical_body_shape,
+        "historical_wing_shape": historical_wing_shape,
         "wing_source_label": "archived free wing",
         "body_layout_translation": body_layout_translation,
         "wing_layout_translation": wing_layout_translation,
@@ -1081,7 +1148,7 @@ def render_assembled(
             f"+ two Ø{D.foot_collar_outer_diameter:g} same-plane toe arcs are coaxial*"
         ),
         "3  BODY + pivot rod + feet are ONE continuous printed SG90-driven solid",
-        "4  WING is separate and free on the original round Ø7 / Ø7.6 bearing",
+        "4  WING is separate and free on the active round Ø7 / Ø7.6 bearing",
         "5  round wing retainer leaves 0.55 mm no-clamp axial gap*",
         "6  base center = bearing = body drive = servo shaft = circular-nub center",
     ]
@@ -1210,6 +1277,7 @@ def render_feet_on_bird(
     previous_shift_y = -D.previous_bird_foot_axis_local_y
     active_shift_y = float(BIRD_SHIFT[1])
     body_move = previous_shift_y - active_shift_y
+    closer_move = D.bird_foot_axis_local_y - D.previous_bird_foot_axis_local_y
     before_body = translated(body, (0.0, body_move, 0.0))
     before_wing = translated(wing, (0.0, body_move, 0.0))
     nub_top = D.foot_stick_diameter / 2
@@ -1237,7 +1305,7 @@ def render_feet_on_bird(
             previous_gap,
         ),
         (
-            f"0.10 mm CLOSER\nlocal foot y={D.bird_foot_axis_local_y:.1f} mm",
+            f"{closer_move:.2f} mm CLOSER\nlocal foot y={D.bird_foot_axis_local_y:.1f} mm",
             body,
             wing,
             90,
@@ -1318,7 +1386,7 @@ def render_feet_on_bird(
     fig.text(
         0.026,
         0.955,
-        "FEET IN BODY CONTEXT — PIVOT MOVED 0.10 mm CLOSER",
+        f"FEET IN BODY CONTEXT — PIVOT MOVED {closer_move:.2f} mm CLOSER",
         fontsize=20,
         weight="bold",
         color="#17333B",
@@ -1326,7 +1394,7 @@ def render_feet_on_bird(
     fig.text(
         0.026,
         0.918,
-        "True-scale comparison. The Ø5 × 1 mm nub and two same-plane toe arcs remain concentric with the base/servo axis.",
+        "True-scale comparison. Slimmer rounded toe arcs and a tapered hidden web keep the Ø5 nub concentric with the base/servo axis.",
         fontsize=10.5,
         color="#52646A",
     )
@@ -1450,7 +1518,7 @@ def render_section(
         linestyle="--",
         linewidth=1.4,
     )
-    ax.text2D(0.5, 0.98, "BODY DRIVE — KEYED", transform=ax.transAxes, ha="center", va="top", fontsize=12, weight="bold", color="#17333B")
+    ax.text2D(0.5, 0.98, "BODY DRIVE — ONE-ORIENTATION", transform=ax.transAxes, ha="center", va="top", fontsize=12, weight="bold", color="#17333B")
 
     shoulder = fig.add_axes([0.33, 0.19, 0.27, 0.58], projection="3d", facecolor="#F5F3EE")
     shoulder.set_proj_type("ortho")
@@ -1461,8 +1529,10 @@ def render_section(
     shoulder.view_init(elev=0, azim=-90)
     shoulder.set_axis_off()
     for name, color, opacity in [
-        ("shoulder_body_bearing", COLORS["body"], 0.82),
-        ("shoulder_wing_shaft", COLORS["wing"], 1.0),
+        # Use the actual active exported BReps here.  The earlier concept used
+        # clean proxies that could conceal the archived lug/keyway.
+        ("shoulder_body_actual", COLORS["body"], 0.82),
+        ("shoulder_wing_actual", COLORS["wing"], 1.0),
         ("free_wing_retainer", COLORS["metal"], 1.0),
         ("free_wing_screw", COLORS["metal"], 1.0),
     ]:
@@ -1494,11 +1564,11 @@ def render_section(
             f"wing front z{float(clearance['wing-zmax']):.2f}; axial gap "
             f"{D.foot_toe_back_z - float(clearance['wing-zmax']):.2f} mm"
         ),
-        "Foot D-key carries servo torque; Ø2.9 pilot receives retention screw",
+        "Non-round servo profile carries torque; Ø2.9 pilot receives retention screw",
         "Foot drive cup uses separate Ø3.4 pass-through + Ø5.8 counterbore*",
         "WING FREE",
-        "Original round Ø7 shaft / Ø7.6 body bore; deliberately no D-key",
-        "Round retainer + screw travel with wing and leave 0.55 mm axial gap*",
+        "ACTUAL round Ø7 shaft / Ø7.6 body bore; NO KEY AT WING",
+        "Ø14 countersunk retainer + flat-head screw leave 0.55 mm body gap*",
         "Wing bearing is not clamped and receives no servo torque",
     ]
     for index, note in enumerate(notes):
@@ -1512,6 +1582,135 @@ def render_section(
             bbox={"boxstyle": "round,pad=0.28", "facecolor": "white", "alpha": 0.91, "edgecolor": "#C9D0D0"},
         )
     fig.text(0.026, 0.10, "* PROVISIONAL — printed fits require a material/orientation-specific coupon", fontsize=10, color="#A13C32")
+    fig.savefig(path, dpi=150, facecolor=fig.get_facecolor())
+    plt.close(fig)
+
+
+def render_wing_pivot_countersunk_retainer(
+    parts: dict[str, cq.Workplane | cq.Shape],
+    archived: dict[str, object],
+    path: Path,
+) -> None:
+    """Compare the actual archived key with the actual round active joint."""
+
+    historical_body = archived.get("historical_body_shape")
+    historical_wing = archived.get("historical_wing_shape")
+    active_body = archived.get("body_shape")
+    active_wing = archived.get("wing_shape")
+    if not all(
+        isinstance(shape, cq.Shape)
+        for shape in (historical_body, historical_wing, active_body, active_wing)
+    ):
+        raise TypeError("shoulder comparison requires actual archived and active BReps")
+    assert isinstance(historical_body, cq.Shape)
+    assert isinstance(historical_wing, cq.Shape)
+    assert isinstance(active_body, cq.Shape)
+    assert isinstance(active_wing, cq.Shape)
+
+    x, y = SHOULDER_NEUTRAL[:2]
+    crop = at_point(x, y, -3.4).circle(12.0).extrude(H + 7.0).val()
+    old_body_crop = historical_body.intersect(crop)
+    old_wing_crop = historical_wing.intersect(crop)
+    active_body_crop = active_body.intersect(crop)
+    active_wing_crop = active_wing.intersect(crop)
+
+    # Isolate the actual old lug material outside a Ø7 round shaft, before the
+    # boss begins. This comes directly from the archived wing BRep.
+    old_lug_zone = at_point(x, y, 0.40).circle(8.0).extrude(3.25).val()
+    round_core = (
+        at_point(x, y, 0.35)
+        .circle(WING_SHAFT_DIAMETER / 2)
+        .extrude(3.40)
+        .val()
+    )
+    removed_lug = historical_wing.intersect(old_lug_zone).cut(round_core).clean()
+    if removed_lug.Volume() <= 1.0:
+        raise AssertionError(("archived lug highlight", removed_lug.Volume()))
+
+    retainer = solid(parts["free_wing_retainer"])
+    screw = solid(parts["free_wing_screw"])
+    fig = plt.figure(figsize=(16, 8.6), dpi=150, facecolor="#F5F3EE")
+
+    def setup(ax, *, section: bool) -> None:
+        ax.set_proj_type("ortho")
+        ax.set_xlim(x - 11.5, x + 11.5)
+        ax.set_ylim(y - (0.1 if section else 10.0), y + 10.0)
+        ax.set_zlim(-10.0, 15.5)
+        ax.set_box_aspect((23, 10 if section else 20, 25.5))
+        ax.view_init(elev=0 if section else 19, azim=-90 if section else -55)
+        ax.set_axis_off()
+
+    # Superseded actual archived geometry, exploded rearward to expose its lug.
+    old_ax = fig.add_axes([0.015, 0.17, 0.31, 0.69], projection="3d", facecolor="#F5F3EE")
+    setup(old_ax, section=False)
+    old_shift = (0.0, 0.0, -4.8)
+    add_mesh(old_ax, cq_mesh(half_section(old_body_crop, y)), "#D5C9AA", 0.72)
+    add_mesh(old_ax, cq_mesh(old_wing_crop.translate(old_shift)), "#CF9E19", 0.82)
+    add_mesh(old_ax, cq_mesh(removed_lug.translate(old_shift)), "#C83D37", 1.0)
+    old_ax.plot([x, x], [y, y], [-9, 15], color=COLORS["axis"], linestyle="--", linewidth=1.1)
+    old_ax.text2D(0.5, 0.98, "SUPERSEDED — KEYED BAYONET", transform=old_ax.transAxes, ha="center", va="top", fontsize=12.5, weight="bold", color="#8C2F2A")
+    old_ax.text2D(0.5, 0.03, "actual archived lug shown red\nwing pulled rearward for inspection", transform=old_ax.transAxes, ha="center", fontsize=9.0, color="#6E4038")
+
+    # Active actual geometry, exploded only along its common axis.
+    new_ax = fig.add_axes([0.335, 0.17, 0.31, 0.69], projection="3d", facecolor="#F5F3EE")
+    setup(new_ax, section=False)
+    add_mesh(new_ax, cq_mesh(half_section(active_body_crop, y)), COLORS["body"], 0.76)
+    add_mesh(new_ax, cq_mesh(active_wing_crop), COLORS["wing"], 0.96)
+    add_mesh(new_ax, cq_mesh(retainer.translate((0, 0, -4.0))), COLORS["metal"], 1.0)
+    add_mesh(new_ax, cq_mesh(screw.translate((0, 0, -7.4))), "#747B83", 1.0)
+    new_ax.plot([x, x], [y, y], [-9, 15], color=COLORS["axis"], linestyle="--", linewidth=1.1)
+    new_ax.text2D(0.5, 0.98, "ACTIVE — ROUND / SCREW RETAINED", transform=new_ax.transAxes, ha="center", va="top", fontsize=12.5, weight="bold", color="#17333B")
+    new_ax.text2D(0.5, 0.03, "actual round shaft + circular retainer\nretainer and screw exploded rearward", transform=new_ax.transAxes, ha="center", fontsize=9.0, color="#40545A")
+
+    # True assembled axial section through the active exported parts.
+    section_ax = fig.add_axes([0.655, 0.17, 0.33, 0.69], projection="3d", facecolor="#F5F3EE")
+    setup(section_ax, section=True)
+    for shape, color, opacity in (
+        (active_body_crop, COLORS["body"], 0.80),
+        (active_wing_crop, COLORS["wing"], 1.0),
+        (retainer, COLORS["metal"], 1.0),
+        (screw, "#747B83", 1.0),
+    ):
+        clipped = half_section(shape, y)
+        if clipped.Volume() > 1e-6:
+            add_mesh(section_ax, cq_mesh(clipped), color, opacity)
+    section_ax.plot([x, x], [y, y], [-9, 15], color=COLORS["axis"], linestyle="--", linewidth=1.1)
+    section_ax.text2D(0.5, 0.98, "ACTIVE ASSEMBLED SECTION", transform=section_ax.transAxes, ha="center", va="top", fontsize=12.5, weight="bold", color="#17333B")
+    section_ax.text2D(
+        0.5,
+        0.025,
+        "Ø7 shaft / Ø7.6 bore · Ø2.9 pilot\nØ14 retainer · Ø3.4 pass · Ø6.4 countersink*",
+        transform=section_ax.transAxes,
+        ha="center",
+        fontsize=8.8,
+        color="#40545A",
+    )
+
+    fig.text(0.025, 0.955, "WING PIVOT — KEY REMOVED, COUNTERSUNK RETENTION ADDED", fontsize=20, weight="bold", color="#17333B")
+    fig.text(
+        0.025,
+        0.918,
+        "Geometry-derived comparison of the actual archived joint and active exports. The wing remains a separate free bearing part.",
+        fontsize=10.5,
+        color="#52646A",
+    )
+    fig.text(
+        0.5,
+        0.075,
+        "NO KEY AT WING · flat-head screw Ø6.2 head / Ø3.0 shank* · retainer bottoms on shaft · 0.55 mm body gap",
+        ha="center",
+        fontsize=10.5,
+        weight="bold",
+        color="#A13C32",
+    )
+    fig.text(
+        0.5,
+        0.035,
+        "* PROVISIONAL — final countersink angle, screw standard, thread formation, and printed fit require measured hardware + coupon",
+        ha="center",
+        fontsize=9.3,
+        color="#6B5550",
+    )
     fig.savefig(path, dpi=150, facecolor=fig.get_facecolor())
     plt.close(fig)
 
@@ -1550,7 +1749,7 @@ def render_exploded(
         "2  BODY DRIVEN: body + web + pivot rod + feet are ONE printed solid",
         "3  integral ultra-thin round nub + two circular toe arcs / Ø7 drive shaft",
         "4  stationary base-center bearing and root support",
-        "5  D-keyed body drive cup with Ø3.4 clearance + counterbore",
+        "5  one-orientation body drive cup with Ø3.4 clearance + counterbore",
         "6  one-orientation foot adapter + SG90 horn",
         "7  SG90 output / all foot-drive centers exactly at base center",
     ]
@@ -1635,7 +1834,7 @@ def render_integral_body_proof(
     section.text2D(
         0.5,
         0.03,
-        "yellow body/web/Ø7 shaft = one solid\nD-key engages separate cup · Ø2.9 pilot stays in body/rod",
+        "yellow body/web/Ø7 shaft = one solid\none-orientation profile engages cup · Ø2.9 pilot stays in body/rod",
         transform=section.transAxes,
         ha="center",
         fontsize=9,
@@ -1816,16 +2015,16 @@ def validate_and_export(
         raise AssertionError((right_toe_span, left_toe_span, toe_angular_gap))
     rod_projection = D.foot_stick_front_z - wing_box.zmax
     rod_aspect = D.foot_stick_axial_length / D.foot_stick_diameter
-    rod_to_collar_radial_gap = (
-        D.foot_collar_inner_diameter - D.foot_stick_diameter
+    rod_to_collar_radial_overlap = (
+        D.foot_stick_diameter - D.foot_collar_inner_diameter
     ) / 2
     toe_front = D.foot_toe_back_z + D.foot_collar_axial_width
     if not 0 < rod_projection <= 1.6 + 1e-9:
         raise AssertionError(("rod projection", rod_projection))
     if rod_aspect >= 1.0:
         raise AssertionError(("rod must read as an end-on circle", rod_aspect))
-    if rod_to_collar_radial_gap <= 0:
-        raise AssertionError(("rod/collar radial gap", rod_to_collar_radial_gap))
+    if rod_to_collar_radial_overlap <= 0:
+        raise AssertionError(("rod/collar radial overlap", rod_to_collar_radial_overlap))
     if abs(D.foot_stick_front_z - toe_front) > 1e-9:
         raise AssertionError(("nub and toe arcs must share one front plane", toe_front))
     visible_axial_gap = D.foot_toe_back_z - wing_box.zmax
@@ -1891,6 +2090,61 @@ def validate_and_export(
     if abs(measured_no_clamp_gap - D.free_wing_axial_gap) > 1e-5:
         raise AssertionError(measured_no_clamp_gap)
 
+    # Validate the actual exported wing joint, retainer, and screw envelope.
+    # These checks deliberately avoid the clean shoulder proxies used by an
+    # earlier render so a hidden lug or keyway cannot pass validation.
+    free_retainer = solid(parts["free_wing_retainer"])
+    free_screw = solid(parts["free_wing_screw"])
+    retainer_body_overlap = float(free_retainer.intersect(archived_body_shape).Volume())
+    retainer_body_distance = float(free_retainer.distance(archived_body_shape))
+    retainer_wing_distance = float(free_retainer.distance(wing_shape))
+    retainer_screw_overlap = float(free_retainer.intersect(free_screw).Volume())
+    screw_wing_thread_interference = float(free_screw.intersect(wing_shape).Volume())
+    retainer_box = free_retainer.BoundingBox()
+    screw_box = free_screw.BoundingBox()
+    # The retainer's outer-edge chamfer can move its mathematical bounding-box
+    # minimum by a few microns, so compare the screw head against the authored
+    # rear-face datum rather than that incidental extremum.
+    retainer_back_datum = -D.free_wing_axial_gap - D.free_wing_retainer_thickness
+    screw_head_flush_error = abs(retainer_back_datum - screw_box.zmin)
+    if retainer_body_overlap > 1e-6:
+        raise AssertionError(("free-wing retainer/body overlap", retainer_body_overlap))
+    if abs(retainer_body_distance - D.free_wing_axial_gap) > 1e-5:
+        raise AssertionError(("free-wing retainer/body distance", retainer_body_distance))
+    if retainer_wing_distance > 1e-6:
+        raise AssertionError(("retainer must bottom on wing shaft", retainer_wing_distance))
+    if retainer_screw_overlap > 1e-6:
+        raise AssertionError(("flat-head screw/retainer interference", retainer_screw_overlap))
+    if screw_head_flush_error > 1e-5:
+        raise AssertionError(("flat-head screw flush error", screw_head_flush_error))
+    if screw_wing_thread_interference <= 0:
+        raise AssertionError("undersized wing pilot must engage the screw envelope")
+
+    shoulder_x, shoulder_y = SHOULDER_NEUTRAL[:2]
+    wing_pilot_probe = (
+        at_point(shoulder_x, shoulder_y, WING_PILOT_BACK_Z)
+        .circle(WING_PILOT_DIAMETER / 2)
+        .extrude(WING_PILOT_FRONT_Z - WING_PILOT_BACK_Z)
+        .val()
+    )
+    body_bore_probe = (
+        at_point(shoulder_x, shoulder_y, -0.5)
+        .circle(BODY_BORE_DIAMETER / 2)
+        .extrude(H + 1.0)
+        .val()
+    )
+    wing_pilot_refill = float(wing_shape.intersect(wing_pilot_probe).Volume())
+    body_bore_refill = float(archived_body_shape.intersect(body_bore_probe).Volume())
+    if wing_pilot_refill > 1e-6 or body_bore_refill > 1e-6:
+        raise AssertionError(("round shoulder openings", wing_pilot_refill, body_bore_refill))
+
+    historical_body_shape = archived.get("historical_body_shape")
+    if not isinstance(historical_body_shape, cq.Shape):
+        raise TypeError("historical body shape")
+    restored_keyway_volume = float(archived_body_shape.cut(historical_body_shape).Volume())
+    if restored_keyway_volume <= 1.0:
+        raise AssertionError(("former body keyway not restored", restored_keyway_volume))
+
     total_volume = float(integral_body_mesh.volume + wing_mesh.volume)
     bird_com = (
         np.asarray(integral_body_mesh.center_mass) * integral_body_mesh.volume
@@ -1903,11 +2157,11 @@ def validate_and_export(
     assembly = cq.Assembly(name="Canary circular-foot pivot concept")
     assembly.add(integral_body_shape, name="BODY + PIVOT DRIVEN - one continuous printed solid", color=cq.Color(1.0, 0.80, 0.03))
     assembly.add(wing_shape, name=f"WING FREE - {wing_source_label}", color=cq.Color(0.93, 0.60, 0.03))
-    assembly.add(solid(parts["free_wing_retainer"]), name="Round free-wing retainer - no key", color=cq.Color(0.66, 0.68, 0.72))
-    assembly.add(solid(parts["free_wing_screw"]), name="Free-wing retention screw envelope", color=cq.Color(0.58, 0.60, 0.64))
+    assembly.add(solid(parts["free_wing_retainer"]), name="Enlarged circular free-wing retainer with countersink", color=cq.Color(0.66, 0.68, 0.72))
+    assembly.add(solid(parts["free_wing_screw"]), name="Flush flat-head free-wing screw envelope", color=cq.Color(0.58, 0.60, 0.64))
     assembly.add(bearing, name="Stationary enclosure bearing", color=cq.Color(0.77, 0.79, 0.76))
     assembly.add(solid(parts["deck"]), name="Enclosure top proxy", color=cq.Color(0.80, 0.81, 0.78, 0.25))
-    assembly.add(cup, name="D-keyed screw-retained drive cup", color=cq.Color(0.88, 0.29, 0.13))
+    assembly.add(cup, name="One-orientation screw-retained drive cup", color=cq.Color(0.88, 0.29, 0.13))
     assembly.add(adapter, name="One-orientation adapter", color=cq.Color(0.02, 0.56, 0.53))
     assembly.add(horn, name="SG90 horn proxy", color=cq.Color(0.05, 0.29, 0.62))
     assembly.add(solid(parts["servo"]), name="SG90 sourced envelope", color=cq.Color(0.08, 0.43, 0.65))
@@ -1921,7 +2175,7 @@ def validate_and_export(
     report.extend(
         [
             f"- STEP re-import: valid={imported.isValid()}, solids={len(imported.Solids())}",
-            f"- Archived body.stl inverse-aligned before union: watertight={archived_body_mesh.is_watertight}, bodies={archived_body_mesh.body_count}, extents={archived_body_mesh.extents[0]:.3f} × {archived_body_mesh.extents[1]:.3f} × {archived_body_mesh.extents[2]:.3f} mm",
+            f"- Active circular-bore body BRep mesh before union: watertight={archived_body_mesh.is_watertight}, bodies={archived_body_mesh.body_count}, extents={archived_body_mesh.extents[0]:.3f} × {archived_body_mesh.extents[1]:.3f} × {archived_body_mesh.extents[2]:.3f} mm",
             f"- Integral body/pivot mesh: watertight={integral_body_mesh.is_watertight}, bodies={integral_body_mesh.body_count}, extents={integral_body_mesh.extents[0]:.3f} × {integral_body_mesh.extents[1]:.3f} × {integral_body_mesh.extents[2]:.3f} mm",
             f"- {wing_source_label}: watertight={wing_mesh.is_watertight}, bodies={wing_mesh.body_count}, extents={wing_mesh.extents[0]:.3f} × {wing_mesh.extents[1]:.3f} × {wing_mesh.extents[2]:.3f} mm",
             "- Kinematics keep one integral body/pivot shape and one separate free-wing shape; the active wing is aligned to the unchanged archived shoulder center.",
@@ -1951,7 +2205,7 @@ def validate_and_export(
                 )
                 for angle, point, error, intersection, relative in pose_checks
             ],
-            "- BODY is rigidly keyed to the foot drive and follows the SG90.",
+            "- BODY is rigidly coupled to the one-orientation foot drive and follows the SG90.",
             "- WING receives pure shoulder translation only; it is not rotated by the body/servo transform.",
             "",
             "DENSE INTEGRAL BODY-DRIVE / ROUND-NUB / TOE-ARC ↔ FREE-WING CLEARANCE",
@@ -1992,13 +2246,21 @@ def validate_and_export(
             "- Result: neither the complete integral body/pivot nor its compact nub/toe features hit the free wing anywhere in the sampled ±15° stop range.",
             "",
             "FREE WING BEARING / RETENTION",
-            f"- Original round wing shaft / body bore: Ø{D.shaft_diameter:.2f} / Ø{D.bearing_bore_diameter:.2f} mm",
+            f"- Actual active round wing shaft / circular body bore: Ø{WING_SHAFT_DIAMETER:.2f} / Ø{BODY_BORE_DIAMETER:.2f} mm",
             f"- Nominal shoulder radial clearance: {radial_clearance:.2f} mm/side",
-            "- No D-key, flat, or other torque-transmitting feature crosses the free shoulder bearing.",
-            f"- Round wing retainer pass-through: Ø{D.screw_clearance_diameter:.2f} mm",
-            f"- Conceptual wing receiving pilot: Ø{D.receiving_pilot_diameter:.2f} mm",
+            "- NO KEY AT WING: no lug, flat, or other torque-transmitting feature crosses the free shoulder bearing.",
+            f"- Enlarged circular retainer: Ø{D.free_wing_retainer_diameter:.2f} × {D.free_wing_retainer_thickness:.2f} mm",
+            f"- Retainer pass-through / wing receiving pilot: Ø{D.screw_clearance_diameter:.2f} / Ø{WING_PILOT_DIAMETER:.2f} mm",
+            f"- Provisional retainer countersink: Ø{D.free_wing_countersink_diameter:.2f} → Ø{D.screw_clearance_diameter:.2f} × {D.free_wing_countersink_depth:.2f} mm deep",
+            f"- Provisional flat-head screw envelope: Ø{D.free_wing_screw_head_diameter:.2f} head / Ø{D.free_wing_screw_shank_diameter:.2f} shank; head sits flush",
             f"- Retainer/body no-clamp axial gap: {measured_no_clamp_gap:.2f} mm",
-            "- Round retainer and screw travel with the free wing; they retain axially without clamping the body.",
+            "- Retainer bottoms on the extended wing shaft and travels with the wing; it retains axially without clamping the body.",
+            f"- Actual retainer ↔ body overlap/distance: {retainer_body_overlap:.6f} mm³ / {retainer_body_distance:.3f} mm",
+            f"- Actual retainer ↔ wing bottoming distance: {retainer_wing_distance:.6f} mm",
+            f"- Actual retainer ↔ screw material overlap: {retainer_screw_overlap:.6f} mm³; flush-back error={screw_head_flush_error:.6f} mm",
+            f"- Ø2.9 pilot / Ø7.6 bore refill: {wing_pilot_refill:.6f} / {body_bore_refill:.6f} mm³",
+            f"- Former body keyway restored before the circular bore cut: {restored_keyway_volume:.6f} mm³",
+            f"- Screw-envelope engagement in the undersized receiving pilot: {screw_wing_thread_interference:.6f} mm³ (thread-forming intent; not a printed-fit validation)",
             "",
             "PROVISIONAL BODY-DRIVE PRESENTATION",
             f"- Body motion rendered: ±{D.render_motion_degrees:.1f}°",
@@ -2009,10 +2271,10 @@ def validate_and_export(
             f"- Two same-plane circular toe arcs: Ø{D.foot_collar_outer_diameter:.2f} outer / Ø{D.foot_collar_inner_diameter:.2f} inner × {D.foot_collar_axial_width:.2f} mm axial thickness each",
             f"- Toe angular spans / top separation: {right_toe_span:.1f}° and {left_toe_span:.1f}° / {toe_angular_gap:.1f}°.",
             f"- Nub and toe arcs occupy the same z={D.foot_toe_back_z:.2f} to {toe_front:.2f} mm front plane.",
-            f"- Nub-to-toe radial clearance: {rod_to_collar_radial_gap:.2f} mm/side; toes fuse to the hidden Ø{D.foot_stem_diameter:.2f} stem.",
+            f"- Nub-to-toe radial overlap: {rod_to_collar_radial_overlap:.2f} mm/side; the rounded toe arcs fuse into the Ø{D.foot_stick_diameter:.2f} nub and hidden Ø{D.foot_stem_diameter:.2f} stem.",
             f"- Hidden concentric integral stem: Ø{D.foot_stem_diameter:.2f} mm; radial toe overlap={toe_stem_overlap:.2f} mm",
             (
-                f"- Hidden integral body web: {D.integral_web_width:.2f} mm capsule to "
+                f"- Hidden tapered integral body web: {D.integral_web_axis_width:.2f} → {D.integral_web_body_width:.2f} mm to "
                 f"({D.integral_web_anchor_x:.2f}, {D.integral_web_anchor_y:.2f}) mm × "
                 f"{D.integral_web_thickness:.2f} mm axial thickness."
             ),
@@ -2030,11 +2292,11 @@ def validate_and_export(
             f"- Receiving/thread pilot in integral body/rod: Ø{D.receiving_pilot_diameter:.2f} mm (undersized role)",
             f"- Retainer screw pass-through in drive cup: Ø{D.screw_clearance_diameter:.2f} mm (oversized role)",
             f"- Counterbore: Ø{D.counterbore_diameter:.2f} × {D.counterbore_depth:.2f} mm",
-            f"- Shaft/cup D-key engagement: {D.shaft_key_engagement:.2f} mm with {D.shaft_key_clearance:.2f} mm nominal profile clearance",
+            f"- Shaft/cup one-orientation profile engagement: {D.drive_profile_engagement:.2f} mm with {D.drive_profile_clearance:.2f} mm nominal clearance",
             f"- Adapter engagement / nose gap: {D.adapter_engagement:.2f} / {D.adapter_nose_gap:.2f} mm",
             f"- Adapter horn receiving pilots: Ø{D.horn_receiving_pilot_diameter:.2f} mm",
             f"- Horn screw pass-through holes: Ø{D.horn_pass_diameter:.2f} mm",
-            "- D-key exists only in this foot body-drive stack, never across the free wing bearing.",
+            "- The non-round torque profile exists only in the servo drive stack, never across the free-wing bearing.",
             "- The stationary enclosure bearing and root flange carry structural support; the SG90 does not.",
             "",
             "LOAD CONTEXT — NOT A MOTOR VALIDATION",
@@ -2047,7 +2309,7 @@ def validate_and_export(
             "",
             "UNVALIDATED",
             "- Integral-web strength/print orientation, printed thread formation, screw/head standard, counterbore fit, and access.",
-            "- Free-wing retainer/screw proxy has not yet been integrated into production bird solids or physically tested.",
+            "- Free-wing countersink angle/head/length, printed pilot, and retainer fit still require measured hardware and a physical coupon.",
             "- Adapter press fit, material shrink, horn/spline geometry, bearing wear, noise, and fatigue.",
             "- Internal stop construction, real balance, servo current/power integrity, and physical fit.",
         ]
@@ -2070,8 +2332,6 @@ def main() -> None:
         "screw": make_retainer_screw(),
         "free_wing_retainer": make_free_wing_retainer(),
         "free_wing_screw": make_free_wing_screw(),
-        "shoulder_body_bearing": make_shoulder_body_bearing_proxy(),
-        "shoulder_wing_shaft": make_shoulder_wing_shaft_proxy(),
     }
     archived = with_active_free_wing(
         load_archived_components(),
@@ -2088,15 +2348,25 @@ def main() -> None:
     assert isinstance(archived_body, tm.Trimesh)
     assert isinstance(wing, tm.Trimesh)
     parts["integral_body"] = integral_body_shape
+    body_shape = archived["body_shape"]
     wing_shape = archived["wing_shape"]
+    assert isinstance(body_shape, cq.Shape)
     assert isinstance(wing_shape, cq.Shape)
+    parts["shoulder_body_actual"] = body_shape
+    parts["shoulder_wing_actual"] = wing_shape
     clearance = sample_drive_core_to_wing_clearance(parts, wing_shape)
     validate_and_export(parts, archived, clearance)
     render_assembled(parts, integral_body, wing, OUT / "foot-pivot-assembled.png")
     render_feet_closeup(parts, clearance, OUT / "foot-pivot-feet-closeup.png")
     render_feet_on_bird(archived_body, wing, clearance, OUT / "foot-pivot-feet-on-bird.png")
+    render_feet_on_bird(archived_body, wing, clearance, OUT / "foot-pivot-elegant-closer.png")
     render_motion(parts, integral_body, wing, OUT / "foot-pivot-motion.png")
     render_section(parts, clearance, OUT / "foot-pivot-section.png")
+    render_wing_pivot_countersunk_retainer(
+        parts,
+        archived,
+        OUT / "wing-pivot-countersunk-retainer.png",
+    )
     render_exploded(parts, integral_body, wing, OUT / "foot-pivot-exploded.png")
     render_integral_body_proof(
         parts,

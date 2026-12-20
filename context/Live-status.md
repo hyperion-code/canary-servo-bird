@@ -1,11 +1,11 @@
 # Live collaboration status
 
-Last updated: **2026-12-19 15:39 CST**
+Last updated: **2026-12-19 17:47 CST**
 
 ## Git state
 
 - Shared branch: `main`
-- Parent of the active checkpoint: `c85639d2a08c568e5d333923def13d70519a0716`
+- Parent of this checkpoint: `6c0951ae2d2c0727c123a716de0f8c8818263328`
 - Remote: `hyperion-code/canary-servo-bird`
 - Verified concept checkpoints are integrated directly to `main`; draft pull
   requests are not part of the requested workflow.
@@ -17,52 +17,64 @@ Last updated: **2026-12-19 15:39 CST**
 - Keep the archived bird at its approximately 80 mm scale; it may overhang the
   enclosure.
 - Put the SG90/body rotation axis at the exact geometric center of the circular
-  base and translate the bird so its active local foot point `(-1.0, -42.9)`
-  lands on that same `(0, 0)` axis. This is 0.10 mm closer to the lower body
-  than the prior `(-1.0, -43.0)` checkpoint. The earlier `(-1.0, -28.5)` point
+  base and translate the bird so its active local foot point `(-1.0, -42.6)`
+  lands on that same `(0, 0)` axis. This is 0.30 mm closer to the lower body
+  than the prior `(-1.0, -42.9)` checkpoint. The earlier `(-1.0, -28.5)` point
   was too high and lay inside the lower wing envelope.
 - The archived **body**, hidden integral web, pivot rod/shaft, and circular feet
-  are one continuous printable solid keyed to the servo drive. There is no
+  are one continuous printable solid geometrically coupled to the servo drive. There is no
   detachable body-to-carrier attachment.
-- Keep the **wing** separate and gravity-referenced on the original round
-  shoulder bearing. Its retainer must leave axial running clearance and must
-  not key, clamp, or transmit servo torque to the wing.
+- Keep the **wing** separate and gravity-referenced on the rebuilt round
+  bearing at the original shoulder axis. Active geometry removes the archived lug and body keyway:
+  it uses a circular Ø7 shaft in a circular Ø7.6 bore. Its retainer must leave
+  axial running clearance and must not key, clamp, or transmit servo torque to
+  the wing.
 - The visible perch is a Ø5 × 1 mm almost end-on circular nub along the rotation
-  axis, with two same-plane Ø8/Ø5.4 × 1 mm toe/claw arcs around it. A hidden
-  6 mm-wide diagonal integral web carries torque through the same printed solid
-  into the lower body. A
+  axis, with two same-plane Ø7.6/Ø4.8 × 1 mm toe/claw arcs around it. A hidden
+  Ø5.0 mm stem, Ø10.5 mm hub, 5.0→6.4 mm tapered web, and Ø16.5 mm root
+  flange carry torque through the same printed solid into the lower body. A
   horizontal bar, long stalk, full axial collars, and straight foot tabs are
   superseded.
 - The visible free-wing outline is uniformly 8% larger about its unchanged
   shoulder center (+16.64% face area); its shaft, boss, and bearing hardware are
   not scaled. The short foot pivot must remain outside its complete sweep.
 - Keep receiving/thread pilots slightly undersized and mating screw
-  pass-throughs slightly oversized. The current provisional pivot pair is
-  Ø2.9 / Ø3.4 mm.
+  pass-throughs slightly oversized. The active wing-retention stack is a blind
+  Ø2.9 mm receiving pilot, separate Ø14 × 2.4 mm circular retainer with
+  Ø3.4 mm pass-through and provisional Ø6.4→Ø3.4 × 1.5 mm countersink,
+  and a provisional Ø6.2 mm-head / Ø3.0 mm-shank flat-head screw. It bottoms
+  on the wing shaft while retaining a 0.55 mm no-clamp body gap.
 
-## True-foot / larger-wing checkpoint
+## Elegant closer-axis / keyless-wing checkpoint
 
-- The foot/pivot moved 0.10 mm closer to the lower body, from local
-  `(-1, -43.0)` to `(-1, -42.9)`. A dedicated before/after/body-context feet
-  render shows the two toe arcs and central circular nub at true scale.
+- The foot/pivot is moving 0.30 mm closer to the lower body, from local
+  `(-1, -42.9)` to `(-1, -42.6)`. The intended geometry-derived comparison is
+  `foot-pivot-elegant-closer.png`.
 - The active free-wing outline is uniformly 8% larger about the unchanged
-  shoulder center. Mid-face planar area increases 16.64%; the Ø7 shaft, Ø19.1
-  boss, 4.8 mm face thickness, and body bearing remain unchanged.
+  shoulder center. Mid-face planar area increases 16.64%; the active pivot is
+  rebuilt as an unscaled round Ø7 shaft in a circular Ø7.6 body bore.
 - The visible foot feature is a Ø5 × 1 mm end-on nub with two same-plane
-  Ø8/Ø5.4 × 1 mm toe arcs at `z=17.15–18.15 mm`. The enlarged wing's true front
-  is `z=16.613 mm`, leaving 0.537 mm axial separation.
-- A hidden 6 mm-wide, 1.8 mm-thick diagonal integral web continues from the
-  centered shaft into the lower body. Body, web, shaft, nub, and toes are one
+  Ø7.6/Ø4.8 × 1 mm toe arcs. A hidden Ø5.0 mm stem, Ø10.5 mm hub,
+  5.0→6.4 mm tapered web, and Ø16.5 mm root flange make the centered transition
+  slimmer and more rounded. Body, web, shaft, nub, and toes remain one
   continuous printable driven solid.
 - The integral body-drive solid rotates with the servo; the free wing receives
-  shoulder translation only and remains at constant absolute angle. No notch,
-  relief, key, or torque path is added to the wing.
-- The fail-closed validation samples 61 body poses from −15° through +15° in
-  0.5° increments. Maximum foot-drive/wing and visible-feature/wing overlap are
-  both 0.000000 mm³; minimum distances are 0.559 mm for the foot-drive geometry
-  outside the archived body and 0.550 mm for the visible nub/toes.
-- The fused body/pivot exports as one valid watertight STL body, and the updated
-  assembly STEP re-imports as 11 valid solids.
+  shoulder translation only and remains at constant absolute angle. No lug,
+  keyway, flat, clamp, or torque path remains at the wing. The non-round
+  one-orientation coupling is confined to the servo/body drive stack.
+- The pivot inspection view is
+  `wing-pivot-countersunk-retainer.png`: archived keyed geometry versus the
+  actual round replacement and an axial section of the Ø2.9/Ø3.4 mm screw
+  stack.
+- The exact 61-pose sweep from −15° through +15° reports zero drive-core,
+  complete-body, and visible-foot overlap. Minimum clearances are 0.559 mm for
+  the drive core and 0.550 mm for the visible nub/toes. The pre-union web/body
+  seam is 47.028 mm³; the fused body/pivot is one valid watertight body and the
+  STEP re-import contains 11 valid solids.
+- Actual-joint checks report zero key/pilot/bore refill, zero retainer/body and
+  retainer/screw overlap, 0.550 mm retainer/body distance, shaft bottoming, and
+  a flush screw-head datum. Physical thread formation and countersink fit remain
+  unvalidated.
 
 ## Superseded published foot-axis checkpoint
 
@@ -94,8 +106,9 @@ mistake those files for the active geometry.
   repacking the four bosses on an Ø85 mm pitch circle, and shifting the
   command-strip guides—not from shrinking component or cable keepouts.
 - Minimum modeled inner-wall margins are 3.00 mm at the bosses, 3.29 mm at the
-  Teensy/wire envelope, and 3.32 mm at SEN0678. With the corrected true-foot
-  mapping, the unchanged bird intentionally overhangs the disk by 30.37 mm.
+  Teensy/wire envelope, and 3.32 mm at SEN0678. With the `(-1, -42.6)` mapping,
+  the unchanged bird intentionally overhangs the disk by 30.07 mm; all three
+  repositioned support probes retain 100% projected footprint coverage.
 - The three top support pads were repositioned to follow the translated body;
   each probe has 100% projected archived-body footprint coverage in the digital
   check.
@@ -147,7 +160,8 @@ mistake those files for the active geometry.
 Before print approval, measure the real USB adapter, populated SEN0678
 height/cable exit, SG90/horn, selected screws, and power-distribution hardware.
 Print fit/tolerance coupons for the Ø2.9 mm receiving pilot, Ø3.4 mm
-pass-through, counterbore, bearing clearances, and one-orientation adapter.
+pass-through, countersink/flat-head screw, bearing clearances, and
+one-orientation adapter.
 Validate integral-web strength and print orientation, then confirm actual mass,
 balance, acceleration, current draw, stops, physical fits, wear, and fatigue on
 the assembled mechanism.

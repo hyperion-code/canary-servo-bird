@@ -27,16 +27,19 @@
 
 - The newest motion direction places the servo axis at the geometric center of
   the Ø105 mm circular base and through the bird's active local foot point
-  `(-1, -42.9)`. This is 0.10 mm closer to the lower body than the prior
-  `(-1, -43)` checkpoint while retaining at least 0.50 mm modeled free-wing
-  clearance. The archived body geometry, hidden integral web, pivot rod/shaft,
+  `(-1, -42.6)`. This is 0.30 mm closer to the lower body than the prior
+  `(-1, -42.9)` checkpoint; the regenerated model must still prove at least
+  0.50 mm free-wing clearance. The archived body geometry, hidden integral web,
+  pivot rod/shaft,
   and visible feet are one continuous printable driven solid; there is no
   detachable body-to-carrier interface. Keep the wing as a separate
   free-floating shoulder part retained axially with running clearance. Never
   carry servo torque through or clamp the wing bearing. The visible perch is an
   almost end-on circular nub
   running front-to-back on that same axis, with two small same-plane circular
-  toe/claw arcs wrapped concentrically around it. Keep it axially short and
+  toe/claw arcs wrapped concentrically around it. The active elegant pass uses
+  a Ø5.0 mm hidden stem, Ø7.6/Ø4.8 mm toe arcs, a Ø10.5 mm hidden hub, a
+  5.0→6.4 mm tapered web, and a Ø16.5 mm root flange. Keep it axially short and
   outside the full free-wing sweep. Its front projection is circular; a
   horizontal perch bar, long stalk, full axial collars, or straight foot tabs
   are incorrect. The current free-wing outline is uniformly 8% larger about
@@ -47,13 +50,19 @@
   strength and print orientation. Treat those structural questions and all
   physical fits as provisional until print-tested.
 - The archived bayonet joint deliberately releases when its key aligns with the
-  slot. Replace that release behavior with a screw-retained coaxial pivot.
+  slot. The active wing joint removes that key, lug, and body keyway completely:
+  use a round Ø7 shaft in a circular Ø7.6 body bore, with a separate enlarged
+  circular screw retainer. There must be no wing-side torque key.
 - Treat the requested Ø2.9 mm axial feature as the thread-engaging pilot in the
   receiving wing unless Ian says otherwise. Preserve that value. A mating part
   that the screw only passes through must use a distinct, slightly oversized
   clearance bore (Ø3.4 mm is the current provisional M3-scale concept value).
-  Keep the counterbore on the key/retainer side; do not infer a final fastener
-  standard, head envelope, or printed fit without a physical test.
+  The active retainer is Ø14 × 2.4 mm with a provisional
+  Ø6.4→Ø3.4 × 1.5 mm countersink and a provisional Ø6.2 mm-head /
+  Ø3.0 mm-shank flat-head screw envelope. It bottoms on the extended wing
+  shaft while leaving a 0.55 mm body gap, so it retains the wing without
+  clamping its bearing. Do not infer a final fastener standard, countersink
+  angle, head envelope, or printed fit without a physical test.
 - The SG90 drive adapter must engage a non-radially-symmetric pocket so it has a
   single intended orientation and transmits torque without depending on screw
   friction alone.

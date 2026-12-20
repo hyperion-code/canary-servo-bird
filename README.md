@@ -12,17 +12,24 @@ the next servo-driven revision.
 - **Archived release:** two printable parts with a bayonet-style wing pivot.
 - **Known issue:** the wing is intentionally removable when its key aligns with
   the insertion slot, so it can fall out at that angle.
-- **Current concept:** a screw-retained coaxial pivot, a one-orientation SG90
-  adapter, and a Ø105 mm circular electronics enclosure, with geometry-derived
-  renders.
+- **Current concept:** a keyless round wing shaft with a separate countersunk
+  screw retainer, a one-orientation SG90 body-drive adapter, and a Ø105 mm
+  circular electronics enclosure, with geometry-derived renders.
 - **Active revision:** rotate one continuous printable body-drive solid about
-  local foot point `(-1, -42.9)` at base center. The archived body geometry,
+  local foot point `(-1, -42.6)` at base center. The archived body geometry,
   hidden integral web, pivot rod/shaft, and feet are fused rather than joined by
-  a detachable carrier. This places the pivot 0.10 mm closer to the lower body
-  than the prior `(-1, -43)` checkpoint. The visible perch is a Ø5 × 1 mm front
-  circular nub with two tiny same-plane toe arcs; the separate wing remains
-  free on its original shoulder bearing and its visible outline is enlarged 8%
-  without scaling the pivot hardware.
+  a detachable carrier. This places the pivot 0.30 mm closer to the lower body
+  than the prior `(-1, -42.9)` checkpoint. The elegant pass uses a Ø5 mm stem,
+  Ø7.6/Ø4.8 mm toe arcs, Ø10.5 mm hub, 5.0→6.4 mm tapered web, and Ø16.5 mm
+  root flange. The separate wing remains free on a keyless Ø7 shaft in a
+  circular Ø7.6 bore; its visible outline is enlarged 8% without scaling that
+  bearing interface.
+- **Wing retention:** a blind Ø2.9 mm receiving pilot accepts a flat-head screw
+  through a separate Ø14 × 2.4 mm retainer with a Ø3.4 mm pass-through and
+  provisional Ø6.4→Ø3.4 × 1.5 mm countersink. The retainer bottoms on the
+  wing shaft while preserving a 0.55 mm no-clamp body gap. The wing has no lug,
+  keyway, flat, or servo-torque path; the only non-round coupling is in the
+  servo/body drive stack.
 - **Clearance rule:** the short foot pivot must remain outside the larger
   free-wing envelope throughout the provisional ±15° body sweep.
 - **Visualization rule:** every 3D-model change must include a geometry-derived

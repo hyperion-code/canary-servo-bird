@@ -1,13 +1,14 @@
 # Foot/perch pivot revision
 
-Status: **integral body/pivot geometry generated; physical fit and web strength remain provisional**
+Status: **elegant integral body/pivot and keyless wing retainer pass digital
+geometry/export checks; physical fit and web strength remain provisional**
 
 ## User direction
 
 - Rotate the bird about its **feet** rather than the dead center of the bird.
 - Put that motor/foot axis at the geometric center of the circular base.
 - Rigidly connect the bird body to the servo while leaving the wing free to
-  rotate independently on its original shoulder bearing.
+  rotate independently on the rebuilt round bearing at its shoulder axis.
 - Keep the connection much shorter than the long stalk in the supplied image
   because a long lever would be harder on the SG90.
 - Refine the aesthetic so the bird reads as perched on a stick.
@@ -24,37 +25,46 @@ geometric center of the base and the bird's feet. The archived body geometry,
 hidden integral web, pivot rod/shaft, and feet are one continuous printable
 driven solid that rotates with the servo. There is no detachable
 body-to-carrier attachment. The wing stays a separate gravity-referenced,
-free-floating part on the original round shoulder bearing and is only retained
+free-floating part on the rebuilt round bearing at the original shoulder axis
+and is only retained
 axially, with deliberate no-clamp/no-preload clearance.
 
-The active mapping moves local foot point `(-1, -42.9)` onto the Ø105 mm base
-and SG90 center at `(0, 0)`. This places the pivot 0.10 mm closer to the lower
-body than the prior `(-1, -43)` checkpoint. The visible perch is deliberately
-almost end-on: a provisional Ø5.0 × 1.0 mm circular nub with two same-plane
-Ø8.0 OD / Ø5.4 ID × 1.0 mm toe arcs. Their front faces are coplanar at
+The active mapping moves local foot point `(-1, -42.6)` onto the Ø105 mm base
+and SG90 center at `(0, 0)`. This places the pivot 0.30 mm closer to the lower
+body than the prior `(-1, -42.9)` checkpoint. The visible perch is deliberately
+almost end-on: a provisional Ø5.0 × 1.0 mm circular nub on a Ø5.0 mm stem,
+with two same-plane Ø7.6 OD / Ø4.8 ID × 1.0 mm toe arcs. Their front faces are coplanar at
 `z=18.15 mm`, so the front view reads as two little feet around a circle rather
 than a long projecting rod. A horizontal perch bar, full collars stacked along
 the axis, or straight foot tabs are explicitly not the requested geometry.
 
-The visible nub/toes begin at `z=17.15 mm`, 0.537 mm in front of the enlarged
-wing's true `z=16.613 mm` forward limit. A hidden Ø5.6 mm stem and provisional
-6 mm-wide diagonal integral web continue into the lower body as the same
-printed solid. That web keeps the body rigidly driven after lowering the axis
-out of the wing silhouette; it does not cross or clamp the separate free-wing
-bearing.
+The visible nub/toes begin at `z=17.15 mm`. A hidden Ø5.0 mm stem, Ø10.5 mm
+hub, 5.0→6.4 mm tapered diagonal web, and Ø16.5 mm root flange continue into
+the lower body as the same printed solid. That slimmer, rounded transition keeps
+the body rigidly driven after lowering the axis out of the wing silhouette; it
+does not cross or clamp the separate free-wing bearing.
 
 The complete visible wing profile is uniformly 8% larger about the unchanged
-shoulder center (+16.64% planar face area). Its Ø7 shaft, Ø19.1 boss, 4.8 mm
-face thickness, and bearing interface are not scaled. The nub, toes,
+shoulder center (+16.64% planar face area). Its active interface is an unscaled,
+fully circular Ø7 shaft in a circular Ø7.6 body bore; the archived bayonet lug
+and body keyway are removed from the active geometry. The nub, toes,
 body-drive shaft, stationary bearing, SG90 output, and base share one modeled
 centerline with 0.000 mm offset.
 
-The revised `-42.9 mm` mapping passes the exact 61-pose ±15° sweep with zero
-overlap. Minimum clearance is 0.559 mm for the complete integral foot-drive
-geometry and 0.550 mm for the visible nub/toes. The pre-fuse web/body overlap is
-39.896 mm³, providing material continuity for the single-solid Boolean. A
-second 0.10 mm move to `-42.8 mm` was rejected because it reduces the critical
-foot-drive/wing clearance to 0.459 mm, below the 0.50 mm constraint.
+Wing retention is now a separate Ø14 × 2.4 mm circular part with a Ø3.4 mm
+pass-through and provisional Ø6.4→Ø3.4 × 1.5 mm countersink. A provisional
+Ø6.2 mm-head / Ø3.0 mm-shank flat-head screw engages the wing's blind Ø2.9 mm
+receiving pilot. The retainer bottoms on the extended wing shaft and leaves a
+0.55 mm body gap, so it retains axially without preloading the bearing. No key,
+lug, flat, or torque path remains at the wing; the one-orientation non-round
+coupling exists only in the servo/body drive stack.
+
+The updated `-42.6 mm` geometry passes the exact 61-pose sweep from −15°
+through +15°: maximum drive-core, complete-body, and visible-foot overlaps are
+all 0.000000 mm³. Minimum drive-core and visible-foot clearances are 0.559 mm
+and 0.550 mm. The fused body/pivot is one valid watertight solid with
+47.028 mm³ pre-union web/body seam overlap; the assembly STEP re-imports as 11
+valid solids. These are digital checks, not physical strength or fit approval.
 
 The prior wing-axis servo concept remains in the repository as traceable design
 history. This corrected revision is separate source and output rather than a
@@ -74,8 +84,8 @@ replacement shows body motion and independent wing motion explicitly.
 - For each motion pose, rotate the body about the foot axis, move the shoulder
   pivot with the body, and keep the free wing's absolute/gravity-referenced
   angle independent. Report shoulder alignment and body/wing collision checks.
-- Show the wing retainer's axial running gap and confirm no D-key or servo torque
-  path crosses the free shoulder bearing.
+- Show the wing retainer's axial running gap and confirm no lug, keyway, flat,
+  clamp, or servo-torque path crosses the free shoulder bearing.
 - Verify the front projection of the coaxial nub is circular and the toe arcs
   occupy the same thin front plane.
 - Report the pivot/nub and swept-wing axial extents. Preserve positive axial
@@ -91,7 +101,9 @@ replacement shows body motion and independent wing motion explicitly.
 - Check exported solids, mesh watertightness, intended contacts, and clearances.
 - Use separate named dimensions for undersized thread-receiving pilots and
   oversized screw pass-through holes. Preserve the Ø2.9 mm receiving pilot;
-  use Ø3.4 mm as the provisional mating clearance until coupon-tested.
+  use Ø3.4 mm as the provisional mating clearance until coupon-tested. Also
+  verify the provisional Ø6.4→Ø3.4 × 1.5 mm countersink and matching
+  Ø6.2 mm-head / Ø3.0 mm-shank flat-head screw with the selected hardware.
 - Mark SG90 torque, printed fit, wear, and real-world balance as unvalidated
   until measured or physically tested.
 - Validate the fused body/pivot as one solid and treat integral-web strength and

@@ -1,8 +1,10 @@
 """Build and validate a modestly larger free-wing Canary concept.
 
-Only the visible wing face grows.  The archived shoulder center, Ø7 shaft,
-Ø19.1 boss, thickness, and free-bearing kinematics remain unchanged.  Outputs
-are new concept artifacts and do not overwrite the archived release.
+The visible wing face grows while the archived keyed/bayonet shoulder is
+replaced in the active concept by a Ø7 round shaft, Ø7.6 circular body bore, and
+Ø2.9 axial receiving pilot.  The wing remains a free bearing part; its enlarged
+countersunk rear retainer is modeled in ``foot_pivot_concept.py``.  Outputs are
+new concept artifacts and do not overwrite the archived release.
 """
 
 from __future__ import annotations
@@ -22,7 +24,18 @@ import trimesh as tm
 from OCP.BRepExtrema import BRepExtrema_DistShapeShape
 
 from bird import closest, p
-from pivot import H, O, X, Y, axis, layout, model as archived_model, turned
+from pivot import H, X, Y, layout, model as archived_model
+from round_wing_pivot import (
+    BODY_BORE_DIAMETER,
+    WING_BOSS_BACK_Z,
+    WING_BOSS_DIAMETER,
+    WING_PILOT_BACK_Z,
+    WING_PILOT_DIAMETER,
+    WING_PILOT_FRONT_Z,
+    WING_SHAFT_DIAMETER,
+    make_round_bearing_body,
+    make_round_wing_peg,
+)
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -32,7 +45,7 @@ OUT.mkdir(parents=True, exist_ok=True)
 VISIBLE_FACE_SCALE = 1.08
 WING_FACE_THICKNESS = 4.8
 
-BIRD_FOOT_AXIS_LOCAL = np.asarray((-1.0, -42.9, 0.0), dtype=float)
+BIRD_FOOT_AXIS_LOCAL = np.asarray((-1.0, -42.6, 0.0), dtype=float)
 BIRD_SHIFT = -BIRD_FOOT_AXIS_LOCAL
 SHOULDER_NEUTRAL = np.asarray((X + BIRD_SHIFT[0], Y + BIRD_SHIFT[1], 0.0), dtype=float)
 
@@ -49,10 +62,10 @@ COLORS = {
 NUB_ROD_DIAMETER = 5.0
 NUB_ROD_LENGTH = 1.0
 NUB_FRONT_Z = 18.15
-NUB_STEM_DIAMETER = 5.6
+NUB_STEM_DIAMETER = 5.0
 NUB_STEM_BACK_Z = 0.6
-NUB_BAND_OUTER_DIAMETER = 8.0
-NUB_BAND_INNER_DIAMETER = 5.4
+NUB_BAND_OUTER_DIAMETER = 7.6
+NUB_BAND_INNER_DIAMETER = 4.8
 NUB_BAND_WIDTH = 1.0
 NUB_BAND_Z = 17.15
 FOOT_SWEEP_RADIAL_CLEARANCE = 0.5
@@ -113,20 +126,6 @@ def scaled_profile_point(x: float, y: float) -> tuple[float, float]:
     return float(result[0]), float(result[1])
 
 
-def make_exact_archived_peg() -> cq.Workplane:
-    """Rebuild the archived pivot hardware without any scaling."""
-
-    boss = axis(H).circle(9.55).extrude(0.82)
-    stem = axis(0.45).circle(3.5).extrude(11.0)
-    flare = turned([(0, 0.45), (5.75, 0.45), (5.75, 1.35), (3.5, 3.60), (0, 3.6)])
-    mask = axis(0).center(0, -3.0).rect(4.60, 6.0).extrude(5)
-    lug = flare.intersect(mask)
-    peg = stem.union(lug).union(boss)
-    peg = peg.faces("<Z").edges().chamfer(0.20)
-    peg = closest(peg, (X + 3.50, Y, H)).fillet(0.44)
-    return peg
-
-
 def make_foot_stem_sweep_relief() -> cq.Shape:
     """Return the exact ±15° relative sweep of a cleared Ø5.4 foot stem.
 
@@ -168,7 +167,7 @@ def make_foot_stem_sweep_relief() -> cq.Shape:
 
 
 def make_larger_wing(*, include_foot_sweep_relief: bool = False) -> cq.Shape:
-    """Return the enlarged visible face fused to the exact archived peg."""
+    """Return the enlarged face fused to the keyless round screw-retained peg."""
 
     tip = scaled_profile_point(116.35, 105.52)
     wing = (
@@ -199,7 +198,7 @@ def make_larger_wing(*, include_foot_sweep_relief: bool = False) -> cq.Shape:
     ).fillet(2.15)
     wing = wing.faces("<Z").edges().fillet(0.72)
     wing = wing.translate((0, 0, H + 0.6))
-    result = wing.union(make_exact_archived_peg()).val()
+    result = wing.union(make_round_wing_peg()).val()
     if include_foot_sweep_relief:
         result = result.cut(make_foot_stem_sweep_relief())
     if not result.isValid() or len(result.Solids()) != 1:
@@ -328,8 +327,8 @@ def render_before_after(
     fig = plt.figure(figsize=(13, 7), dpi=150, facecolor="#F5F3EE")
     for index, (title, wing, color) in enumerate(
         (
-            ("ARCHIVED WING", archived_wing_mesh, "#D2A316"),
-            (f"VISIBLE FACE +{face_area_growth_percent:.1f}% AREA", larger_wing_mesh, "#EFB41A"),
+            ("ARCHIVED KEYED WING", archived_wing_mesh, "#D2A316"),
+            (f"ROUND SHAFT · FACE +{face_area_growth_percent:.1f}%", larger_wing_mesh, "#EFB41A"),
         )
     ):
         ax = fig.add_axes([0.02 + index * 0.49, 0.08, 0.47, 0.80], projection="3d", facecolor="#F5F3EE")
@@ -346,11 +345,11 @@ def render_before_after(
             c=COLORS["axis"],
         )
         ax.text2D(0.5, 0.98, title, transform=ax.transAxes, ha="center", va="top", fontsize=15, weight="bold", color="#17333B")
-    fig.text(0.025, 0.95, "FREE WING — MODEST SIZE REVISION", fontsize=21, weight="bold", color="#17333B")
+    fig.text(0.025, 0.95, "FREE WING — KEY REMOVED / ROUND SCREW PIVOT", fontsize=21, weight="bold", color="#17333B")
     fig.text(
         0.025,
         0.91,
-        "Full visible outline grows uniformly; the lowered true-foot axis clears it. Shaft, boss, thickness, and shoulder stay unchanged.",
+        "The active export has a circular shaft and Ø2.9 axial pilot; no lug or entry keyway remains.",
         fontsize=10.5,
         color="#52646A",
     )
@@ -406,7 +405,8 @@ def render_motion_clearance(
 
 
 def export_and_validate() -> None:
-    body_local, archived_wing_local = archived_model()
+    archived_body_local, archived_wing_local = archived_model()
+    body_local = make_round_bearing_body(archived_body_local)
     larger_wing_local = make_larger_wing()
     compact_nub = make_compact_nub_envelope()
     integral_web_proxy = make_integral_body_web_proxy()
@@ -426,7 +426,7 @@ def export_and_validate() -> None:
         raise AssertionError((archived_face_area, larger_face_area))
     web_proxy_body_overlap = float(body.intersect(integral_web_proxy).Volume())
 
-    # Check unchanged shaft and boss in Z bands below the visible face.
+    # Prove that the exported shoulder is circular and the archived lug is gone.
     shaft_probe = (
         cq.Workplane("XY", origin=(X, Y, 4.0))
         .circle(5.0)
@@ -435,18 +435,59 @@ def export_and_validate() -> None:
     )
     shaft_slice = larger_wing_local.intersect(shaft_probe)
     shaft_box = shaft_slice.BoundingBox()
+    former_lug_probe = (
+        cq.Workplane("XY", origin=(X, Y, 0.8))
+        .circle(8.0)
+        .extrude(0.4)
+        .val()
+    )
+    former_lug_slice = larger_wing_local.intersect(former_lug_probe)
+    expected_lug_zone_volume = (
+        math.pi
+        * ((WING_SHAFT_DIAMETER / 2) ** 2 - (WING_PILOT_DIAMETER / 2) ** 2)
+        * 0.4
+    )
     boss_probe = (
-        cq.Workplane("XY", origin=(X, Y, H + 0.10))
+        cq.Workplane("XY", origin=(X, Y, WING_BOSS_BACK_Z + 0.05))
         .circle(12.0)
         .extrude(0.30)
         .val()
     )
     boss_slice = larger_wing_local.intersect(boss_probe)
     boss_box = boss_slice.BoundingBox()
-    if abs(shaft_box.xlen - 7.0) > 0.02 or abs(shaft_box.ylen - 7.0) > 0.02:
+    if (
+        abs(shaft_box.xlen - WING_SHAFT_DIAMETER) > 0.02
+        or abs(shaft_box.ylen - WING_SHAFT_DIAMETER) > 0.02
+    ):
         raise AssertionError((shaft_box.xlen, shaft_box.ylen))
-    if abs(boss_box.xlen - 19.10) > 0.02 or abs(boss_box.ylen - 19.10) > 0.02:
+    if (
+        abs(boss_box.xlen - WING_BOSS_DIAMETER) > 0.02
+        or abs(boss_box.ylen - WING_BOSS_DIAMETER) > 0.02
+    ):
         raise AssertionError((boss_box.xlen, boss_box.ylen))
+    if abs(former_lug_slice.Volume() - expected_lug_zone_volume) > 0.08:
+        raise AssertionError(("former wing-key zone", former_lug_slice.Volume(), expected_lug_zone_volume))
+    pilot_probe = (
+        cq.Workplane("XY", origin=(X, Y, WING_PILOT_BACK_Z))
+        .circle(WING_PILOT_DIAMETER / 2)
+        .extrude(WING_PILOT_FRONT_Z - WING_PILOT_BACK_Z)
+        .val()
+    )
+    pilot_refill = float(larger_wing_local.intersect(pilot_probe).Volume())
+    if pilot_refill > 1e-6:
+        raise AssertionError(("wing pilot refill", pilot_refill))
+    body_bore_probe = (
+        cq.Workplane("XY", origin=(X, Y, -0.5))
+        .circle(BODY_BORE_DIAMETER / 2)
+        .extrude(H + 1.0)
+        .val()
+    )
+    body_bore_refill = float(body_local.intersect(body_bore_probe).Volume())
+    if body_bore_refill > 1e-6:
+        raise AssertionError(("round body bore refill", body_bore_refill))
+    restored_keyway_volume = float(body_local.cut(archived_body_local).Volume())
+    if restored_keyway_volume <= 1.0:
+        raise AssertionError(("restored body keyway", restored_keyway_volume))
 
     # Dense full-travel collision and distance proof.
     sweep_rows: list[tuple[float, float, float, float]] = []
@@ -476,8 +517,8 @@ def export_and_validate() -> None:
         raise AssertionError("larger-wing STL must be one watertight body")
 
     assembly = cq.Assembly(name="Canary larger free-wing concept")
-    assembly.add(body_local, name="Archived body", color=cq.Color(1.0, 0.82, 0.08))
-    assembly.add(larger_wing_local, name="Larger free wing - shoulder hardware unchanged", color=cq.Color(0.93, 0.60, 0.03))
+    assembly.add(body_local, name="Body - circular keyless shoulder bore", color=cq.Color(1.0, 0.82, 0.08))
+    assembly.add(larger_wing_local, name="Larger free wing - round shaft and axial pilot", color=cq.Color(0.93, 0.60, 0.03))
     step_path = OUT / "larger-wing-free-concept.step"
     assembly.export(str(step_path))
     imported_step = cq.importers.importStep(str(step_path)).val()
@@ -508,7 +549,7 @@ def export_and_validate() -> None:
         "Status: geometry-derived provisional concept; not approved for print.",
         "Generator: work/larger_wing_concept.py",
         "",
-        "WING SIZE / HARDWARE",
+        "WING SIZE / ROUND SCREW-RETAINED HARDWARE",
         f"- Full visible profile linear scale about unchanged shoulder center: {VISIBLE_FACE_SCALE:.3f}× (+{(VISIBLE_FACE_SCALE - 1) * 100:.1f}%).",
         "- Original lower outline is retained; no slot, notch, or forced wing angle is used.",
         f"- Mid-face planar section area: {archived_face_area:.3f} → {larger_face_area:.3f} mm² (+{face_area_growth_percent:.2f}%).",
@@ -516,9 +557,14 @@ def export_and_validate() -> None:
         f"- Larger overall wing bounding box: {larger_box.xlen:.3f} × {larger_box.ylen:.3f} × {larger_box.zlen:.3f} mm.",
         f"- Shoulder center remains ({X:.6f}, {Y:.6f}) mm in archived bird coordinates.",
         f"- Foot/rotation axis is lowered to ({BIRD_FOOT_AXIS_LOCAL[0]:.2f}, {BIRD_FOOT_AXIS_LOCAL[1]:.2f}) mm in archived bird coordinates.",
-        f"- Shaft slice remains Ø{shaft_box.xlen:.2f} mm; boss slice remains Ø{boss_box.xlen:.2f} mm.",
+        f"- Keyless round shaft / circular body bore: Ø{shaft_box.xlen:.2f} / Ø{BODY_BORE_DIAMETER:.2f} mm.",
+        f"- Wing receiving/thread pilot: Ø{WING_PILOT_DIAMETER:.2f} mm from z={WING_PILOT_BACK_Z:.2f} to {WING_PILOT_FRONT_Z:.2f} mm; refill={pilot_refill:.6f} mm³.",
+        f"- Round boss slice: Ø{boss_box.xlen:.2f} mm; front running gap starts at z={WING_BOSS_BACK_Z:.2f} mm ({WING_BOSS_BACK_Z - H:.2f} mm beyond the body face).",
+        f"- Former wing-key zone matches a circular shaft annulus only; no lug remainder (volume error={former_lug_slice.Volume() - expected_lug_zone_volume:.6f} mm³).",
+        f"- Former body keyway restored before circular bore cut: {restored_keyway_volume:.6f} mm³; body-bore refill={body_bore_refill:.6f} mm³.",
         f"- Wing face thickness remains {WING_FACE_THICKNESS:.2f} mm.",
-        "- No scaling is applied to the shaft, boss, lug, retainer axis, or body bearing.",
+        "- NO KEY AT WING: no lug, flat, entry slot, or torque feature crosses the shoulder bearing.",
+        "- No scaling is applied to the round shaft, boss, retainer axis, or body bearing.",
         "",
         "DENSE BODY-DRIVE / FREE-WING SWEEP",
         "- Body angles checked: -15.0° through +15.0° in 0.5° increments (61 poses).",
@@ -542,7 +588,7 @@ def export_and_validate() -> None:
         "",
         "UNVALIDATED",
         "- Physical balance, added inertia, SG90 acceleration/current margin, print quality, and wear.",
-        "- Final screw-retainer integration, integral-web strength and print orientation, exact foot-band printability, physical print testing, and real hardware fit.",
+        "- Countersink/head/length selection, integral-web strength and print orientation, exact foot-band printability, physical print testing, and real hardware fit.",
     ]
     (OUT / "larger-wing-validation.txt").write_text("\n".join(report) + "\n", encoding="utf-8", newline="\n")
 

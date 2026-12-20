@@ -5,16 +5,16 @@ Status: geometry-derived provisional concept; not approved for print.
 Generator: work/foot_pivot_concept.py
 
 SOLID / MESH EXPORT CHECKS
-- integral-body-drive: valid single solid; STL watertight=True, volume=True, bodies=1; bbox=52.058 × 91.850 × 29.153 mm
+- integral-body-drive: valid single solid; STL watertight=True, volume=True, bodies=1; bbox=52.058 × 90.800 × 29.154 mm
 - bearing-block: valid single solid; STL watertight=True, volume=True, bodies=1; bbox=24.007 × 24.000 × 8.006 mm
 - drive-cup: valid single solid; STL watertight=True, volume=True, bodies=1; bbox=14.004 × 14.000 × 4.404 mm
 - adapter: valid single solid; STL watertight=True, volume=True, bodies=1; bbox=14.000 × 10.000 × 3.802 mm
 - horn: valid single solid; STL watertight=True, volume=True, bodies=1; bbox=28.200 × 8.202 × 1.302 mm
-- wing-retainer: valid single solid; STL watertight=True, volume=True, bodies=1; bbox=12.004 × 12.000 × 1.604 mm
+- wing-retainer: valid single solid; STL watertight=True, volume=True, bodies=1; bbox=14.006 × 14.002 × 2.413 mm
 - STEP re-import: valid=True, solids=11
-- Archived body.stl inverse-aligned before union: watertight=True, bodies=1, extents=52.047 × 79.999 × 11.200 mm
-- Integral body/pivot mesh: watertight=True, bodies=1, extents=52.047 × 91.840 × 29.150 mm
-- approved +8% full-profile free-wing concept (no relief): watertight=True, bodies=1, extents=27.595 × 56.557 × 16.150 mm
+- Active circular-bore body BRep mesh before union: watertight=True, bodies=1, extents=52.047 × 79.997 × 11.200 mm
+- Integral body/pivot mesh: watertight=True, bodies=1, extents=52.047 × 90.790 × 29.150 mm
+- approved +8% full-profile free-wing concept (no relief): watertight=True, bodies=1, extents=27.595 × 56.557 × 17.150 mm
 - Kinematics keep one integral body/pivot shape and one separate free-wing shape; the active wing is aligned to the unchanged archived shoulder center.
 - Archived bird body scale is unchanged; the active free-wing face is uniformly enlarged by 8% in-plane.
 
@@ -24,7 +24,7 @@ ZERO-OVERLAP CHECKS (assembled nominal geometry)
 - drive cup ↔ adapter: 0.000000 mm³
 - adapter ↔ horn: 0.000000 mm³
 - Result: no unintended overlap in the checked coaxial stack.
-- Pre-union integral web ↔ archived body seam overlap: 39.896031 mm³.
+- Pre-union integral web ↔ archived body seam overlap: 47.028244 mm³.
 - Post-union result: body, web, shaft, nub, and toe arcs are one valid solid; no detachable body/pivot interface remains.
 
 COAXIALITY — ALL REFERENCED TO CIRCULAR-BASE CENTER (0, 0)
@@ -38,20 +38,20 @@ COAXIALITY — ALL REFERENCED TO CIRCULAR-BASE CENTER (0, 0)
 - Result: round-nub/toe center, foot pivot, bearing, body drive, drive cup, horn, SG90 shaft, and base center are one line.
 
 BODY-DRIVEN / WING-FREE KINEMATICS
-- Bird local foot axis (-1.000, -42.900) is translated by (1.000, 42.900) mm to base center.
-- Neutral shoulder center after translation: (-0.274117, 47.583240) mm
-- body=-12.0°: shoulder=(9.624985, 46.600424) mm; body/wing shoulder error=0.000000000 mm; body/wing intersection=0.000000 mm³; wing absolute angle=0.0°; relative wing angle=+12.0°
-- body=+0.0°: shoulder=(-0.274117, 47.583240) mm; body/wing shoulder error=0.000000000 mm; body/wing intersection=0.000000 mm³; wing absolute angle=0.0°; relative wing angle=+0.0°
-- body=+12.0°: shoulder=(-10.161239, 46.486440) mm; body/wing shoulder error=0.000000000 mm; body/wing intersection=0.000000 mm³; wing absolute angle=0.0°; relative wing angle=-12.0°
-- BODY is rigidly keyed to the foot drive and follows the SG90.
+- Bird local foot axis (-1.000, -42.600) is translated by (1.000, 42.600) mm to base center.
+- Neutral shoulder center after translation: (-0.274117, 47.283240) mm
+- body=-12.0°: shoulder=(9.562612, 46.306980) mm; body/wing shoulder error=0.000000000 mm; body/wing intersection=0.000000 mm³; wing absolute angle=0.0°; relative wing angle=+12.0°
+- body=+0.0°: shoulder=(-0.274117, 47.283240) mm; body/wing shoulder error=0.000000000 mm; body/wing intersection=0.000000 mm³; wing absolute angle=0.0°; relative wing angle=+0.0°
+- body=+12.0°: shoulder=(-10.098865, 46.192996) mm; body/wing shoulder error=0.000000000 mm; body/wing intersection=0.000000 mm³; wing absolute angle=0.0°; relative wing angle=-12.0°
+- BODY is rigidly coupled to the one-orientation foot drive and follows the SG90.
 - WING receives pure shoulder translation only; it is not rotated by the body/servo transform.
 
 DENSE INTEGRAL BODY-DRIVE / ROUND-NUB / TOE-ARC ↔ FREE-WING CLEARANCE
 - Required minimum modeled clearance: 0.500 mm.
-- Integral drive-core z extent: -11.000 to 18.153 mm.
+- Integral drive-core z extent: -11.000 to 18.154 mm.
 - Hidden concentric stem z extent: 0.600 to 17.350 mm.
 - Visible circular nub/toe plane z extent: 17.150 to 18.150 mm.
-- Active free-wing z extent: 0.447 to 16.613 mm.
+- Active free-wing z extent: -0.553 to 16.613 mm.
 - Visible foot plane axial gap beyond wing front: 0.537 mm.
 - Dense clearance sweep: 61 samples from -15.0° to +15.0° in 0.5° increments.
 - Method: conservative AABB separation when disjoint; exact OCC distance and Boolean overlap when bounding boxes overlap.
@@ -63,13 +63,21 @@ DENSE INTEGRAL BODY-DRIVE / ROUND-NUB / TOE-ARC ↔ FREE-WING CLEARANCE
 - Result: neither the complete integral body/pivot nor its compact nub/toe features hit the free wing anywhere in the sampled ±15° stop range.
 
 FREE WING BEARING / RETENTION
-- Original round wing shaft / body bore: Ø7.00 / Ø7.60 mm
+- Actual active round wing shaft / circular body bore: Ø7.00 / Ø7.60 mm
 - Nominal shoulder radial clearance: 0.30 mm/side
-- No D-key, flat, or other torque-transmitting feature crosses the free shoulder bearing.
-- Round wing retainer pass-through: Ø3.40 mm
-- Conceptual wing receiving pilot: Ø2.90 mm
+- NO KEY AT WING: no lug, flat, or other torque-transmitting feature crosses the free shoulder bearing.
+- Enlarged circular retainer: Ø14.00 × 2.40 mm
+- Retainer pass-through / wing receiving pilot: Ø3.40 / Ø2.90 mm
+- Provisional retainer countersink: Ø6.40 → Ø3.40 × 1.50 mm deep
+- Provisional flat-head screw envelope: Ø6.20 head / Ø3.00 shank; head sits flush
 - Retainer/body no-clamp axial gap: 0.55 mm
-- Round retainer and screw travel with the free wing; they retain axially without clamping the body.
+- Retainer bottoms on the extended wing shaft and travels with the wing; it retains axially without clamping the body.
+- Actual retainer ↔ body overlap/distance: 0.000000 mm³ / 0.550 mm
+- Actual retainer ↔ wing bottoming distance: 0.000000 mm
+- Actual retainer ↔ screw material overlap: 0.000000 mm³; flush-back error=0.000000 mm
+- Ø2.9 pilot / Ø7.6 bore refill: 0.000000 / 0.000000 mm³
+- Former body keyway restored before the circular bore cut: 313.955954 mm³
+- Screw-envelope engagement in the undersized receiving pilot: 4.100957 mm³ (thread-forming intent; not a printed-fit validation)
 
 PROVISIONAL BODY-DRIVE PRESENTATION
 - Body motion rendered: ±12.0°
@@ -77,12 +85,12 @@ PROVISIONAL BODY-DRIVE PRESENTATION
 - Front coaxial circular nub: Ø5.00 × 1.00 mm axial thickness
 - Nub front projection beyond active wing front: 1.54 mm
 - Rod length/diameter ratio: 0.20; it is shorter than its diameter and reads end-on as a circle.
-- Two same-plane circular toe arcs: Ø8.00 outer / Ø5.40 inner × 1.00 mm axial thickness each
+- Two same-plane circular toe arcs: Ø7.60 outer / Ø4.80 inner × 1.00 mm axial thickness each
 - Toe angular spans / top separation: 55.0° and 55.0° / 20.0°.
 - Nub and toe arcs occupy the same z=17.15 to 18.15 mm front plane.
-- Nub-to-toe radial clearance: 0.20 mm/side; toes fuse to the hidden Ø5.60 stem.
-- Hidden concentric integral stem: Ø5.60 mm; radial toe overlap=0.10 mm
-- Hidden integral body web: 6.00 mm capsule to (5.50, 7.50) mm × 1.80 mm axial thickness.
+- Nub-to-toe radial overlap: 0.10 mm/side; the rounded toe arcs fuse into the Ø5.00 nub and hidden Ø5.00 stem.
+- Hidden concentric integral stem: Ø5.00 mm; radial toe overlap=0.10 mm
+- Hidden tapered integral body web: 5.00 → 6.40 mm to (5.50, 7.50) mm × 1.80 mm axial thickness.
 - No long external stalk is present.
 - Circular base proxy: Ø105.0 mm, centered on the drive axis; size is an electronics-packaging placeholder, not a bird-fit boundary.
 - The bird intentionally may overhang the base; it was not scaled to fit the disk.
@@ -91,22 +99,22 @@ FOOT BODY-DRIVE / FASTENER ROLES
 - Moving shaft / stationary bore: Ø7.00 / Ø7.60 mm
 - Nominal radial bearing clearance: 0.30 mm/side
 - Stationary bearing length: 8.00 mm
-- Root support flange: Ø18.00 × 1.50 mm
+- Root support flange: Ø16.50 × 1.50 mm
 - Root-flange axial running gap: 0.20 mm
 - Drive cup / bearing axial gap: 0.20 mm
 - Receiving/thread pilot in integral body/rod: Ø2.90 mm (undersized role)
 - Retainer screw pass-through in drive cup: Ø3.40 mm (oversized role)
 - Counterbore: Ø5.80 × 1.80 mm
-- Shaft/cup D-key engagement: 1.00 mm with 0.15 mm nominal profile clearance
+- Shaft/cup one-orientation profile engagement: 1.00 mm with 0.15 mm nominal clearance
 - Adapter engagement / nose gap: 1.80 / 0.75 mm
 - Adapter horn receiving pilots: Ø1.80 mm
 - Horn screw pass-through holes: Ø2.20 mm
-- D-key exists only in this foot body-drive stack, never across the free wing bearing.
+- The non-round torque profile exists only in the servo drive stack, never across the free-wing bearing.
 - The stationary enclosure bearing and root flange carry structural support; the SG90 does not.
 
 LOAD CONTEXT — NOT A MOTOR VALIDATION
-- Integral body/pivot + separate free-wing center of mass at neutral: (0.242, 41.404, 6.878) mm
-- Bird COM-to-foot-axis in-plane lever: 41.40 mm
+- Integral body/pivot + separate free-wing center of mass at neutral: (0.241, 41.432, 6.862) mm
+- Bird COM-to-foot-axis in-plane lever: 41.43 mm
 - Solid-PLA mass illustration at 1.24 g/cm³: 40.5 g
 - Corresponding static wall-plane gravity moment illustration: 0.0165 N·m
 - Horizontal mounting has approximately zero gravity moment about the vertical servo axis.
@@ -114,6 +122,6 @@ LOAD CONTEXT — NOT A MOTOR VALIDATION
 
 UNVALIDATED
 - Integral-web strength/print orientation, printed thread formation, screw/head standard, counterbore fit, and access.
-- Free-wing retainer/screw proxy has not yet been integrated into production bird solids or physically tested.
+- Free-wing countersink angle/head/length, printed pilot, and retainer fit still require measured hardware and a physical coupon.
 - Adapter press fit, material shrink, horn/spline geometry, bearing wear, noise, and fatigue.
 - Internal stop construction, real balance, servo current/power integrity, and physical fit.

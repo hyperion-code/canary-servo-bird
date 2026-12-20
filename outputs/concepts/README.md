@@ -11,10 +11,12 @@ preferred over generated concept art.
 | --- | --- | --- |
 | [Enclosure underside](enclosure-underside-concept.png) | Show SG90, Teensy/header-wire volume, SEN0678 vent zone, USB-C side opening, screw bosses, two wall keyholes, and two command-strip guides | Geometry/export, envelope checks, and wall-mount separation checks passed; hardware verification pending |
 | [Enclosure diameter comparison](enclosure-diameter-comparison.png) | Compare the previous Ø110 layout with the repacked Ø105 layout using the same electronics and cable envelopes | Ø105 preserves at least 3.00 mm modeled inner-wall margin; physical hardware pending |
-| [Larger free wing](larger-wing-before-after.png) | Compare the archived wing with the full outline enlarged 8% about its unchanged shoulder center | Face area +16.64%; shaft, boss, and bearing hardware unchanged |
-| [Foot-axis motion](foot-pivot-motion.png) | Show the body rotating ±12° about the centered true-foot axis while the larger separate wing stays gravity-referenced | Dense 61-pose interference check and exports validate; torque, integral-web strength, stops, and physical fit pending |
-| [Feet in body context](foot-pivot-feet-on-bird.png) | Show the actual lower body with the central circular nub and two toe arcs, including the 0.10 mm closer before/after | Geometry-derived true-scale crop; physical appearance pending |
+| [Larger free wing](larger-wing-before-after.png) | Compare the archived wing with the full outline enlarged 8% about its unchanged shoulder center | Face area +16.64%; active shaft is rebuilt round and unscaled |
+| [Foot-axis motion](foot-pivot-motion.png) | Show the body rotating ±12° about the centered true-foot axis while the larger separate wing stays gravity-referenced | 61-pose closer-axis sweep passed with zero overlap; physical torque, stops, and fit pending |
+| [Feet in body context](foot-pivot-feet-on-bird.png) | Show the actual lower body with the central circular nub and two toe arcs | Geometry-derived true-scale crop; physical appearance pending |
 | [Integral body and pivot](foot-pivot-integral-body.png) | Show that the archived body geometry, hidden web, pivot shaft, nub, and feet are one continuous printable driven solid while the wing remains separate | Geometry-derived single-solid continuity view; web strength, print orientation, and physical fit pending |
+| [Elegant closer foot pivot](foot-pivot-elegant-closer.png) | Compare the `-42.9` and `-42.6` foot axes and expose the slimmer rounded hub/web/toe integration | Geometry-derived view; 61-pose clearance and one-solid checks passed |
+| [Countersunk round wing pivot](wing-pivot-countersunk-retainer.png) | Compare the archived key with the active keyless round shaft and show the countersunk screw stack in axial section | Actual-BRep checks passed; screw/countersink and printed fit still require a hardware coupon |
 
 ## Proposed render legend
 
@@ -64,11 +66,11 @@ electronics or cable keepouts. Moving the Teensy/wire volume inward, moving the
 four screw bosses to an Ø85 mm pitch circle, using a provisional Ø7.4 mm boss,
 and shifting the command-strip guides inward preserves modeled inner-wall
 margins of 3.00 mm at the bosses, 3.29 mm at the full 20 mm Dupont/header
-keepout, and 3.32 mm at the SEN0678 envelope. The unscaled 80 mm bird is
-translated so its active local foot point `(-1, -42.9)` lands at the
-exact base/SG90 center and intentionally overhangs the smaller disk by
-30.37 mm. Three repositioned support probes each have 100% projected body
-footprint coverage. The SG90 retains 2.00 mm bottom and 2.50 mm deck clearance.
+keepout, and 3.32 mm at the SEN0678 envelope. The unscaled 80 mm bird's active
+local `(-1, -42.6)` foot point lands at the exact base/SG90 center and
+intentionally overhangs the Ø105 disk by 30.07 mm. All three repositioned
+support probes retain 100% projected body-footprint coverage. The SG90 retains
+2.00 mm bottom and 2.50 mm deck clearance.
 These remain envelope checks, not recommended manufacturing fits.
 
 The source retains the actual Teensy 4.0 dimensions of 35.56 × 17.78 × 1.57 mm
@@ -105,6 +107,8 @@ physical-print validation claim.
 - [Assembled foot-axis concept](foot-pivot-assembled.png)
 - [Circular nub/toe close-up](foot-pivot-feet-closeup.png)
 - [Feet in actual lower-body context](foot-pivot-feet-on-bird.png)
+- [Elegant closer-axis comparison](foot-pivot-elegant-closer.png)
+- [Keyless countersunk wing-pivot comparison/section](wing-pivot-countersunk-retainer.png)
 - [Integral body/pivot continuity](foot-pivot-integral-body.png)
 - [Three-position ±12° motion view](foot-pivot-motion.png)
 - [Bearing and fastener half-section](foot-pivot-section.png)
@@ -119,28 +123,35 @@ physical-print validation claim.
 from the prior checkpoint. It is not a current printable part; use
 `foot-pivot-integral-body-drive.stl` for the continuous body/pivot concept.
 
-This corrected pass translates local foot point `(-1.0, -42.9)` mm to the exact
-center of the Ø105 mm base and SG90 axis, placing the pivot 0.10 mm closer to
-the lower body than the prior `(-1.0, -43.0)` checkpoint. The archived body
+This active pass translates local foot point `(-1.0, -42.6)` mm to the exact
+center of the Ø105 mm base and SG90 axis, placing the pivot 0.30 mm closer to
+the lower body than the prior `(-1.0, -42.9)` checkpoint. The archived body
 geometry, hidden diagonal integral web, pivot rod/shaft, and feet are one
 continuous printable driven solid; the separate wing receives only shoulder
 translation and stays at a constant gravity-referenced angle. The visible perch
-is a provisional
-Ø5.0 × 1.0 mm circular nub with two same-plane Ø8.0 OD / Ø5.4 ID × 1.0 mm toe
-arcs. Its `z=17.15–18.15 mm` plane begins 0.537 mm ahead of the larger wing's
-true `z=16.613 mm` front limit, so it reads as little feet around a circle
-rather than a projecting stalk.
+is a provisional Ø5.0 × 1.0 mm circular nub on a Ø5.0 mm stem with two
+same-plane Ø7.6 OD / Ø4.8 ID × 1.0 mm toe arcs. A Ø10.5 mm hidden hub,
+5.0→6.4 mm tapered web, and Ø16.5 mm root flange make the transition slimmer
+and more rounded while preserving one continuous driven solid.
 
-All seven modeled axis references have 0.000 mm offset. The integral foot-drive
-geometry outside the archived body and the visible foot feature were checked
-against the larger free wing at 61 body poses from −15° through +15°. Both
-maximum overlap values are 0.000000 mm³; minimum clearances are 0.559 mm for
-the foot-drive geometry and 0.550 mm for the visible nub/toes. At −12°, 0°, and
-+12°, shoulder error and body/wing intersection are zero; the wing retainer
-leaves a provisional 0.55 mm no-clamp gap. The enclosure bearing carries
-structural load; the SG90 does not. Motor adequacy, integral-web strength,
-print orientation, printed interfaces, stops, wear, and physical fit remain
-unvalidated.
+The wing joint is also rebuilt rather than carrying the archived bayonet: a
+circular Ø7 shaft runs in a circular Ø7.6 body bore and contains a blind Ø2.9
+mm receiving pilot. A separate Ø14 × 2.4 mm circular retainer uses a Ø3.4 mm
+pass-through, provisional Ø6.4→Ø3.4 × 1.5 mm countersink, and provisional
+Ø6.2 mm-head / Ø3.0 mm-shank flat-head screw. It bottoms on the shaft and
+leaves 0.55 mm to the body. No lug, keyway, flat, clamp, or servo-torque path
+remains at the wing; the non-round one-orientation coupling exists only in the
+servo/body drive stack.
+
+The updated exact sweep checks 61 body poses from −15° through +15° in 0.5°
+steps. Maximum drive-core, complete integral-body, and visible-foot overlap are
+all 0.000000 mm³; minimum clearances are 0.559 mm for the complete drive core
+and 0.550 mm for the visible nub/toes. The fused body/pivot is one valid
+watertight solid with 47.028 mm³ pre-union web/body seam overlap, and the STEP
+re-import contains 11 valid solids. The enclosure bearing carries structural
+load; the SG90 does not. Motor
+adequacy, integral-web strength, print orientation, printed interfaces, stops,
+wear, and physical fit remain unvalidated.
 
 ## Larger free-wing files
 
@@ -152,8 +163,9 @@ unvalidated.
 - Source: [`work/larger_wing_concept.py`](../../work/larger_wing_concept.py)
 
 The whole visible profile is scaled 1.08× around the unchanged shoulder center,
-raising its planar face area from 1042.631 to 1216.131 mm² (+16.64%). The Ø7
-shaft, Ø19.1 boss, 4.8 mm face thickness, lug, retainer axis, and body bearing
-remain unchanged. The standalone cross-check reports zero body/wing and compact
-nub/wing overlap across the same 61-pose ±15° sweep, with 0.559 mm minimum
-compact-nub distance. No notch, slot, relief, or forced wing angle is used.
+raising its planar face area from 1042.631 to 1216.131 mm² (+16.64%). The active
+pivot hardware is not scaled: it is rebuilt as a round Ø7 shaft and Ø19.1 boss
+with a blind Ø2.9 mm pilot in a circular Ø7.6 body bore. The archived lug and
+body keyway are absent. No notch, slot, relief, or forced wing angle is used;
+the closer-axis cross-check reports zero overlap and 0.559 mm minimum compact-
+nub distance across 61 poses.

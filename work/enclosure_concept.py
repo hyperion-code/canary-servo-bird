@@ -82,12 +82,13 @@ class Dims:
     # exact coaxial line in base coordinates.
     pivot_x: float = 0.0
     pivot_y: float = 0.0
-    # Archived bird translation only (never scale): the revised true-foot point
-    # moves 0.10 mm toward the lower body and lands at the base origin.
+    # Archived bird translation only (never scale): the active true-foot point
+    # is 0.30 mm closer to the lower body than the prior -42.9 checkpoint and
+    # lands at the base origin.
     bird_foot_local_x: float = -1.0
-    bird_foot_local_y: float = -42.9
+    bird_foot_local_y: float = -42.6
     bird_shift_x: float = 1.0
-    bird_shift_y: float = 42.9
+    bird_shift_y: float = 42.6
     # Generic component envelopes used only for layout communication.
     sg90_x: float = 22.7
     sg90_y: float = 12.2
@@ -204,7 +205,7 @@ def support_points() -> list[tuple[float, float]]:
     # Three discrete pads support the archived flat-back body independently of
     # the servo shaft.  These locations follow the corrected foot translation
     # and sit fully inside the archived body footprint, outside the rear recess.
-    return [(5.0, 15.0), (-8.0, 27.0), (8.0, 27.0)]
+    return [(5.0, 14.7), (-8.0, 26.7), (8.0, 26.7)]
 
 
 def make_top() -> tuple[cq.Workplane, cq.Workplane, cq.Workplane]:
