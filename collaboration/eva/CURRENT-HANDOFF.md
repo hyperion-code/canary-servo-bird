@@ -5,6 +5,7 @@
 - Ian requested a larger motor with a real top mount, inline glued USB adapter and recessed screw cover.
 - Review [the new sections and six-part plate](../../outputs/concepts/README.md). The top has four motor posts and the PCB sits 18 mm behind the USB flat.
 - Check the physical spline, screw, ear spacing, cap fit and adapter before printing.
+- The 61-pose sweep passed with 10 mm minimum drive clearance. See the MG996R validation report.
 
 ## Previous SG90 scope
 

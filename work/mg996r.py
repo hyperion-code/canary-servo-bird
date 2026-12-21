@@ -187,7 +187,7 @@ gap = min(sweep['drive-core-minimum'], sweep['features-minimum'], shape(cap).dis
 assert gap >= .5
 assert abs(shape(ret).distance(shape(top))-.45)<1e-5
 (out/'mg996r-validation.txt').write_text(
-    'Provisional MG996R fit study. CAD checks only.\n'
+    'Provisional MG996R fit study. Digital checks only.\n'
     'Six single watertight prints, STEP reimport valid, plate spacing checked.\n'
     'Four posts contacting ears, M3 x 10 envelopes, 2.8 pilots and 4.4 ear clearance.\n'
     'Head and spline end touch opposite faces of 0.80 land. Pilot floor clearance 0.60.\n'
