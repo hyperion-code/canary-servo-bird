@@ -17,7 +17,7 @@ R, floor, deck = 58., -54.2, -6.4
 e.D = replace(e.D, enclosure_od=116, bottom_bolt_circle=49)
 e.BOTTOM_R = R - e.D.wall - .25
 f.D = replace(f.D, shaft_diameter=9, bearing_bore_diameter=9.6,
-    short_peg_diameter=8.6, integral_web_axis_width=8.6, integral_web_body_width=8,
+    short_peg_diameter=8.6, hidden_hub_diameter=8.6, integral_web_axis_width=8.6, integral_web_body_width=8,
     root_flange_thickness=3.2,
     direct_shaft_back_z=-8.6, direct_spline_base_z=-8.6,
     direct_spline_tip_z=-4.6, direct_spline_socket_front_z=-4.6,
@@ -57,40 +57,70 @@ for x,y in e.bolt_points():
 bottom = e.make_bottom().translate((0,0,floor))
 case = box(10.35,0,-47.5,40.7,19.7,37)
 ears = box(10.35,0,-20.7,54,19.7,3)
+# Printed receiving pilots for provisional M3 thread-forming fasteners.
+pilot, major, ear_clear = 2.65, 3., 4.4
+assert pilot < major < ear_clear
 fasteners = []
 for x,y in product((-14.15,34.85),(-5,5)):
-    ears = ears.cut(pin(x,y,-21,4.4,4))
-    boss = pin(x,y,-17.7,7.2,14).cut(pin(x,y,-18,2.8,10))
+    ears = ears.cut(pin(x,y,-21,ear_clear,4))
+    boss = pin(x,y,-17.7,7.2,14).cut(pin(x,y,-18,pilot,10))
     top = top.union(boss)
-    fasteners.append(pin(x,y,-23.1,6,2.4).union(pin(x,y,-20.7,3,10)))
+    fasteners.append(pin(x,y,-23.1,6,2.4).union(pin(x,y,-20.7,major,10)))
+# Fixed glue lands and four independent flex fingers. The round beads
+# intentionally intrude 0.10 per side into the nominal case envelope.
+beads = []
+for side in (-1,1):
+    top = top.union(box(10.35,side*10.95,-29,13,1.8,24))
+    for x in (-3,23.7):
+        top = top.union(box(x,side*10.95,-30,8,1.6,25))
+        beads.append(cq.Workplane("YZ",origin=(x-3,side*10.95,-28)).circle(1.2).extrude(6))
+for x in (-10.9,31.6):
+    top = top.union(box(x,0,-17.6,1.6,18,12))
 spline = f.spline_prism(6,5.4,25,-8.6,4)
 motor = case.union(ears).union(pin(0,0,-10.6,12,2)).union(spline)
 motor = motor.cut(pin(0,0,-11.4,2.7,7))
 screw = f.make_included_servo_screw()
-# Positive stop for a removable plug, face 0.2 below the leg.
-rim = pin(0,0,.8,7.1,2)
-core = f.make_integral_drive_core(deck_face=deck+3).cut(rim)
-cap = pin(0,0,.8,6.9,.8).union(pin(0,0,-.6,6.1,1.4).edges('<Z').chamfer(.25))
+# Full-width cap owns the last millimetre, overhanging the foot by 0.3 radial.
+trim = pin(0,0,.8,9.6,2)
+core = f.make_integral_drive_core(deck_face=deck+3).cut(trim)
+cap = pin(0,0,.8,9.2,1).edges(">Z").fillet(.35).union(pin(0,0,-.6,6.1,1.4).edges('<Z').chamfer(.25))
 arch = f.with_active_free_wing(f.load_archived_components(),
     f.make_larger_wing(include_foot_sweep_relief=False),source_label='+8%')
 arch = f.with_integral_body_drive(arch,core)
-body = arch['integral_body_shape'].cut(shape(rim)).clean()
+body = arch['integral_body_shape'].cut(shape(trim)).clean()
 wing = arch['wing_shape']
 ret = f.make_free_wing_retainer()
-# Side port on a local flat. Rear-loaded adapter shoulder seats against a glue pad.
-# Fill the curved wall first so the flat has a continuous perimeter.
-pad = box(49,-26,-24,14,16,12).intersect(pin(0,0,-25,116,14))
-top = top.union(pad).cut(box(56,-26,-23,16,14,10))
-top = top.cut(box(48,-26,-20,16,9.6,4))
-usb = box(45,-26,-19.7,6,9,3.4).union(box(36,-26,-21,12,11,6))
-board = box(12.22,-26,-20.5,35.56,17.78,1.57)
-jack = box(27.5,-26,-18.93,5,8,2.5)
+# Radial port. Only the 7 mm high band is chord-cut.
+angle = -20
+def radial(part,deg=angle):
+    return part.rotate((0,0,0),(0,0,1),deg)
+face = math.sqrt(R**2-7**2)
+pad = box(face-4,0,-22,4,14,8)
+top = top.union(radial(pad)).cut(radial(box(face+2,0,-21.5,4,16,7)))
+def nose(start,length,width,height):
+    return cq.Workplane('YZ',origin=(start,0,-18)).slot2D(width,height).extrude(length)
+top = top.cut(radial(nose(face-7,9,9.6,4)))
+socket = radial(nose(face-6,6,9,3.4).union(box(face-9.5,0,-21,7,12,6)))
+plug = radial(box(face+7,0,-21.25,14,13,6.5))
+contact(top,plug,'cable head flat')
+contact(socket,plug,'flush port')
+board = box(.22,-26,-20.5,35.56,17.78,1.57)
+jack = box(15.5,-26,-18.93,5,8,2.5)
 board = board.union(jack)
-wires = box(12.22,-26,-40.5,35.56,21,20)
-# Slide board along side guides into adapter. Retain with small glue dots.
+wires = box(.22,-26,-40.5,35.56,21,20)
 for y in (-36.4,-15.6):
-    top = top.union(box(11,y,-20.5,31,2.6,17))
-    top = top.union(box(11,y+(.9 if y<-26 else -.9),-18.75,31,3,2))
+    top = top.union(box(-1,y,-20.5,31,2.6,17))
+    top = top.union(box(-1,y+(.9 if y<-26 else -.9),-18.75,31,3,2))
+micro = box(21.5,-26,-21,7,9,6)
+a=math.radians(angle)
+end = ((face-13)*math.cos(a),(face-13)*math.sin(a))
+path2 = cq.Workplane('XY',origin=(0,0,-18)).spline(
+    [(25,-26),(30,-24),(35,-17),(38,-15.2),end],
+    tangents=[(1,0),(math.cos(a),math.sin(a))])
+lead = cq.Workplane('YZ',origin=(25,-26,-18)).circle(1.5).sweep(path2)
+contact(lead,micro,'micro cable')
+contact(lead,socket,'socket cable')
+usb = socket.union(lead).union(micro)
 sensor = box(-9,30,-16,32,22,1.6).union(box(-9,30,-14.4,16,16,6))
 power = box(-34,0,-28,18,20,10)
 paths = []
@@ -122,6 +152,14 @@ clear(f.make_included_servo_screw_head(),motor,'head')
 assert overlap(screw,motor)>0
 assert abs(shape(screw).BoundingBox().zmin-D.direct_servo_pilot_back_z-.6)<1e-5
 assert abs(body.distance(shape(top))-.2)<1e-5
+for bead in beads:
+    assert 0 < overlap(bead,case) < 1
+    for name,p in components.items():
+        if name not in ('servo','shell'):
+            clear(bead,p,name)
+    top = top.union(bead)
+components['shell']=top
+assert abs(overlap(top,motor)-sum(overlap(b,case) for b in beads))<1e-5
 print('Fit checks passed',flush=True)
 
 printed = dict(top=top,bottom=bottom,body=body,wing=wing,retainer=ret,cap=cap)
@@ -169,30 +207,32 @@ for x,y in e.bolt_points():
 ax=panel([.49,.52,.22,.37],'02   Ear screws',(-20,40),(-49,0))
 for p,col in [(top,ink),(motor,blue),*( (b,red) for b in fasteners[1::2])]:
     plot(ax,p,col,5)
-ax=panel([.73,.52,.25,.37],'03   Recessed cap',(-9,9),(-12,3))
+ax=panel([.73,.52,.25,.37],'03   Overlapping cap',(-9,9),(-12,3))
 for p,col in [(top,ink),(motor,blue),(body,gold),(screw,red),(cap,green)]:
     plot(ax,p,col,0)
-ax=panel([.49,.12,.49,.32],'04   Micro USB to USB-C  /  glue at the inner shoulder',(-8,56),(-38,-4))
-for p,col in [(top,ink),(board,green),(usb,gold)]:
-    plot(ax,p,col,-26)
-ax.text(5,-27,'18 mm setback from flat',fontsize=10)
+ax=panel([.49,.12,.49,.32],'04   Radial USB-C  /  section through cable head',(42,70),(-23,-13))
+for p,col in [(top,ink),(socket,gold),(plug,blue)]:
+    plot(ax,radial(p,-angle),col,0)
+ax.text(58,-22.6,'13 × 6.5 mm plug',fontsize=9)
 fig.text(.5,.49,'Four M3 mounts                 0.8 mm seat above spline',color=ink)
 fig.text(.04,.04,'MG996R   /   Provisional hardware envelopes     •     Verify ear spacing, spline, screws and adapter before printing',color=ink)
 fig.savefig(out/'mg996r-fit.png',dpi=110)
 plt.close(fig)
 
 sweep = f.sample_drive_core_to_wing_clearance(
-    dict(integral_body=body,drive_core=core,front_features=f.make_visible_foot_feature_components()['fused']),wing)
+    dict(integral_body=body,drive_core=core,front_features=cap),wing)
 gap = min(sweep['drive-core-minimum'], sweep['features-minimum'], shape(cap).distance(wing))
 assert gap >= .5
 assert abs(shape(ret).distance(shape(top))-.45)<1e-5
 (out/'mg996r-validation.txt').write_text(
     'Provisional MG996R fit study. Digital checks only.\n'
     'Six single watertight prints, STEP reimport valid, plate spacing checked.\n'
-    'Four posts contacting ears, M3 x 10 envelopes, 2.8 pilots and 4.4 ear clearance.\n'
+    'Four posts contacting ears, M3 x 10 envelopes, 2.65 pilots and 4.4 ear clearance.\n'
     'Head and spline end touch opposite faces of 0.80 land. Pilot floor clearance 0.60.\n'
-    'Cap nominal line fit, 0.20 recessed. Flange gap 0.20, rear retainer gap 0.45.\n'
+    'Cap nominal line fit, 0.30 radial overhang. Flange gap 0.20, rear retainer gap 0.45.\n'
     'Three side vent paths clear. Adapter shoulder contacts pad. 20 mm wire allowance.\n'
+    'Four spring beads with 0.10 nominal interference per side. No other motor overlap.\n'
+    'Flush radial USB-C. 14 x 7 chord, 13 x 6.5 plug envelope clears. Flexible lead assumed.\n'
     f'61 poses +/-15 degrees. Drive clearance >= {gap:.3f} mm. Body/wing overlap {sweep["integral-body-maximum-overlap"]:.6f} mm3.\n'
     'Measure actual hardware and test thread fit, printed spline strength, cap retention, sensor placement and response.\n',
     encoding='utf8', newline='\n')

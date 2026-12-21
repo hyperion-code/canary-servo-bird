@@ -6,13 +6,20 @@ material checks are still required.
 
 ## Active MG996R inspection
 
-[Section views](mg996r-fit.png) · [Assembly STEP](mg996r-assembly.step) · [Neutral 3MF](mg996r-inspection.3mf) · [Checks](mg996r-validation.txt)
+[Port, cradle and cap](mg996r-details.png) · [Section views](mg996r-fit.png) · [Assembly STEP](mg996r-assembly.step) · [Neutral 3MF](mg996r-inspection.3mf) · [Checks](mg996r-validation.txt)
 
-Run `work/mg996r.py` as a standalone script. Use only the mg996r-prefixed outputs together.
+Run `work/mg996r.py` then `work/mg996r_details.py`. Use only the mg996r-prefixed outputs together.
 The Ø116 × 50.8 mm housing keeps the motor axis centered. Four M3 × 10 screws
 enter from the rear through the ears into integral top posts. Remove the back
 to service them. The bird installs from the front with the drive screw and then
-the separate recessed cap. Test the nominal line fit before fitting the cap.
+the Ø9.2 cap. Its rounded lip replaces the final 1 mm of the foot and extends
+0.30 mm beyond the Ø8.6 peg. Test the stem fit before assembly.
+
+For M3 thread-forming screws the printed pilots are Ø2.65 and the servo ears
+have Ø4.4 clearance. Test on scrap first. For screw-free installation, dry-fit
+the case between the flexible ribs (0.10 mm interference each side). Seat both
+ears on the posts and bond to the fixed central lands. Keep glue away from
+the fingers and shaft. Test retention under load before relying on glue alone.
 
 The KEAcvise MG996R study uses the [TowerPro family envelope](https://towerpro.com.tw/product/mg996r/)
 of 40.7 × 19.7 × 42.9 mm. Verify 49 × 10 mm hole spacing, 10 mm shaft offset,
@@ -20,9 +27,11 @@ ear height, 25T Ø6 spline, M3 × 7 center screw, usable thread depth and case
 clearance on the actual unit. Test a socket coupon before loading the bird.
 Use a separately regulated servo supply with common ground and verify peak current.
 
-Slide the Teensy along the guides toward the adapter. Dry-fit the full stack
-before gluing the adapter shoulder to the inside pad. The assumed adapter spans
-18 mm from PCB edge to the flat, with a 9 × 3.4 mm nose in a 9.6 × 4 mm opening.
+Use a short flexible micro-USB to USB-C lead. The Ø116 wall is chord-cut
+only over 14 × 7 mm, removing at most 0.424 mm. Glue the socket shoulder inside
+with the nose flush in the 9.6 × 4 opening. Dry-fit the 9 × 3.4 nose and check
+the actual cable head against the assumed 13 × 6.5 envelope. The Ø3 cable
+path illustrates routing only. Verify length, bend radius and strain relief.
 Verify insertion depth, plug shell clearance and wire bends. The sensor and power
 volumes are placement studies. Keep the three air paths free of wiring and glue.
 Check supports and print orientation before slicing.
