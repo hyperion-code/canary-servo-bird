@@ -57,13 +57,12 @@ material checks are still required.
 
 ## Packaging status
 
-Bambu Studio import and display-color assignment are deliberately deferred
-until the geometry is improved and approved. The prior six-object colored 3MF,
+The [neutral inspection plate](canary-direct-servo-printable-set.3mf) includes
+the flush perch and raised side slots. The prior six-object colored 3MF,
 white-button part, long-peg renders, and padded/recessed-base render are retained
 as historical artifacts under
 [`context/historical-artifacts/long-peg-and-padded-base/`](../../context/historical-artifacts/long-peg-and-padded-base/).
 They are not current print inputs and are outside the live gallery.
 
-The future package builder is already button-free and neutral: it prepares five
-separately named geometry objects with no material or color records. Its XML
-was checked in memory, but no new 3MF was written or imported in this pass.
+The package contains five separate objects without material or color records.
+Review orientation and supports before slicing.

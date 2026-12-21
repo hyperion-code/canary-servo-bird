@@ -20,8 +20,7 @@
 - Include geometry-derived inspection views with every CAD change, integrate
   verified checkpoints directly to `main`, and keep both collaboration lanes
   synchronized with frequent pushes.
-- Do not spend time assigning colors or importing the next package into Bambu
-  Studio until the geometry is improved.
+- Ian requested a Bambu Studio inspection of the latest geometry without colors.
 
 ## Current checkpoint
 
@@ -58,13 +57,12 @@
   - `outputs/concepts/enclosure-clean-face-section.png`
   - `outputs/concepts/enclosure-concept-overview.png`
   - `outputs/concepts/enclosure-underside-concept.png`
-- Bambu import and color assignment are intentionally deferred. The stale
+- The stale
   colored 3MF and superseded long-peg/padded-base artifacts moved to
   `context/historical-artifacts/long-peg-and-padded-base/` and are not active
   print inputs.
-- `work/build_bambu_printable_set.py` is prepared for a later neutral five-part
-  package with no button, material, or color records; its XML was checked in
-  memory, but no new 3MF was written or imported.
+- [Neutral Bambu plate](../../outputs/concepts/canary-direct-servo-printable-set.3mf)
+  contains five separate parts. Check orientation and supports before printing.
 
 ## Still provisional
 

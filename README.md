@@ -44,8 +44,8 @@ the next servo-driven revision.
   root flange keeps a 0.20 mm gap, and three concealed 2.2 × 8 mm perimeter
   slots replace the former top-face sensor vents. The USB opening remains on
   the enclosure side.
-- **Bambu packaging:** no Bambu import or color assignment was made for this
-  geometry checkpoint. The prior color-assigned direct-servo package is retained
+- The [Bambu inspection plate](outputs/concepts/canary-direct-servo-printable-set.3mf)
+  contains five uncolored parts. The prior color-assigned direct-servo package is retained
   only as a historical artifact.
 - **Clearance rule:** the short foot pivot must remain outside the larger
   free-wing envelope throughout the provisional ±15° body sweep.
