@@ -92,8 +92,15 @@
   block.
 - The included short servo screw is preloaded through the rear socket, passes
   through a Ø2.2 mm body bore, and is tightened through a Ø3.2 mm front driver
-  bore into the servo. A separate removable white Ø5.2 × 1.2 mm button with a
-  provisional Ø3.3 mm plug closes the access and does not preload the screw.
+  bore into the servo. The white button must not stand proud: its Ø3.35 ×
+  0.25 mm face sits at `z=17.15`, 1.00 mm behind the yellow foot/nub face at
+  `z=18.15`, in a provisional Ø3.50 mm locating counterbore. A Ø3.30 ×
+  0.75 mm interference plug engages the Ø3.20 mm driver bore, leaving 0.75 mm
+  nominal seat wall; a tiny edge pick notch provides removal access. It does
+  not preload the screw, and fit/removal still require a coupon.
+- The regenerated 61-pose sweep reports 0.000000 mm³ button/wing overlap and
+  1.165 mm minimum clearance for the recessed button alone; the existing
+  0.559 mm drive-core and 0.550 mm visible-foot minima remain valid.
 - New geometry-derived handoff views are
   `foot-pivot-elegant-closer.png` and
   `wing-pivot-countersunk-retainer.png`. The newest direct-drive inspection is

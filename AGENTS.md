@@ -73,11 +73,16 @@
   through the larger rear spline socket and threaded only into the SG90 output.
   The body uses a Ø2.2 mm screw pass-through and a long Ø3.2 mm front driver
   bore; neither is a receiving thread pilot.
-- Close the front driver bore with the separate removable white
-  Ø5.2 × 1.2 mm button and its provisional Ø3.3 mm interference plug. The
+- Close the front driver bore with a separate removable white button that does
+  not stand proud of the bird. Its Ø3.35 × 0.25 mm visible face sits at
+  `z=17.15`, exactly 1.00 mm behind the surrounding yellow foot/nub face at
+  `z=18.15`, in a provisional Ø3.50 mm locating counterbore. Use a Ø3.3 ×
+  0.75 mm interference plug in the Ø3.2 mm driver bore, retain at least 0.75 mm
+  of stem wall around the seat, and provide the tiny edge pick notch. The
   button visually covers the recessed screw but must not contact or preload its
-  head. Keep this drive and support path mechanically independent of the free
-  wing bearing.
+  head. Treat the seat, interference, and removal access as coupon-dependent.
+  Keep this drive and support path mechanically independent of the free-wing
+  bearing.
 - Keep all unmeasured fit, press-fit, counterbore, fastener, board, and enclosure
   dimensions explicitly provisional until they are measured or confirmed.
 - Across the design, receiving holes intended to form or hold screw threads are

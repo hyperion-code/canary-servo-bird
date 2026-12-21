@@ -17,13 +17,13 @@ preferred over generated concept art.
 | [Integral body and pivot](foot-pivot-integral-body.png) | Show that the archived body geometry, hidden web, pivot shaft, nub, and feet are one continuous printable driven solid while the wing remains separate | Geometry-derived single-solid continuity view; web strength, print orientation, and physical fit pending |
 | [Elegant closer foot pivot](foot-pivot-elegant-closer.png) | Compare the `-42.9` and `-42.6` foot axes and expose the slimmer rounded hub/web/toe integration | Geometry-derived view; 61-pose clearance and one-solid checks passed |
 | [Countersunk round wing pivot](wing-pivot-countersunk-retainer.png) | Compare the archived key with the active keyless round shaft and show the countersunk screw stack in axial section | Actual-BRep checks passed; screw/countersink and printed fit still require a hardware coupon |
-| [Direct SG90 body drive](direct-servo-body-button-cap.png) | Inspect the direct spline socket, included short screw, reinforced top bore, front tool access, and removable white button in section, exploded, and bird-facing views | Generated BReps pass nominal geometry checks; actual SG90/screw/driver and printed fits require measurement/coupons |
+| [Direct SG90 body drive](direct-servo-body-button-cap.png) | Inspect the direct spline socket, included short screw, reinforced top bore, front tool access, and white button recessed 1.00 mm below the yellow foot/nub face | Generated BReps pass nominal geometry checks; actual SG90/screw/driver and printed fits require measurement/coupons |
 | [Color-assigned Bambu printable set](canary-direct-servo-printable-set.3mf) | Open the six current printable parts as separate named objects with warm-white enclosure, yellow body, gold wing, gray retainer, and white access button | Standards-based 3MF; colors are display assignments, not a printer/process preset |
 
 ## Proposed render legend
 
 - Yellow: archived bird/wing geometry.
-- White: removable front driver-access button.
+- White: removable front driver-access button, recessed below the yellow face.
 - Blue: SG90 placeholder and provisional direct spline.
 - Light gray: top and bottom enclosure parts.
 - Green: electronics placeholders.
@@ -157,13 +157,19 @@ Its rear socket uses a provisional 20-tooth Ø4.8/Ø4.2 mm SG90 spline envelope
 with 0.12 mm nominal profile clearance. The included short servo screw is
 preloaded through the larger rear socket, passes through a Ø2.2 mm body bore,
 and is tightened into the servo through the Ø3.2 mm front driver bore. A
-separate removable white Ø5.2 × 1.2 mm button with a provisional Ø3.3 mm plug
-closes the access without preloading the screw.
+separate removable white button uses a Ø3.35 × 0.25 mm visible face at
+`z=17.15`, exactly 1.00 mm behind the yellow foot/nub face at `z=18.15`. A
+provisional Ø3.50 mm counterbore locates it with 0.075 mm radial clearance, and
+a Ø3.30 × 0.75 mm interference plug engages the Ø3.20 mm driver bore while
+leaving 0.75 mm of stem wall at the seat. A tiny edge pick notch provides
+removal access. It closes the access without preloading the screw; seat, plug,
+and removal fits remain coupon-dependent.
 
 The updated exact sweep checks 61 body poses from −15° through +15° in 0.5°
 steps. Maximum drive-core, complete integral-body, and visible-foot overlap are
 all 0.000000 mm³; minimum clearances are 0.559 mm for the complete drive core
-and 0.550 mm for the visible nub/toes. The fused body/pivot is one valid
+and 0.550 mm for the visible nub/toes. The recessed white button independently
+has 0.000000 mm³ overlap and 1.165 mm minimum wing clearance. The fused body/pivot is one valid
 watertight solid with 47.028 mm³ pre-union web/body seam overlap, and the STEP
 re-import contains 9 valid solids. The reinforced enclosure-top bore carries
 radial load so the SG90 output is not the sole support. Motor

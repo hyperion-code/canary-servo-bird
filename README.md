@@ -33,9 +33,11 @@ the next servo-driven revision.
   removed. The integral Ø7 shaft runs in the reinforced Ø7.6 enclosure-top
   bore and fits directly over a provisional 20-tooth Ø4.8/Ø4.2 SG90 spline.
   The included short servo screw is preloaded through the rear socket and
-  reached through a Ø3.2 front driver bore. A removable white Ø5.2 × 1.2 mm
-  button closes that bore without preloading the screw; all fits remain
-  measurement- and coupon-dependent.
+  reached through a Ø3.2 front driver bore. A removable white Ø3.35 × 0.25 mm
+  face sits 1.00 mm behind the surrounding yellow foot/nub face in a
+  provisional Ø3.50 mm locating counterbore; its Ø3.3 × 0.75 mm interference
+  plug closes the bore without preloading the screw. A tiny edge pick notch
+  provides removal access. All fits remain measurement- and coupon-dependent.
 - **Clearance rule:** the short foot pivot must remain outside the larger
   free-wing envelope throughout the provisional ±15° body sweep.
 - **Visualization rule:** every 3D-model change must include a geometry-derived

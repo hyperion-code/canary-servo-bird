@@ -67,10 +67,16 @@ included short servo screw is preloaded through that larger rear socket, passes
 through a Ø2.2 mm body bore, and threads only into the servo output. A Ø3.2 mm
 front bore admits the driver.
 
-A separate removable white Ø5.2 × 1.2 mm button with a provisional Ø3.3 mm
-interference plug closes the front driver bore. It visually covers the deeply
-recessed screw but neither touches nor preloads its head. The generated
-inspection sheet is `outputs/concepts/direct-servo-body-button-cap.png`.
+A separate removable white button closes the front driver bore without standing
+proud of the bird. Its Ø3.35 × 0.25 mm face sits at `z=17.15`, exactly 1.00 mm
+behind the surrounding yellow foot/nub face at `z=18.15`, in a provisional
+Ø3.50 mm locating counterbore with 0.075 mm radial clearance. A Ø3.30 ×
+0.75 mm interference plug engages the Ø3.20 mm driver bore while leaving
+0.75 mm of nominal stem wall at the seat. A tiny edge pick notch provides
+removal access. The button visually covers the deeply recessed screw but
+neither touches nor preloads its head; seat, interference, and removal remain
+coupon-dependent. The generated inspection sheet is
+`outputs/concepts/direct-servo-body-button-cap.png`.
 
 The updated `-42.6 mm` geometry passes the exact 61-pose sweep from −15°
 through +15°: maximum drive-core, complete-body, and visible-foot overlaps are
@@ -116,8 +122,9 @@ replacement shows body motion and independent wing motion explicitly.
 - Verify that the Ø4.0 mm provisional included-screw head can be preloaded
   through the larger rear socket, seats behind the Ø3.2 mm driver bore, and
   threads only into the SG90 output through the Ø2.2 mm body pass-through.
-- Verify the separate Ø5.2 × 1.2 mm white button remains removable, clears the
-  wing, and does not become a screw-preload surface.
+- Verify the recessed Ø3.35 × 0.25 mm white face, Ø3.50 mm locating seat,
+  Ø3.30/Ø3.20 mm plug/bore interference, and pick notch remain removable,
+  clear the wing, and do not become a screw-preload surface.
 - Check exported solids, mesh watertightness, intended contacts, and clearances.
 - Use separate named dimensions for undersized thread-receiving pilots and
   oversized screw pass-through holes. Preserve the Ø2.9 mm receiving pilot;

@@ -57,9 +57,14 @@ kinematics, current provisional dimensions, renders, and checks.
    seat the body on the SG90, and tighten it through the Ø3.2 mm front driver
    bore. The body has a distinct Ø2.2 mm screw pass-through; the screw threads
    only into the servo output.
-6. Close the front access with a separate removable white Ø5.2 × 1.2 mm button
-   having a provisional Ø3.3 mm interference plug. It visually covers the
-   recessed screw without contacting or preloading its head.
+6. Close the front access with a separate removable white button whose
+   Ø3.35 × 0.25 mm face sits at `z=17.15`, exactly 1.00 mm behind the
+   surrounding yellow foot/nub face at `z=18.15`. Locate it in a provisional
+   Ø3.50 mm counterbore with 0.075 mm radial clearance and retain it with a
+   Ø3.30 × 0.75 mm interference plug in the Ø3.2 mm driver bore. The remaining
+   seat wall is 0.75 mm. A tiny edge pick notch provides removal access. It
+   visually covers the recessed screw without contacting or preloading its
+   head; fit and removal remain coupon-dependent.
 7. Keep the direct drive/support path mechanically independent of the circular
    free-wing retainer so a slightly tilted wing still receives no axial load or
    servo torque.

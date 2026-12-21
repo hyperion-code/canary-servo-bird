@@ -50,8 +50,13 @@ Last updated: **2026-12-19 — direct SG90 body-drive checkpoint in progress**
   Ø4.8/Ø4.2 SG90 spline envelope.
 - The included short servo screw is preloaded through the rear spline socket,
   passes through a Ø2.2 body bore, and is tightened through a Ø3.2 front driver
-  bore into the servo output. A separate removable white Ø5.2 × 1.2 mm button
-  with a provisional Ø3.3 plug closes that access without preloading the screw.
+  bore into the servo output. A separate removable white button uses a
+  Ø3.35 × 0.25 mm visible face located 1.00 mm behind the surrounding yellow
+  foot/nub face, a provisional Ø3.50 mm locating counterbore, and a Ø3.30 ×
+  0.75 mm interference plug in the Ø3.20 mm driver bore. The seat leaves
+  0.75 mm nominal stem wall; a tiny edge pick notch provides removal access.
+  It closes the access without preloading the screw, and its fit/removal remain
+  coupon-dependent.
 
 ## Elegant closer-axis / keyless-wing checkpoint
 
@@ -176,7 +181,8 @@ Before print approval, measure the real USB adapter, populated SEN0678
 height/cable exit, SG90 spline/output/included screw, and power-distribution hardware.
 Print fit/tolerance coupons for the Ø2.9 mm receiving pilot, Ø3.4 mm
 pass-through, countersink/flat-head screw, direct Ø7/Ø7.6 support clearance,
-direct spline socket, and white-button interference plug.
+direct spline socket, recessed Ø3.50 mm white-button seat, Ø3.30/Ø3.20 mm
+interference plug, and pick-notch removal access.
 Validate integral-web strength and print orientation, then confirm actual mass,
 balance, acceleration, current draw, stops, physical fits, wear, and fatigue on
 the assembled mechanism.

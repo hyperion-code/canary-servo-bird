@@ -132,13 +132,15 @@ class Dims:
     direct_servo_screw_back_z: float = -7.15
     direct_support_bore_length: float = 4.00
 
-    # Separate removable front button.  It plugs the screwdriver-access bore,
-    # visually covering the deeply recessed included servo screw head.
-    button_cap_face_diameter: float = 5.20
-    button_cap_face_thickness: float = 1.20
+    # Separate removable front button.  It sits inside the screwdriver-access
+    # bore rather than standing proud of the circular foot/body face.
+    button_cap_face_diameter: float = 3.35
+    button_cap_face_thickness: float = 0.25
+    button_cap_face_recess: float = 1.00
+    button_cap_counterbore_diameter: float = 3.50
     button_cap_plug_diameter: float = 3.30
     button_cap_plug_length: float = 0.75
-    button_cap_edge_fillet: float = 0.30
+    button_cap_edge_fillet: float = 0.12
 
     # Motion visualization only.
     render_motion_degrees: float = 12.0
@@ -306,7 +308,17 @@ def make_direct_drive_cuts() -> cq.Workplane:
         .circle(D.direct_screw_access_diameter / 2)
         .extrude(D.foot_stick_front_z - D.direct_screw_seat_z + 0.20)
     )
-    return socket.union(screw_pass).union(access)
+    button_seat_back = (
+        D.foot_stick_front_z
+        - D.button_cap_face_recess
+        - D.button_cap_face_thickness
+    )
+    button_seat = (
+        at_axis(button_seat_back)
+        .circle(D.button_cap_counterbore_diameter / 2)
+        .extrude(D.foot_stick_front_z - button_seat_back + 0.20)
+    )
+    return socket.union(screw_pass).union(access).union(button_seat)
 
 
 def make_integral_drive_core() -> cq.Workplane:
@@ -533,28 +545,30 @@ def make_included_servo_screw() -> cq.Workplane:
 
 
 def make_button_cap() -> cq.Workplane:
-    """Separate removable white button that plugs the front access bore."""
+    """Separate white button recessed inside the front access bore."""
 
+    face_front = D.foot_stick_front_z - D.button_cap_face_recess
+    face_back = face_front - D.button_cap_face_thickness
     face = (
-        at_axis(D.foot_stick_front_z)
+        at_axis(face_back)
         .circle(D.button_cap_face_diameter / 2)
         .extrude(D.button_cap_face_thickness)
         .edges("%CIRCLE")
         .fillet(D.button_cap_edge_fillet)
     )
     plug = (
-        at_axis(D.foot_stick_front_z - D.button_cap_plug_length)
+        at_axis(face_back - D.button_cap_plug_length)
         .circle(D.button_cap_plug_diameter / 2)
         .extrude(D.button_cap_plug_length + 0.10)
         .faces("<Z")
         .edges()
         .chamfer(0.12)
     )
-    # A small edge notch gives a fingernail/pick a removal point.
+    # A tiny edge notch gives a fine pick a removal point despite the recess.
     pry_notch = (
-        at_point(D.button_cap_face_diameter / 2 - 0.25, 0.0, D.foot_stick_front_z - 0.05)
-        .rect(1.0, 1.4)
-        .extrude(0.65)
+        at_point(D.button_cap_face_diameter / 2 - 0.12, 0.0, face_front - 0.18)
+        .rect(0.46, 0.80)
+        .extrude(0.30)
     )
     return face.union(plug).cut(pry_notch)
 
@@ -834,17 +848,21 @@ def sample_drive_core_to_wing_clearance(
     angles = np.linspace(-D.internal_stop_degrees, D.internal_stop_degrees, sample_count)
     drive_core = solid(parts["drive_core"])
     integral_body = solid(parts["integral_body"])
-    # The white button turns with the body and is part of the visible front
-    # envelope, although it remains a separate removable print.
+    # The structural nub/toe envelope and separate recessed button are checked
+    # independently.  The button's hidden interference plug must not make the
+    # exposed-feature clearance look artificially worse.
     visible_features = solid(parts["front_features"])
+    button_cap = solid(parts["button_cap"])
     drive_core_static_box = drive_core.BoundingBox()
     feature_static_box = visible_features.BoundingBox()
     wing_static_box = wing_shape.BoundingBox()
     drive_core_clearances: list[tuple[float, float]] = []
     feature_clearances: list[tuple[float, float]] = []
+    cap_clearances: list[tuple[float, float]] = []
     drive_core_overlaps: list[tuple[float, float]] = []
     integral_body_overlaps: list[tuple[float, float]] = []
     feature_overlaps: list[tuple[float, float]] = []
+    cap_overlaps: list[tuple[float, float]] = []
 
     for sample_index, raw_angle in enumerate(angles, start=1):
         angle = float(raw_angle)
@@ -854,8 +872,10 @@ def sample_drive_core_to_wing_clearance(
         drive_core_pose = drive_core.rotate((0, 0, 0), (0, 0, 1), angle)
         integral_body_pose = integral_body.rotate((0, 0, 0), (0, 0, 1), angle)
         feature_pose = visible_features.rotate((0, 0, 0), (0, 0, 1), angle)
+        cap_pose = button_cap.rotate((0, 0, 0), (0, 0, 1), angle)
         drive_core_box = drive_core_pose.BoundingBox()
         feature_box = feature_pose.BoundingBox()
+        cap_box = cap_pose.BoundingBox()
         wing_box = wing_pose.BoundingBox()
 
         def box_separation(first: cq.BoundBox, second: cq.BoundBox) -> float:
@@ -866,6 +886,7 @@ def sample_drive_core_to_wing_clearance(
 
         drive_core_lower_bound = box_separation(drive_core_box, wing_box)
         feature_lower_bound = box_separation(feature_box, wing_box)
+        cap_lower_bound = box_separation(cap_box, wing_box)
         if drive_core_lower_bound > 0:
             drive_core_distance = drive_core_lower_bound
             drive_core_overlap = 0.0
@@ -889,32 +910,48 @@ def sample_drive_core_to_wing_clearance(
                 if feature_distance > 1e-6
                 else float(feature_pose.intersect(wing_pose).Volume())
             )
+        if cap_lower_bound > 0:
+            cap_distance = cap_lower_bound
+            cap_overlap = 0.0
+        else:
+            cap_distance = float(cap_pose.distance(wing_pose))
+            cap_overlap = (
+                0.0
+                if cap_distance > 1e-6
+                else float(cap_pose.intersect(wing_pose).Volume())
+            )
         drive_core_clearances.append((drive_core_distance, angle))
         feature_clearances.append((feature_distance, angle))
+        cap_clearances.append((cap_distance, angle))
         drive_core_overlaps.append((drive_core_overlap, angle))
         integral_body_overlaps.append(
             (float(integral_body_pose.intersect(wing_pose).Volume()), angle)
         )
         feature_overlaps.append((feature_overlap, angle))
+        cap_overlaps.append((cap_overlap, angle))
         if sample_index == 1 or sample_index % 10 == 0 or sample_index == sample_count:
             print(
                 f"clearance sweep {sample_index:02d}/{sample_count}: body={angle:+.1f}° "
-                f"integral-core={drive_core_distance:.3f} mm visible={feature_distance:.3f} mm",
+                f"integral-core={drive_core_distance:.3f} mm visible={feature_distance:.3f} mm "
+                f"cap={cap_distance:.3f} mm",
                 flush=True,
             )
 
     drive_core_minimum, drive_core_minimum_angle = min(drive_core_clearances)
     feature_minimum, feature_minimum_angle = min(feature_clearances)
+    cap_minimum, cap_minimum_angle = min(cap_clearances)
     drive_core_maximum_overlap, drive_core_overlap_angle = max(drive_core_overlaps)
     integral_body_maximum_overlap, integral_body_overlap_angle = max(
         integral_body_overlaps
     )
     feature_maximum_overlap, feature_overlap_angle = max(feature_overlaps)
+    cap_maximum_overlap, cap_overlap_angle = max(cap_overlaps)
     tolerance = 1e-6
     if (
         drive_core_maximum_overlap > tolerance
         or integral_body_maximum_overlap > tolerance
         or feature_maximum_overlap > tolerance
+        or cap_maximum_overlap > tolerance
     ):
         raise AssertionError(
             (
@@ -925,9 +962,11 @@ def sample_drive_core_to_wing_clearance(
                 integral_body_overlap_angle,
                 feature_maximum_overlap,
                 feature_overlap_angle,
+                cap_maximum_overlap,
+                cap_overlap_angle,
             )
         )
-    if drive_core_minimum <= tolerance or feature_minimum <= tolerance:
+    if drive_core_minimum <= tolerance or feature_minimum <= tolerance or cap_minimum <= tolerance:
         raise AssertionError(
             (
                 "non-positive free-wing clearance",
@@ -935,6 +974,8 @@ def sample_drive_core_to_wing_clearance(
                 drive_core_minimum_angle,
                 feature_minimum,
                 feature_minimum_angle,
+                cap_minimum,
+                cap_minimum_angle,
             )
         )
     return {
@@ -946,10 +987,13 @@ def sample_drive_core_to_wing_clearance(
         "drive-core-minimum-angle": drive_core_minimum_angle,
         "features-minimum": feature_minimum,
         "features-minimum-angle": feature_minimum_angle,
+        "cap-minimum": cap_minimum,
+        "cap-minimum-angle": cap_minimum_angle,
         "drive-core-maximum-overlap": drive_core_maximum_overlap,
         "integral-body-maximum-overlap": integral_body_maximum_overlap,
         "integral-body-overlap-angle": integral_body_overlap_angle,
         "features-maximum-overlap": feature_maximum_overlap,
+        "cap-maximum-overlap": cap_maximum_overlap,
         "drive-core-zmin": float(drive_core_static_box.zmin),
         "drive-core-zmax": float(drive_core_static_box.zmax),
         "features-zmin": float(feature_static_box.zmin),
@@ -1084,7 +1128,7 @@ def render_assembled(
         ),
         "3  BODY + pivot rod + feet are ONE continuous printed SG90-driven solid",
         "4  SG90 spline engages the body directly; included short screw retains it*",
-        "5  white removable button closes the front screwdriver-access bore*",
+        f"5  white button sits {D.button_cap_face_recess:.1f} mm below the yellow foot/body face*",
         "6  WING stays separate/free; enclosure top supplies the Ø7 / Ø7.6 radial support",
     ]
     for index, note in enumerate(notes):
@@ -1109,6 +1153,7 @@ def render_feet_closeup(
     """Prove the corrected perch reads as a short circle with two tiny feet."""
 
     roles = make_visible_foot_feature_components()
+    direct_cuts = make_direct_drive_cuts()
     cap_mesh = cq_mesh(parts["button_cap"])
     fig = plt.figure(figsize=(12, 7), dpi=150, facecolor="#F5F3EE")
     views = [
@@ -1124,21 +1169,11 @@ def render_feet_closeup(
         ax.set_box_aspect((10.4, 10.4, 5.8))
         ax.view_init(elev=elev, azim=azim)
         ax.set_axis_off()
-        add_mesh(ax, cq_mesh(roles["stem"]), "#C97520", 0.72)
-        add_mesh(ax, cq_mesh(roles["rod"]), "#82552D", 1.0)
-        add_mesh(ax, cq_mesh(roles["right-foot"]), "#E69B22", 1.0)
-        add_mesh(ax, cq_mesh(roles["left-foot"]), "#F4C43B", 1.0)
+        add_mesh(ax, cq_mesh(roles["stem"].cut(direct_cuts)), "#C97520", 0.72)
+        add_mesh(ax, cq_mesh(roles["rod"].cut(direct_cuts)), "#82552D", 1.0)
+        add_mesh(ax, cq_mesh(roles["right-foot"].cut(direct_cuts)), "#E69B22", 1.0)
+        add_mesh(ax, cq_mesh(roles["left-foot"].cut(direct_cuts)), "#F4C43B", 1.0)
         add_mesh(ax, cap_mesh, COLORS["cap"], 0.97)
-        ax.scatter(
-            [D.foot_axis_x],
-            [D.foot_axis_y],
-            [D.foot_stick_front_z + 0.02],
-            s=54,
-            c=COLORS["axis"],
-            marker="+",
-            linewidths=1.6,
-            depthshade=False,
-        )
         ax.set_title(title, fontsize=10.5, weight="bold", color="#17333B", pad=3)
 
     wing_front_z = float(clearance["wing-zmax"])
@@ -1169,11 +1204,15 @@ def render_feet_closeup(
         f"toe separation at top: {toe_angle_gap:.0f}°; each toe spans 55°",
         f"whole visible feature: z{D.foot_toe_back_z:.2f}–{D.foot_stick_front_z:.2f}; wing front z{wing_front_z:.2f}",
         f"axial wing gap: {axial_gap:.1f} mm; total projection beyond wing front: {projection:.1f} mm",
-        f"removable white access button: Ø{D.button_cap_face_diameter:.1f} × {D.button_cap_face_thickness:.2f} mm*",
+        (
+            f"white access button face: Ø{D.button_cap_face_diameter:.1f} × "
+            f"{D.button_cap_face_thickness:.2f} mm, recessed {D.button_cap_face_recess:.1f} mm*"
+        ),
         (
             f"free-wing sweep: {int(clearance['samples'])} samples over ±{D.internal_stop_degrees:.0f}°; "
             f"minimum visible-feature clearance {float(clearance['features-minimum']):.2f} mm"
         ),
+        f"recessed white button minimum sweep clearance: {float(clearance['cap-minimum']):.2f} mm",
         "front projection: one small concentric circle, not a bar or stalk",
     ]
     for index, note in enumerate(notes):
@@ -1211,7 +1250,12 @@ def render_feet_on_bird(
     """Show the fused circular nub/toe geometry against the actual lower body."""
 
     roles = make_visible_foot_feature_components()
-    role_meshes = {name: cq_mesh(shape) for name, shape in roles.items() if name != "fused"}
+    direct_cuts = make_direct_drive_cuts()
+    role_meshes = {
+        name: cq_mesh(shape.cut(direct_cuts))
+        for name, shape in roles.items()
+        if name != "fused"
+    }
     cap_mesh = cq_mesh(make_button_cap())
     previous_shift_y = -D.previous_bird_foot_axis_local_y
     active_shift_y = float(BIRD_SHIFT[1])
@@ -1317,7 +1361,7 @@ def render_feet_on_bird(
             ax.text2D(
                 0.5,
                 0.04,
-                "white button = removable access cover · gold arcs = feet",
+                f"white button = {D.button_cap_face_recess:.1f} mm recessed access cover · gold arcs = feet",
                 transform=ax.transAxes,
                 ha="center",
                 fontsize=8.5,
@@ -1503,12 +1547,11 @@ def render_direct_servo_button(
     add_mesh(front, cq_mesh(parts["free_wing_retainer"]), COLORS["metal"])
     add_mesh(front, cq_mesh(parts["free_wing_screw"]), COLORS["metal"])
     add_mesh(front, cq_mesh(parts["button_cap"]), COLORS["cap"])
-    front.scatter([0], [0], [D.foot_stick_front_z + D.button_cap_face_thickness], s=50, c=COLORS["axis"], marker="+", linewidths=1.5, depthshade=False)
     front.set_title("BIRD-FACING RESULT", fontsize=12, weight="bold", color="#17333B")
     front.text2D(
         0.5,
         0.02,
-        "small white access button\ninside the two circular toe arcs",
+        f"small white access button\nrecessed {D.button_cap_face_recess:.1f} mm below the yellow face",
         transform=front.transAxes,
         ha="center",
         fontsize=8.8,
@@ -1622,7 +1665,7 @@ def render_section(
         ),
         (
             f"Front Ø{D.direct_screw_access_diameter:.1f} screwdriver bore closes with a separate "
-            f"white Ø{D.button_cap_face_diameter:.1f} removable button*"
+            f"white Ø{D.button_cap_face_diameter:.1f} button recessed {D.button_cap_face_recess:.1f} mm*"
         ),
         "WING FREE",
         "ACTUAL round Ø7 shaft / Ø7.6 body bore; NO KEY AT WING",
@@ -1802,7 +1845,7 @@ def render_exploded(
     notes = [
         "1  WING FREE: separate approved +8% wing + round retainer/screw",
         "2  BODY DRIVEN: body + web + pivot rod + feet are ONE printed solid",
-        "3  white removable button closes the front screwdriver-access bore",
+        f"3  white button face sits {D.button_cap_face_recess:.1f} mm below the surrounding yellow plane",
         "4  integral Ø7 shaft runs directly in the reinforced enclosure-top bore",
         "5  included short SG90 screw retains the body without a long through-fastener*",
         "6  SG90 spline engages the body socket directly; no printed mount stack",
@@ -2044,6 +2087,10 @@ def validate_and_export(
     socket_minor = D.direct_spline_minor_diameter + 2 * D.direct_spline_socket_clearance
     socket_wall = (D.shaft_diameter - socket_major) / 2
     access_wall = (D.foot_stem_diameter - D.direct_screw_access_diameter) / 2
+    button_seat_wall = (D.foot_stem_diameter - D.button_cap_counterbore_diameter) / 2
+    button_seat_clearance = (
+        D.button_cap_counterbore_diameter - D.button_cap_face_diameter
+    ) / 2
     if abs(radial_clearance - 0.30) > 1e-9:
         raise AssertionError(radial_clearance)
     if body_deck_distance + 1e-6 < D.root_flange_deck_gap:
@@ -2058,6 +2105,16 @@ def validate_and_export(
         raise AssertionError(("direct-interface wall", socket_wall, access_wall))
     if D.button_cap_plug_diameter <= D.direct_screw_access_diameter:
         raise AssertionError("button plug must be modestly oversized")
+    if not (
+        D.direct_screw_access_diameter
+        < D.button_cap_plug_diameter
+        <= D.button_cap_face_diameter
+        < D.button_cap_counterbore_diameter
+        < D.foot_stem_diameter
+    ):
+        raise AssertionError("recessed-button diameters are not ordered")
+    if button_seat_wall < 0.70 or button_seat_clearance < 0.05:
+        raise AssertionError(("recessed-button seat", button_seat_wall, button_seat_clearance))
     if D.screw_clearance_diameter <= WING_PILOT_DIAMETER:
         raise AssertionError("wing pass-through must exceed receiving pilot")
     if D.render_motion_degrees > D.internal_stop_degrees:
@@ -2067,6 +2124,8 @@ def validate_and_export(
         raise AssertionError(("drive-core/free-wing clearance", clearance["drive-core-minimum"]))
     if float(clearance["features-minimum"]) + 1e-6 < D.minimum_free_wing_clearance:
         raise AssertionError(("front feature/free-wing clearance", clearance["features-minimum"]))
+    if float(clearance["cap-minimum"]) + 1e-6 < D.minimum_free_wing_clearance:
+        raise AssertionError(("recessed button/free-wing clearance", clearance["cap-minimum"]))
     if float(clearance["integral-body-maximum-overlap"]) > 1e-6:
         raise AssertionError(("integral body/free-wing overlap", clearance["integral-body-maximum-overlap"]))
 
@@ -2194,7 +2253,8 @@ def validate_and_export(
         f"- Included screw proxy Ø{D.direct_servo_screw_head_diameter:.2f} head / Ø{D.direct_servo_screw_shank_diameter:.2f} shank; body pass Ø{D.direct_servo_screw_pass_diameter:.2f}; access Ø{D.direct_screw_access_diameter:.2f}",
         f"- Access-bore wall through Ø{D.foot_stem_diameter:.2f} stem={access_wall:.2f} mm; screw/body overlap={screw_body_overlap:.6f} mm³; screw/servo engagement envelope={screw_servo_engagement:.6f} mm³",
         "- Screw is preloaded through the larger rear spline socket, the body is seated on the SG90, then the screw is tightened through the front access bore.",
-        f"- White button Ø{D.button_cap_face_diameter:.2f} × {D.button_cap_face_thickness:.2f}; plug Ø{D.button_cap_plug_diameter:.2f} in Ø{D.direct_screw_access_diameter:.2f} bore; body interference={cap_body_interference:.6f} mm³",
+        f"- White button face Ø{D.button_cap_face_diameter:.2f} × {D.button_cap_face_thickness:.2f}, recessed {D.button_cap_face_recess:.2f} below the surrounding yellow face in a Ø{D.button_cap_counterbore_diameter:.2f} locating seat; radial face clearance={button_seat_clearance:.3f} mm/side; remaining seat wall={button_seat_wall:.2f} mm",
+        f"- Button plug Ø{D.button_cap_plug_diameter:.2f} in Ø{D.direct_screw_access_diameter:.2f} bore; body interference={cap_body_interference:.6f} mm³",
         f"- Button/wing overlap={cap_wing_overlap:.6f} mm³; distance={cap_wing_distance:.3f} mm. Button is a removable visual/access cover, not a screw preload surface.",
         "",
         "COAXIALITY — BASE CENTER (0, 0)",
@@ -2210,7 +2270,8 @@ def validate_and_export(
         "",
         "61-POSE FREE-WING CLEARANCE",
         f"- Required minimum={D.minimum_free_wing_clearance:.3f} mm; drive core={float(clearance['drive-core-minimum']):.3f} mm at {float(clearance['drive-core-minimum-angle']):+.1f}°; overlap={float(clearance['drive-core-maximum-overlap']):.6f} mm³",
-        f"- Nub/toes/button={float(clearance['features-minimum']):.3f} mm at {float(clearance['features-minimum-angle']):+.1f}°; overlap={float(clearance['features-maximum-overlap']):.6f} mm³; complete body overlap={float(clearance['integral-body-maximum-overlap']):.6f} mm³",
+        f"- Nub/toes={float(clearance['features-minimum']):.3f} mm at {float(clearance['features-minimum-angle']):+.1f}°; overlap={float(clearance['features-maximum-overlap']):.6f} mm³; complete body overlap={float(clearance['integral-body-maximum-overlap']):.6f} mm³",
+        f"- Recessed white button alone={float(clearance['cap-minimum']):.3f} mm at {float(clearance['cap-minimum-angle']):+.1f}°; overlap={float(clearance['cap-maximum-overlap']):.6f} mm³",
         f"- Core z={drive_core_box.zmin:.3f}..{drive_core_box.zmax:.3f}; wing z={wing_box.zmin:.3f}..{wing_box.zmax:.3f}; visible axial gap={visible_axial_gap:.3f} mm",
         "",
         "FREE WING JOINT — UNCHANGED",
@@ -2235,7 +2296,7 @@ def main() -> None:
     foot_roles = make_visible_foot_feature_components()
     drive_core = make_integral_drive_core()
     button_cap = make_button_cap()
-    front_features = solid(foot_roles["fused"]).fuse(solid(button_cap)).clean()
+    front_features = solid(foot_roles["fused"])
     parts = {
         "drive_core": drive_core,
         "foot_features": foot_roles["fused"],

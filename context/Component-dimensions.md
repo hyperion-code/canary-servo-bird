@@ -56,10 +56,15 @@ case-clamping mounts rather than fixed assumed hole locations.
 The active direct-drive visualization uses an explicitly provisional 20-tooth
 Ø4.8/Ø4.2 mm spline envelope and 0.12 mm nominal profile clearance. Its
 included-screw proxy is Ø4.0 mm at the head and Ø2.0 mm at the shank. The
-integral body uses a Ø2.2 mm screw pass-through and Ø3.2 mm front driver bore;
-a separate white Ø5.2 × 1.2 mm button with a Ø3.3 mm plug closes the access.
+integral body uses a Ø2.2 mm screw pass-through and Ø3.2 mm front driver bore.
+A separate white button has a Ø3.35 × 0.25 mm visible face at `z=17.15`,
+1.00 mm behind the surrounding yellow face at `z=18.15`. It seats in a
+provisional Ø3.50 mm locating counterbore with 0.075 mm radial clearance and
+uses a Ø3.30 × 0.75 mm interference plug in the driver bore. The seat leaves
+0.75 mm of nominal stem wall and the face has a tiny edge pick notch.
 These are concept values, not TowerPro-sourced dimensions. Measure the exact
-servo output, screw, and driver before producing the direct socket or button.
+servo output, screw, driver, printed seat, interference, and pick access before
+producing the direct socket or button.
 
 ## Teensy 4.0 and header-wire clearance
 

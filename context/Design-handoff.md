@@ -53,8 +53,12 @@ This is a starting point for visualization, not approved CAD:
    flange/stationary-top gap and keep the visible bird from rubbing the base.
 9. Preload the included short servo screw through the rear spline socket, then
    tighten it through the body's Ø3.2 mm front driver bore into the servo output.
-   Close the access with a removable white Ø5.2 × 1.2 mm button with a
-   provisional Ø3.3 mm plug. The button is not a screw preload surface.
+   Close the access with a removable white button whose Ø3.35 × 0.25 mm face
+   sits 1.00 mm behind the surrounding yellow foot/nub face. Locate it in a
+   provisional Ø3.50 mm counterbore and retain it with a Ø3.30 × 0.75 mm plug
+   in the Ø3.2 mm driver bore. Preserve 0.75 mm nominal seat wall and the tiny
+   edge pick notch. The button is not a screw preload surface; fit and removal
+   need a coupon.
 
 ## Open questions that must remain visible in renders
 
@@ -67,8 +71,9 @@ This is a starting point for visualization, not approved CAD:
   head, Ø3.0 mm shank, and Ø6.4→Ø3.4 × 1.5 mm printed countersink?
 - What are the actual SG90 spline form, output height, included-screw dimensions,
   and required driver diameter for the selected physical servo?
-- What direct-socket and white-button interference allowances suit the selected
-  material, printer, orientation, and process?
+- What direct-socket, Ø3.50 mm button-seat, Ø3.30/Ø3.20 mm interference, and
+  pick-notch allowances suit the selected material, printer, orientation, and
+  process?
 - Measure the identified DFRobot SEN0678 carrier's populated height,
   Gravity-connector/cable exit, mounting features, and required airflow space.
 - What are the exact dimensions of the short USB micro-to-USB-C adapter?

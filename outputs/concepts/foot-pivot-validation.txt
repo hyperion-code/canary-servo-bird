@@ -8,7 +8,7 @@ PRINTED SOLID / MESH EXPORT CHECKS
 - integral-body-drive: valid single solid; STL watertight=True, volume=True, bodies=1; bbox=52.058 × 87.801 × 24.205 mm
 - free-wing: valid single solid; STL watertight=True, volume=True, bodies=1; bbox=27.630 × 56.582 × 17.172 mm
 - wing-retainer: valid single solid; STL watertight=True, volume=True, bodies=1; bbox=14.006 × 14.002 × 2.413 mm
-- button-cap: valid single solid; STL watertight=True, volume=True, bodies=1; bbox=5.204 × 5.204 × 1.953 mm
+- button-cap: valid single solid; STL watertight=True, volume=True, bodies=1; bbox=3.342 × 3.353 × 1.002 mm
 - STEP re-import: valid=True, solids=9
 - Integral body/pivot: watertight=True, bodies=1; pre-union seam overlap=47.028244 mm³
 - approved +8% full-profile free-wing concept (no relief): watertight=True, bodies=1
@@ -22,8 +22,9 @@ DIRECT SG90 / ENCLOSURE SUPPORT
 - Included screw proxy Ø4.00 head / Ø2.00 shank; body pass Ø2.20; access Ø3.20
 - Access-bore wall through Ø5.00 stem=0.90 mm; screw/body overlap=0.000000 mm³; screw/servo engagement envelope=11.899437 mm³
 - Screw is preloaded through the larger rear spline socket, the body is seated on the SG90, then the screw is tightened through the front access bore.
-- White button Ø5.20 × 1.20; plug Ø3.30 in Ø3.20 bore; body interference=0.334318 mm³
-- Button/wing overlap=0.000000 mm³; distance=7.153 mm. Button is a removable visual/access cover, not a screw preload surface.
+- White button face Ø3.35 × 0.25, recessed 1.00 below the surrounding yellow face in a Ø3.50 locating seat; radial face clearance=0.075 mm/side; remaining seat wall=0.75 mm
+- Button plug Ø3.30 in Ø3.20 bore; body interference=0.334318 mm³
+- Button/wing overlap=0.000000 mm³; distance=7.419 mm. Button is a removable visual/access cover, not a screw preload surface.
 
 COAXIALITY — BASE CENTER (0, 0)
 - circular-base center: offset=0.000 mm
@@ -42,7 +43,8 @@ BODY DRIVEN / WING FREE
 
 61-POSE FREE-WING CLEARANCE
 - Required minimum=0.500 mm; drive core=0.559 mm at +15.0°; overlap=0.000000 mm³
-- Nub/toes/button=0.550 mm at -15.0°; overlap=0.000000 mm³; complete body overlap=0.000000 mm³
+- Nub/toes=0.550 mm at -15.0°; overlap=0.000000 mm³; complete body overlap=0.000000 mm³
+- Recessed white button alone=1.165 mm at +15.0°; overlap=0.000000 mm³
 - Core z=-6.051..18.154; wing z=-0.553..16.620; visible axial gap=0.530 mm
 
 FREE WING JOINT — UNCHANGED
@@ -53,7 +55,7 @@ FREE WING JOINT — UNCHANGED
 
 PRESENTATION / LOAD CONTEXT
 - End-on nub Ø5.00 × 1.00; wing projection=1.53 mm; toe arcs Ø7.60/Ø4.80
-- Bird COM=(0.245, 42.123, 6.987) mm; in-plane lever=42.12 mm; solid-PLA illustration=39.9 g / 0.0165 N·m wall-plane moment
+- Bird COM=(0.245, 42.125, 6.987) mm; in-plane lever=42.13 mm; solid-PLA illustration=39.9 g / 0.0165 N·m wall-plane moment
 
 UNVALIDATED / MEASUREMENT GATES
 - Actual SG90 spline form/diameters/output height and included screw head/shank/length/driver size.
