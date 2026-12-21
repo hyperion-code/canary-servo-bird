@@ -16,9 +16,9 @@ out = f.OUT
 R, floor, deck = 58., -54.2, -6.4
 e.D = replace(e.D, enclosure_od=116, bottom_bolt_circle=49, diagonal_posts=True)
 e.BOTTOM_R = R - e.D.wall - .25
-f.D = replace(f.D, shaft_diameter=9, bearing_bore_diameter=9.6,
-    short_peg_diameter=8.6, hidden_hub_diameter=8.6, integral_web_axis_width=8.6, integral_web_body_width=8,
-    root_flange_thickness=3.2,
+f.D = replace(f.D, shaft_diameter=10, bearing_bore_diameter=10.6,
+    short_peg_diameter=10, hidden_hub_diameter=10, integral_web_axis_width=10, integral_web_body_width=9,
+    root_flange_diameter=11.5, root_flange_thickness=3.2,
     direct_shaft_back_z=-8.6, direct_spline_base_z=-8.6,
     direct_spline_tip_z=-4.6, direct_spline_socket_front_z=-4.6,
     direct_spline_teeth=25, direct_spline_major_diameter=6, direct_spline_minor_diameter=5.4,
@@ -52,14 +52,16 @@ def contact(a,b,label):
 # 40.7 x 19.7 x 42.9 family envelope. Ear and output datums provisional.
 top = pin(0,0,deck,116,3).union(e.annulus(R,54.7,deck-floor,floor))
 top = top.union(e.annulus(54.7,51.5,2,floor+2.4)).union(pin(0,0,-7.7,16,4))
-top = top.cut(pin(0,0,-8,9.6,8))
+major = 3.0
+pilot = major - 0.15
+top = top.cut(pin(0,0,-8,D.bearing_bore_diameter,8))
 for x,y in e.bolt_points():
-    top = top.union(pin(x,y,floor+2.4,7.4,48)).cut(pin(x,y,floor+2.3,2.8,11))
+    top = top.union(pin(x,y,floor+2.4,7.4,48)).cut(pin(x,y,floor+2.3,pilot,11))
 bottom = e.make_bottom().translate((0,0,floor))
 case = box(10.35,0,-47.5,40.7,19.7,37)
 ears = box(10.35,0,-20.7,54,19.7,3)
 # Printed receiving pilots for provisional M3 thread-forming fasteners.
-pilot, major, ear_clear = 2.65, 3., 4.4
+ear_clear = 4.4
 assert pilot < major < ear_clear
 fasteners = []
 for x,y in product((-14.15,34.85),(-5,5)):
@@ -82,11 +84,29 @@ motor = case.union(ears).union(pin(0,0,-10.6,12,2)).union(spline)
 motor = motor.cut(pin(0,0,-11.4,2.7,7))
 screw = f.make_included_servo_screw()
 # Full-width cap owns the last millimetre, overhanging the foot by 0.3 radial.
-trim = pin(0,0,.8,9.6,2)
+trim = pin(0,0,.8,11,2)
 core = f.make_integral_drive_core(deck_face=deck+3).cut(trim)
-cap = pin(0,0,.8,9.2,1).edges(">Z").fillet(.35).union(pin(0,0,-.6,6.1,1.4).edges('<Z').chamfer(.25))
-arch = f.with_active_free_wing(f.load_archived_components(),
-    f.make_larger_wing(include_foot_sweep_relief=False),source_label='+8%')
+cap = pin(0,0,.8,10.6,1).edges(">Z").fillet(.35).union(pin(0,0,-.6,6.1,1.4).edges('<Z').chamfer(.25))
+# Same XY design curves as pivot.model. All three front surfaces share
+# the bed. Relief is on the rear so the tail does not begin in mid-air.
+from bird import p, soften
+from pivot import axis
+height = 9.6
+hero = (cq.Workplane("XY").moveTo(*p(93.55,62.45))
+        .threePointArc(p(106,50),p(118.45,62.45)).lineTo(*p(118.45,108.95135))
+        .bezier([p(101.7,103.2),p(93.55,91.3),p(93.55,76.6)],includeCurrent=True)
+        .close().extrude(height))
+hero = soften(hero,(118.45,108.95135),2.72,height)
+def relief(points,depth,radius):
+    piece = cq.Workplane('XY').polyline([p(*xy) for xy in points]).close().extrude(depth)
+    return soften(piece,points[1],radius,depth).faces('<Z').edges().chamfer(.34).translate((0,0,height-depth))
+tail = relief([(111,74),(127.9,108.45),(109.1,101.1)],6,2)
+beak = relief([(96,59.7),(88.5,65.7),(96,70)],7.6,1.08)
+blank = hero.union(tail).union(beak).faces('>Z').edges().chamfer(.8)
+blank = blank.cut(pin(*p(102.45,60.75),-1,3.64,height+2)).cut(axis(-1).circle(3.8).extrude(height+2))
+blank = blank.faces('<Z').edges().chamfer(.34)
+arch = f.with_active_free_wing({'body_shape':shape(blank).translate(tuple(f.BIRD_SHIFT))},
+    f.make_larger_wing(body_height=height),source_label='+8%')
 arch = f.with_integral_body_drive(arch,core)
 body = arch['integral_body_shape'].cut(shape(trim)).clean()
 wing = arch['wing_shape']
@@ -194,7 +214,10 @@ plate.PARTS = tuple(plate.Part('mg996r-'+k+'.stl',k,c) for k,c in
 plate.OUTPUT = out/'mg996r-inspection.3mf'
 for name,p in printed.items():
     assert shape(p).isValid() and len(shape(p).Solids())==1,name
-    cq.exporters.export(shape(p),str(out/f'mg996r-{name}.stl'),tolerance=.015,angularTolerance=.1)
+    part = shape(p)
+    if name in ('body','wing','cap','top'):
+        part = part.rotate((0,0,0),(0,1,0),180)
+    cq.exporters.export(part,str(out/f'mg996r-{name}.stl'),tolerance=.015,angularTolerance=.1)
 assembly = cq.Assembly()
 for name,p in dict(components,center_screw=screw,wing_screw=f.make_free_wing_screw(),
                    **{f'mount{i}':b for i,b in enumerate(fasteners+sensor_bolts)}).items():
@@ -253,10 +276,12 @@ assert abs(shape(ret).distance(shape(top))-.45)<1e-5
 (out/'mg996r-validation.txt').write_text(
     'Provisional MG996R fit study. Digital checks only.\n'
     'Six single watertight prints, STEP reimport valid, plate spacing checked.\n'
-    'Four posts contacting ears, M3 x 10 envelopes, 2.65 pilots and 4.4 ear clearance.\n'
+    'Body 9.60, tail 6.00 with R2 tip. Face down. Foot and shaft 10, support 10.6.\n'
+    'M3 cover, sensor and servo pilots 2.85. Cover and retainer pass 3.4. Wing pilot remains 2.90.\n'
+    'Four posts contacting ears, M3 x 10 envelopes, 2.85 pilots and 4.4 ear clearance.\n'
     'Head and spline end touch opposite faces of 0.80 land. Pilot floor clearance 0.60.\n'
     'Cap nominal line fit, 0.30 radial overhang. Flange gap 0.20, rear retainer gap 0.45.\n'
-    'SEN0678 on two posts at 15 pitch. M3 x 8, 2.65 pilot and assumed 3.4 PCB clearance.\n'
+    'SEN0678 on two posts at 15 pitch. M3 x 8, 2.85 pilot and assumed 3.4 PCB clearance.\n'
     'Left vents to sensor face. USB-C at six oclock. Diagonal cover pattern.\n'
     'Three side vent paths clear. Adapter shoulder contacts pad. 20 mm wire allowance.\n'
     'Four spring beads with 0.10 nominal interference per side. No other motor overlap.\n'

@@ -7,7 +7,7 @@ from matplotlib.collections import PolyCollection
 
 out=Path(__file__).resolve().parents[1]/'outputs'/'concepts'
 parts=cq.importers.importStep(str(out/'mg996r-assembly.step')).solids().vals()
-assert len(parts)==20 and abs(parts[10].BoundingBox().xlen-9.2)<.001
+assert len(parts)==20 and abs(parts[10].BoundingBox().xlen-10.6)<.001
 ink,blue,gold,green,red='#243e51','#91bfce','#efb440','#38a78d','#c96060'
 fig=plt.figure(figsize=(12,5),facecolor='#faf9f5')
 fig.text(.04,.89,'Canary   /   Fit details',size=19,weight='bold',color=ink)
@@ -40,7 +40,7 @@ ax.plot(x,np.sqrt(58**2-x**2),'--',color=red,lw=1.2)
 ax=panel(1,'02   Servo cradle',(-12,33,-16,16),'Four flexible ribs grip the case.\nFixed center lands take adhesive.')
 for n,c in [(2,blue),(0,ink)]: section(ax,n,c,-28)
 ax.text(10.35,0,'19.7 mm case',ha='center',va='center',color=ink)
-ax=panel(2,'03   Foot cap',(-6,6,-5,3),'The cap covers the last 1 mm.\nIts lip extends 0.30 past each side.')
+ax=panel(2,'03   Foot cap',(-7,7,-5,3),'The cap covers the last 1 mm.\nIts lip extends 0.30 past each side.')
 for n,c in [(8,gold),(12,red),(10,green)]: section(ax,n,c,0,vertical=True)
 fig.savefig(out/'mg996r-details.png',dpi=125)
 
@@ -72,7 +72,7 @@ ax.text(-42,11,'15 mm',color='white',size=9)
 ax=detail([.765,.18,.2,.60],'03   Screw and post',(-59,-36,-35,-1))
 for n,c in [(0,ink),(5,green),(18,red)]:
     section(ax,n,c,2.5,vertical=True)
-ax.text(-44,-16,'Ø2.65\npilot',color=ink,size=10)
+ax.text(-44,-16,'Ø2.85\npilot',color=ink,size=10)
 ax.text(-44,-32,'M3 × 8',color=ink,size=10)
 fig.text(.04,.055,'Left wall vents   /   bottom cable exit',color=ink,weight='bold')
 fig.text(.405,.055,'Blue arrows show clear paths. Check screw fit and connector clearance on hardware.',color=ink,size=9)

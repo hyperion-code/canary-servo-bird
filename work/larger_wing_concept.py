@@ -160,7 +160,7 @@ def make_foot_stem_sweep_relief() -> cq.Shape:
     return result
 
 
-def make_larger_wing(*, include_foot_sweep_relief: bool = False) -> cq.Shape:
+def make_larger_wing(*, include_foot_sweep_relief: bool = False, body_height=H) -> cq.Shape:
     """Return the enlarged face fused to the keyless round screw-retained peg."""
 
     tip = scaled_profile_point(116.35, 105.52)
@@ -191,8 +191,8 @@ def make_larger_wing(*, include_foot_sweep_relief: bool = False) -> cq.Shape:
         (side_pick[0], Y - 12.0 * VISIBLE_FACE_SCALE, WING_FACE_THICKNESS - 1.25),
     ).fillet(2.15)
     wing = wing.faces("<Z").edges().fillet(0.72)
-    wing = wing.translate((0, 0, H + 0.6))
-    result = wing.union(make_round_wing_peg()).val()
+    wing = wing.translate((0, 0, body_height + 0.6))
+    result = wing.union(make_round_wing_peg(body_height)).val()
     if include_foot_sweep_relief:
         result = result.cut(make_foot_stem_sweep_relief())
     if not result.isValid() or len(result.Solids()) != 1:

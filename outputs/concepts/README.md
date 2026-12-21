@@ -6,16 +6,25 @@ material checks are still required.
 
 ## Active MG996R inspection
 
-[Sensor mount](mg996r-sensor.png) · [Port, cradle and cap](mg996r-details.png) · [Section views](mg996r-fit.png) · [Assembly STEP](mg996r-assembly.step) · [Neutral 3MF](mg996r-inspection.3mf) · [Checks](mg996r-validation.txt)
+[Tail and bed contact](mg996r-print.png) · [Sensor mount](mg996r-sensor.png) · [Port, cradle and cap](mg996r-details.png) · [Section views](mg996r-fit.png) · [Assembly STEP](mg996r-assembly.step) · [Neutral 3MF](mg996r-inspection.3mf) · [Checks](mg996r-validation.txt)
 
-Run `work/mg996r.py` then `work/mg996r_details.py`. Use only the mg996r-prefixed outputs together.
+Run `work/mg996r.py` then `work/mg996r_details.py` and `work/mg996r_print.py` (requires Git revision 10ce28c). Use only the mg996r-prefixed outputs together.
+Keep the body, wing, cap and enclosure face down as supplied. The visible
+faces will take the bed texture. Inspect supports under the recessed foot.
+The 9.6 mm body and 6 mm tail share a flat front with a 0.8 mm chamfer.
+Compared with 10ce28c the body mesh has 2196 versus 36 mm² of direct bed
+contact. The tail step is now on the back. The matched wing has a shorter
+shaft and its existing Ø2.90 pilot. Use the revised top with the Ø10.6 bore
+for the Ø10 drive shaft. The previous top will not fit. All ten printed
+post pilots are Ø2.85 for M3. Cover and retainer clearance remains Ø3.4.
+
 The Ø116 × 50.8 mm housing keeps the motor axis centered. Four M3 × 10 screws
 enter from the rear through the ears into integral top posts. Remove the back
 to service them. The bird installs from the front with the drive screw and then
-the Ø9.2 cap. Its rounded lip replaces the final 1 mm of the foot and extends
-0.30 mm beyond the Ø8.6 peg. Test the stem fit before assembly.
+the Ø10.6 cap. Its rounded lip replaces the final 1 mm of the foot and extends
+0.30 mm beyond the Ø10 peg. Test the stem fit before assembly.
 
-For M3 thread-forming screws the printed pilots are Ø2.65 and the servo ears
+For M3 thread-forming screws the printed pilots are Ø2.85 and the servo ears
 have Ø4.4 clearance. Test on scrap first. For screw-free installation, dry-fit
 the case between the flexible ribs (0.10 mm interference each side). Seat both
 ears on the posts and bond to the fixed central lands. Keep glue away from
@@ -38,7 +47,7 @@ left edge is 2.7 mm inboard of the inner wall along the horizontal axis.
 The [DFRobot drawing](https://dfimg.dfrobot.com/wiki/24074/SEN0678_gravity-stcc4-co2-sensor_dimension_V1.0.pdf)
 gives 15 mm hole spacing. The 3.5 mm edge inset is scaled from the drawing.
 Check actual holes before fitting the provisional M3 × 8 screws from the rear
-through assumed Ø3.4 clearances into Ø2.65 pilots in the two Ø6 posts.
+through assumed Ø3.4 clearances into Ø2.85 pilots in the two Ø6 posts.
 Check the Gravity plug and cable bend beside the servo before assembly.
 Keep the membrane, isolation cuts and air paths clear. Verify response on hardware.
 The power block is a placeholder.

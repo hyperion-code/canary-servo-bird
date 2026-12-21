@@ -51,16 +51,17 @@ def make_round_bearing_body(archived_body: cq.Shape) -> cq.Shape:
     return result
 
 
-def make_round_wing_peg() -> cq.Shape:
+def make_round_wing_peg(body_height=H) -> cq.Shape:
     """Return the keyless round wing shaft/boss with its blind Ø2.9 pilot."""
 
+    boss_z = WING_BOSS_BACK_Z + (body_height-H)
     shaft = (
         axis(WING_SHAFT_BACK_Z)
         .circle(WING_SHAFT_DIAMETER / 2)
-        .extrude(WING_SHAFT_FRONT_Z - WING_SHAFT_BACK_Z)
+        .extrude(WING_SHAFT_FRONT_Z + (body_height-H) - WING_SHAFT_BACK_Z)
     )
     boss = (
-        axis(WING_BOSS_BACK_Z)
+        axis(boss_z)
         .circle(WING_BOSS_DIAMETER / 2)
         .extrude(WING_BOSS_THICKNESS)
     )
@@ -68,7 +69,7 @@ def make_round_wing_peg() -> cq.Shape:
     peg = peg.faces("<Z").edges().chamfer(0.20)
     # Round the shaft-to-boss shoulder without introducing any lug or flat.
     peg = peg.edges("%CIRCLE").filter(
-        lambda edge: abs(edge.BoundingBox().zmin - WING_BOSS_BACK_Z) < 0.05
+        lambda edge: abs(edge.BoundingBox().zmin - boss_z) < 0.05
     ).fillet(0.44)
     pilot = (
         axis(WING_PILOT_BACK_Z)

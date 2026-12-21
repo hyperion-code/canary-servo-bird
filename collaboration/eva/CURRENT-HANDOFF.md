@@ -2,13 +2,17 @@
 
 ## Active MG996R revision
 
+- Ian reported a rough tail and tight screw pilots. He wants a thinner body and a stronger foot.
+- [Print comparison](../../outputs/concepts/mg996r-print.png) shows the face-down tail, 9.6 mm body and Ø10 foot. Use the matched wing, cap and new top.
+- Verified ten Ø2.85 M3 pilots, unchanged Ø2.90 wing pilot and 8.4 mm drive clearance across 61 poses. Check bed finish and foot supports on a test print.
+
 - Ian requested screw mounting beside side vents and a bottom USB-C exit.
 - [Review the sensor mount](../../outputs/concepts/mg996r-sensor.png). Two posts on 15 mm centers, left slots, USB-C at six o’clock. Use the new diagonal-pattern back with the matching shell.
 - Three air paths and cable envelope clear in CAD. Verify board hole diameter, M3 fit, Gravity connector bend and CO₂ response.
 
 - Ian wants a flush port, optional glued servo retention and an overlapping foot cap.
 - [Inspect the STEP sections](../../outputs/concepts/mg996r-details.png). A flexible lead replaces the rigid adapter. Only a 14 × 7 mm wall patch is flat.
-- Four flex ribs grip the case beside glue lands. M3 pilots are Ø2.65. The cap now owns the last millimetre of the foot.
+- Four flex ribs grip the case beside glue lands. M3 pilots are Ø2.85. The cap now owns the last millimetre of the foot.
 - All six meshes and the 61-pose sweep passed. Verify cable routing, printed fit and servo retention on hardware.
 
 ## Previous SG90 scope
