@@ -44,6 +44,7 @@ class Dims:
     bottom_radial_clearance: float = 0.25
     bottom_insert_depth: float = 2.4
     bottom_bolt_circle: float = 42.5
+    diagonal_posts: bool = False
     bottom_through_hole: float = 3.4
     bottom_counterbore: float = 6.4
     bottom_counterbore_depth: float = 1.0
@@ -203,6 +204,9 @@ def rectangle_radial_extent(
 
 def bolt_points() -> list[tuple[float, float]]:
     r = D.bottom_bolt_circle
+    if D.diagonal_posts:
+        d = r / 2**.5
+        return [(d,d),(-d,d),(-d,-d),(d,-d)]
     return [(r, 0.0), (0.0, r), (-r, 0.0), (0.0, -r)]
 
 

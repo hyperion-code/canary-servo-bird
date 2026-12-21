@@ -2,6 +2,10 @@
 
 ## Active MG996R revision
 
+- Ian requested screw mounting beside side vents and a bottom USB-C exit.
+- [Review the sensor mount](../../outputs/concepts/mg996r-sensor.png). Two posts on 15 mm centers, left slots, USB-C at six o’clock. Use the new diagonal-pattern back with the matching shell.
+- Three air paths and cable envelope clear in CAD. Verify board hole diameter, M3 fit, Gravity connector bend and CO₂ response.
+
 - Ian wants a flush port, optional glued servo retention and an overlapping foot cap.
 - [Inspect the STEP sections](../../outputs/concepts/mg996r-details.png). A flexible lead replaces the rigid adapter. Only a 14 × 7 mm wall patch is flat.
 - Four flex ribs grip the case beside glue lands. M3 pilots are Ø2.65. The cap now owns the last millimetre of the foot.

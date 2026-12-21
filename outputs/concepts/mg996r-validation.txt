@@ -3,6 +3,8 @@ Six single watertight prints, STEP reimport valid, plate spacing checked.
 Four posts contacting ears, M3 x 10 envelopes, 2.65 pilots and 4.4 ear clearance.
 Head and spline end touch opposite faces of 0.80 land. Pilot floor clearance 0.60.
 Cap nominal line fit, 0.30 radial overhang. Flange gap 0.20, rear retainer gap 0.45.
+SEN0678 on two posts at 15 pitch. M3 x 8, 2.65 pilot and assumed 3.4 PCB clearance.
+Left vents to sensor face. USB-C at six oclock. Diagonal cover pattern.
 Three side vent paths clear. Adapter shoulder contacts pad. 20 mm wire allowance.
 Four spring beads with 0.10 nominal interference per side. No other motor overlap.
 Flush radial USB-C. 14 x 7 chord, 13 x 6.5 plug envelope clears. Flexible lead assumed.

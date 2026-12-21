@@ -14,7 +14,7 @@ from matplotlib.collections import PolyCollection
 out = f.OUT
 # Bird coordinates. Front skin -3.4 clears the moving rear wing retainer.
 R, floor, deck = 58., -54.2, -6.4
-e.D = replace(e.D, enclosure_od=116, bottom_bolt_circle=49)
+e.D = replace(e.D, enclosure_od=116, bottom_bolt_circle=49, diagonal_posts=True)
 e.BOTTOM_R = R - e.D.wall - .25
 f.D = replace(f.D, shaft_diameter=9, bearing_bore_diameter=9.6,
     short_peg_diameter=8.6, hidden_hub_diameter=8.6, integral_web_axis_width=8.6, integral_web_body_width=8,
@@ -42,6 +42,7 @@ def overlap(a,b):
 
 def clear(a,b,label):
     v = overlap(a,b)
+    if v>=1e-6: print(label,shape(a).intersect(shape(b)).Center(),flush=True)
     assert v < 1e-6, (label,v)
 
 def contact(a,b,label):
@@ -91,7 +92,7 @@ body = arch['integral_body_shape'].cut(shape(trim)).clean()
 wing = arch['wing_shape']
 ret = f.make_free_wing_retainer()
 # Radial port. Only the 7 mm high band is chord-cut.
-angle = -20
+angle = -90
 def radial(part,deg=angle):
     return part.rotate((0,0,0),(0,0,1),deg)
 face = math.sqrt(R**2-7**2)
@@ -115,18 +116,39 @@ micro = box(21.5,-26,-21,7,9,6)
 a=math.radians(angle)
 end = ((face-13)*math.cos(a),(face-13)*math.sin(a))
 path2 = cq.Workplane('XY',origin=(0,0,-18)).spline(
-    [(25,-26),(30,-24),(35,-17),(38,-15.2),end],
+    [(25,-26),(28,-30),(26,-38),(19,-42),(10,-41),(4,-40.58),(1.17,-41.75),end],
     tangents=[(1,0),(math.cos(a),math.sin(a))])
 lead = cq.Workplane('YZ',origin=(25,-26,-18)).circle(1.5).sweep(path2)
 contact(lead,micro,'micro cable')
 contact(lead,socket,'socket cable')
 usb = socket.union(lead).union(micro)
-sensor = box(-9,30,-16,32,22,1.6).union(box(-9,30,-14.4,16,16,6))
-power = box(-34,0,-28,18,20,10)
+# SEN0678 V1.0 drawing: 32 x 22 x 1.6, two holes at 15 pitch.
+# Inset scaled from artwork. M3 hole, connector and chip envelopes provisional.
+sx,sy = -36.,5.
+pcb_z = -29.
+pcb = e.rounded_box(32,22,1.6,center=(sx,sy),z=pcb_z,radius=3.5)
+sensor_bolts = []
+sensor_x = sx-12.5
+for y in (sy-7.5,sy+7.5):
+    pcb = pcb.cut(pin(sensor_x,y,pcb_z-1,3.4,4))
+    post = pin(sensor_x,y,pcb_z+1.6,6,22).cut(pin(sensor_x,y,pcb_z+1.5,pilot,9))
+    top = top.union(post)
+    sensor_bolts.append(pin(sensor_x,y,pcb_z-2,5.5,2).union(pin(sensor_x,y,pcb_z,major,8)))
+chip = box(sx-1.7,sy,pcb_z-1.17,4,3,1.17)
+sht = box(sensor_x,sy,pcb_z-1,1.5,1.5,1)
+gravity = box(-22,sy,pcb_z-7,12,13,7)
+sensor = pcb.union(chip).union(sht).union(gravity)
+power = box(0,31,-28,18,20,10)
 paths = []
-for x in (-15.8,-11,-6.2):
-    top = top.cut(box(x,56,-15.4,2.2,11,8))
-    paths.append(box(x,45,-8.25,1.5,30,.7))
+for y in (sy-4,sy,sy+4):
+    top = top.cut(box(-56,y,-37,12,2.2,8))
+    paths.append(box(-48,y,-34.5,24,1.5,2))
+contact(sensor,top,'PCB rests on posts')
+for bolt in sensor_bolts:
+    contact(bolt,sensor,'head bears on PCB')
+    assert overlap(bolt,top)>0
+    for path in paths:
+        clear(path,bolt,'air to STCC4')
 
 components = dict(shell=top,back=bottom,servo=motor,board=board,USB=usb,
                   sensor=sensor,power=power,leads=wires,bird=body,wing=wing,cap=cap,retainer=ret)
@@ -135,6 +157,10 @@ for (a,p),(b,q) in combinations(components.items(),2):
 for path in paths:
     for name,p in components.items():
         clear(path,p,name)
+for bolt in sensor_bolts:
+    for name,p in components.items():
+        if name not in ('shell','sensor'):
+            clear(bolt,p,name)
 for bolt in fasteners:
     contact(bolt, motor, 'ear bearing')
     assert overlap(bolt,top)>0
@@ -171,7 +197,7 @@ for name,p in printed.items():
     cq.exporters.export(shape(p),str(out/f'mg996r-{name}.stl'),tolerance=.015,angularTolerance=.1)
 assembly = cq.Assembly()
 for name,p in dict(components,center_screw=screw,wing_screw=f.make_free_wing_screw(),
-                   **{f'mount{i}':b for i,b in enumerate(fasteners)}).items():
+                   **{f'mount{i}':b for i,b in enumerate(fasteners+sensor_bolts)}).items():
     assembly.add(shape(p),name=name)
 step = str(out/'mg996r-assembly.step')
 assembly.export(step)
@@ -198,9 +224,9 @@ def panel(rect,title,x,y):
 ax=panel([.02,.1,.46,.8],'01   Rear access  /  cover removed',(-60,60),(-60,60))
 for p,col in [(top,'#d3dce0'),(motor,blue),(board,green),(usb,gold),(sensor,green),(power,'#ada5bb')]:
     plot(ax,p,col)
-for bolt in fasteners:
+for bolt in fasteners+sensor_bolts:
     plot(ax,bolt,red)
-for x,y,label in [(10,0,'MG996R'),(12,-26,'Teensy'),(-9,30,'CO₂'),(-34,0,'Power')]:
+for x,y,label in [(10,0,'MG996R'),(0,-26,'Teensy'),(sx,sy,'CO₂'),(0,31,'Power')]:
     ax.text(x,y,label,ha='center',va='center',fontsize=9)
 for x,y in e.bolt_points():
     ax.add_patch(plt.Circle((x,y),1.4,color=ink))
@@ -230,6 +256,8 @@ assert abs(shape(ret).distance(shape(top))-.45)<1e-5
     'Four posts contacting ears, M3 x 10 envelopes, 2.65 pilots and 4.4 ear clearance.\n'
     'Head and spline end touch opposite faces of 0.80 land. Pilot floor clearance 0.60.\n'
     'Cap nominal line fit, 0.30 radial overhang. Flange gap 0.20, rear retainer gap 0.45.\n'
+    'SEN0678 on two posts at 15 pitch. M3 x 8, 2.65 pilot and assumed 3.4 PCB clearance.\n'
+    'Left vents to sensor face. USB-C at six oclock. Diagonal cover pattern.\n'
     'Three side vent paths clear. Adapter shoulder contacts pad. 20 mm wire allowance.\n'
     'Four spring beads with 0.10 nominal interference per side. No other motor overlap.\n'
     'Flush radial USB-C. 14 x 7 chord, 13 x 6.5 plug envelope clears. Flexible lead assumed.\n'

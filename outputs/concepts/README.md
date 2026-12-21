@@ -6,7 +6,7 @@ material checks are still required.
 
 ## Active MG996R inspection
 
-[Port, cradle and cap](mg996r-details.png) · [Section views](mg996r-fit.png) · [Assembly STEP](mg996r-assembly.step) · [Neutral 3MF](mg996r-inspection.3mf) · [Checks](mg996r-validation.txt)
+[Sensor mount](mg996r-sensor.png) · [Port, cradle and cap](mg996r-details.png) · [Section views](mg996r-fit.png) · [Assembly STEP](mg996r-assembly.step) · [Neutral 3MF](mg996r-inspection.3mf) · [Checks](mg996r-validation.txt)
 
 Run `work/mg996r.py` then `work/mg996r_details.py`. Use only the mg996r-prefixed outputs together.
 The Ø116 × 50.8 mm housing keeps the motor axis centered. Four M3 × 10 screws
@@ -32,8 +32,16 @@ only over 14 × 7 mm, removing at most 0.424 mm. Glue the socket shoulder inside
 with the nose flush in the 9.6 × 4 opening. Dry-fit the 9 × 3.4 nose and check
 the actual cable head against the assumed 13 × 6.5 envelope. The Ø3 cable
 path illustrates routing only. Verify length, bend radius and strain relief.
-Verify insertion depth, plug shell clearance and wire bends. The sensor and power
-volumes are placement studies. Keep the three air paths free of wiring and glue.
+USB-C exits at six o’clock. Use the matching top and back with diagonal posts.
+The left wall has three 2.2 × 8 slots opening over the sensor face. The PCB
+left edge is 2.7 mm inboard of the inner wall along the horizontal axis.
+The [DFRobot drawing](https://dfimg.dfrobot.com/wiki/24074/SEN0678_gravity-stcc4-co2-sensor_dimension_V1.0.pdf)
+gives 15 mm hole spacing. The 3.5 mm edge inset is scaled from the drawing.
+Check actual holes before fitting the provisional M3 × 8 screws from the rear
+through assumed Ø3.4 clearances into Ø2.65 pilots in the two Ø6 posts.
+Check the Gravity plug and cable bend beside the servo before assembly.
+Keep the membrane, isolation cuts and air paths clear. Verify response on hardware.
+The power block is a placeholder.
 Check supports and print orientation before slicing.
 
 ## Previous SG90 inspection views
