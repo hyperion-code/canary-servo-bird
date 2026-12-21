@@ -25,6 +25,12 @@
 
 ## Current mechanical direction
 
+The active MG996R study supersedes the SG90 geometry, open bore, cap exclusion,
+and package instructions below. See outputs/concepts/README.md and work/mg996r.py.
+Preserve the free wing, centered shaft, clean front and concealed sensor passages.
+
+## Previous SG90 mechanical direction
+
 - The newest motion direction places the servo axis at the geometric center of
   the Ø105 mm circular base and through the bird's active local foot point
   `(-1, -42.6)`. This is 0.30 mm closer to the lower body than the prior

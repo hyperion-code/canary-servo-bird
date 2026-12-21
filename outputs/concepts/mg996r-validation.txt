@@ -1,0 +1,8 @@
+Provisional MG996R fit study. Digital checks only.
+Six single watertight prints, STEP reimport valid, plate spacing checked.
+Four posts contacting ears, M3 x 10 envelopes, 2.8 pilots and 4.4 ear clearance.
+Head and spline end touch opposite faces of 0.80 land. Pilot floor clearance 0.60.
+Cap nominal line fit, 0.20 recessed. Flange gap 0.20, rear retainer gap 0.45.
+Three side vent paths clear. Adapter shoulder contacts pad. 20 mm wire allowance.
+61 poses +/-15 degrees. Drive clearance >= 10.000 mm. Body/wing overlap 0.000000 mm3.
+Measure actual hardware and test thread fit, printed spline strength, cap retention, sensor placement and response.

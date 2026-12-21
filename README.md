@@ -7,7 +7,11 @@ the next servo-driven revision.
 
 ![Two positions of the Canary wing](outputs/Canary%20-%20Wing%20Motion.png)
 
-## Project status
+## Current MG996R fit study
+
+[CAD sections and fit notes](outputs/concepts/README.md) · [Six-part neutral plate](outputs/concepts/mg996r-inspection.3mf)
+
+## Previous SG90 checkpoint
 
 - **Archived release:** two printable parts with a bayonet-style wing pivot.
 - **Known issue:** the wing is intentionally removable when its key aligns with

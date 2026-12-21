@@ -316,7 +316,7 @@ def make_direct_drive_cuts() -> cq.Workplane:
     return socket.union(screw_pass).union(access)
 
 
-def make_integral_drive_core() -> cq.Workplane:
+def make_integral_drive_core(deck_face=-1.20) -> cq.Workplane:
     """Construction core fused into the bird body; never a separate print."""
 
     # The shaft runs directly in the enclosure's Ø7.6 support bore.  Its rear
@@ -329,7 +329,7 @@ def make_integral_drive_core() -> cq.Workplane:
     # The context deck runs from z=-4.2 to -1.2.  Put the flange rear face at
     # z=-1.0 for the authored 0.20 mm running gap, and overlap it with both the
     # shaft and hub so the complete body drive remains one solid.
-    flange_back = -1.20 + D.root_flange_deck_gap
+    flange_back = deck_face + D.root_flange_deck_gap
     flange_front = flange_back + D.root_flange_thickness
     flange = at_axis(flange_back).circle(D.root_flange_diameter / 2).extrude(D.root_flange_thickness)
     hub = (

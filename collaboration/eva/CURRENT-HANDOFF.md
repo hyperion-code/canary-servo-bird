@@ -1,6 +1,12 @@
 # Current handoff for Eva
 
-## Ian’s high-level request
+## Active MG996R revision
+
+- Ian requested a larger motor with a real top mount, inline glued USB adapter and recessed screw cover.
+- Review [the new sections and six-part plate](../../outputs/concepts/README.md). The top has four motor posts and the PCB sits 18 mm behind the USB flat.
+- Check the physical spline, screw, ear spacing, cap fit and adapter before printing.
+
+## Previous SG90 scope
 
 - Keep the SG90 rotation axis at the exact geometric center of the Ø105 base
   and through the bird’s active local foot point `(-1, -42.6)`.
