@@ -20,11 +20,11 @@ the next servo-driven revision.
   hidden integral web, pivot rod/shaft, and short hollow peg are fused rather than joined by
   a detachable carrier. This places the pivot 0.30 mm closer to the lower body
   than the prior `(-1, -42.9)` checkpoint. The active exterior feature is a
-  plain, flat Ø4.6 × 3.0 mm peg at `z=0.6..3.6` with an open Ø3.2 mm driver
-  bore and 0.70 mm radial wall. The former long stem, toe arcs, decorative nub,
-  button, counterbore, and pick notch are removed. The separate wing remains free on a keyless Ø7 shaft in a
-  circular Ø7.6 bore; its visible outline is enlarged 8% without scaling that
-  bearing interface.
+  plain, flat Ø6.0 × 3.0 mm peg at `z=0.6..3.6` with an open Ø4.3 mm screw-head
+  and driver tunnel and 0.85 mm radial wall. The former long stem, toe arcs,
+  decorative nub, button, counterbore, and pick notch are removed. The separate
+  wing remains free on a keyless Ø7 shaft in a circular Ø7.6 bore; its visible
+  outline is enlarged 8% without scaling that bearing interface.
 - **Wing retention:** a blind Ø2.9 mm receiving pilot accepts a flat-head screw
   through a separate Ø14 × 2.4 mm retainer with a Ø3.4 mm pass-through and
   provisional Ø6.4→Ø3.4 × 1.5 mm countersink. The retainer bottoms on the
@@ -33,11 +33,12 @@ the next servo-driven revision.
 - **Direct body drive:** the old cup/adapter/horn/separate-bearing stack is
   removed. The integral Ø7 shaft runs in the reinforced Ø7.6 enclosure-top
   bore and fits directly over a provisional 20-tooth Ø4.8/Ø4.2 SG90 spline.
-  The included short servo screw is preloaded through the rear socket and
-  reached through the open Ø3.2 front driver bore. Across 61 modeled poses, the
-  conservative peg/wing bound is 0.540 mm, the exact BRep distance is at least
-  8.322 mm, and complete-body overlap is zero. All fits remain measurement-
-  and coupon-dependent.
+  The included short servo screw loads from the bird/front side: its provisional
+  Ø4.0 mm head passes through the Ø4.3 mm tunnel and bears on a deep local seat
+  just 0.90 mm ahead of the spline tip, while only its Ø2.0 mm shank continues
+  through the Ø2.2 mm body clearance bore into the servo. Across 61 modeled
+  poses, the exact peg/wing BRep distance is at least 8.234 mm and all checked
+  overlaps are zero. All fits remain measurement- and coupon-dependent.
 - **Clean base face:** the flat Ø105 mm visible face has only its centered
   Ø7.6 mm drive opening. The Ø14 support is buried below the face, the moving
   root flange keeps a 0.20 mm gap, and three concealed 2.2 × 8 mm perimeter

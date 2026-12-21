@@ -21,8 +21,9 @@ the original coupled interpretation remains here as design history.
   retained axially with deliberate no-clamp running clearance.
 - Enlarge the complete visible wing outline uniformly by 8% about the unchanged
   shoulder center without scaling its shaft, boss, or bearing hardware.
-- Use a plain, flat Ø4.6 × 3.0 mm hollow peg on the rotation axis from `z=0.6`
-  to `z=3.6`, with an open Ø3.2 mm driver bore and 0.70 mm radial wall. Carry
+- Use a plain, flat Ø6.0 × 3.0 mm hollow peg on the rotation axis from `z=0.6`
+  to `z=3.6`, with an open Ø4.3 mm screw-head/driver tunnel and 0.85 mm radial
+  wall. Carry
   body torque through the hidden integral web between the centered shaft and
   lower body. The former long stem, toe arcs, decorative nub, button,
   counterbore, and pick notch are superseded.
@@ -51,15 +52,16 @@ kinematics, current provisional dimensions, renders, and checks.
 4. Couple the body directly to a provisional 20-tooth Ø4.8/Ø4.2 mm SG90 spline
    envelope with 0.12 mm nominal profile clearance. The spline socket, actual
    screw, and fit remain provisional until the selected SG90 is measured.
-5. Preload the included short servo screw through the larger rear spline socket,
-   seat the body on the SG90, and tighten it through the Ø3.2 mm front driver
-   bore. The body has a distinct Ø2.2 mm screw pass-through; the screw threads
-   only into the servo output.
-6. Leave the Ø3.2 mm front driver bore open through the short peg. Do not add a
-   separate cap, locating counterbore, interference plug, toe arc, or decorative
+5. Insert the included short servo screw from the bird/front side through the
+   Ø4.3 mm straight tunnel. Its provisional Ø4.0 mm head must bear at
+   `z=-2.60` on the 0.80 mm printed land immediately above the spline; only the
+   Ø2.0 mm shank passes through the distinct Ø2.2 mm body clearance bore and
+   threads into the servo output. Preserve the modeled 0.30 mm tip clearance.
+6. Leave the Ø4.3 mm front head/driver tunnel open through the short peg. Do not
+   add a separate cap, locating counterbore, interference plug, toe arc, or decorative
    top feature. The generated 61-pose sweep must preserve at least 0.50 mm
-   clearance; the current conservative lower bound is 0.540 mm, the exact BRep
-   minimum is 8.322 mm, and complete-body overlap is zero.
+   clearance; the current exact BRep minimum is 8.234 mm and complete-body
+   overlap is zero. A zero AABB screening value is inconclusive, not contact.
 7. Keep the direct drive/support path mechanically independent of the circular
    free-wing retainer so a slightly tilted wing still receives no axial load or
    servo torque.

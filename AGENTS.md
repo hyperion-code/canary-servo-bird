@@ -34,10 +34,10 @@
   detachable body-to-carrier interface. Keep the wing as a separate
   free-floating shoulder part retained axially with running clearance. Never
   carry servo torque through or clamp the wing bearing. The active exterior
-  feature is a plain, flat Ø4.6 × 3.0 mm hollow peg from `z=0.6` to `z=3.6`,
-  centered on the drive axis, with an open Ø3.2 mm driver bore and 0.70 mm
-  radial wall. The earlier 16.75 mm stem, toe arcs, decorative nub, front
-  counterbore, button, and pick notch are superseded and must not return. The
+  feature is a plain, flat Ø6.0 × 3.0 mm hollow peg from `z=0.6` to `z=3.6`,
+  centered on the drive axis, with an open Ø4.3 mm screw-head/driver tunnel and
+  0.85 mm radial wall. The earlier 16.75 mm stem, toe arcs, decorative nub,
+  front counterbore, button, and pick notch are superseded and must not return. The
   current free-wing outline is uniformly 8% larger about
   its unchanged shoulder center while its pivot hardware remains unscaled.
   Keep superseded concepts out of the live gallery and label retained artifacts
@@ -65,16 +65,20 @@
   the moving root flange and stationary top.
 - Transmit torque through a provisional direct socket around a 20-tooth
   Ø4.8/Ø4.2 mm SG90 spline envelope with 0.12 mm nominal profile clearance.
-  Retain the body with the short screw supplied with the servo, preloaded
-  through the larger rear spline socket and threaded only into the SG90 output.
-  The body uses a Ø2.2 mm screw pass-through and an open Ø3.2 mm front driver
-  bore; neither is a receiving thread pilot.
-- Leave the short peg's front driver bore open. Do not add a separate access
-  button, locating counterbore, interference plug, toe arc, or decorative top
+  Retain the body with the short screw supplied with the servo, inserted from
+  the bird/front side through a straight Ø4.3 mm tunnel. Its provisional Ø4.0
+  mm head bears at `z=-2.60` on a finite 0.80 mm printed land immediately above
+  the spline; only its Ø2.0 mm shank passes through the Ø2.2 mm body clearance
+  bore and threads into the SG90 output. The seat is 0.90 mm ahead of the
+  provisional spline tip, and the modeled screw tip clears the pilot floor by
+  0.30 mm. None of these body holes is a receiving thread pilot.
+- Leave the short peg's front head/driver tunnel open. Do not add a separate
+  access button, locating counterbore, interference plug, toe arc, or decorative top
   feature. Keep this drive and support path mechanically independent of the
-  free-wing bearing. Across the current 61-pose sweep, a conservative
-  axis-aligned-box bound stays at or above 0.540 mm, the exact peg-to-wing BRep
-  distance stays at or above 8.322 mm, and complete-body overlap is zero.
+  free-wing bearing. Across the current 61-pose sweep, the exact peg-to-wing
+  BRep distance stays at or above 8.234 mm and complete-body overlap is zero.
+  The axis-aligned-box screen can reach zero because its boxes overlap; that is
+  inconclusive and is not a contact result.
 - Keep all unmeasured fit, press-fit, counterbore, fastener, board, and enclosure
   dimensions explicitly provisional until they are measured or confirmed.
 - Across the design, receiving holes intended to form or hold screw threads are

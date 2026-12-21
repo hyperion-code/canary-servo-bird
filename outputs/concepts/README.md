@@ -8,8 +8,9 @@ material checks are still required.
 
 | View | What it proves digitally | Remaining gate |
 | --- | --- | --- |
-| [Short plain body-drive peg](direct-servo-short-peg.png) | The former long stem, toe arcs, decorative nub, counterbore, loose cap, and pick notch are absent. The body now ends in a flat Ø4.6 × 3.0 mm hollow peg with an open Ø3.2 mm driver bore. | Measure the SG90 spline, included screw, driver access, and printed wall strength. |
-| [Body-drive and free-wing sections](direct-servo-short-peg-section.png) | The body is driven directly at base center while the keyless wing remains a separate, unclamped shoulder part. The 61-pose sweep gives a conservative 0.540 mm lower bound, an exact 8.322 mm BRep minimum, and zero complete-body overlap. | Print-test the body web, Ø4.6/Ø3.2 peg wall, stops, wear, and balance. |
+| [Short plain body-drive peg](direct-servo-short-peg.png) | The former long stem, toe arcs, decorative nub, counterbore, loose cap, and pick notch are absent. The body now ends in a flat Ø6.0 × 3.0 mm hollow peg with an open Ø4.3 mm screw-head/driver tunnel. | Measure the SG90 spline, included screw, driver access, and printed wall strength. |
+| [Direct-servo screw load path](direct-servo-screw-load-path.png) | The front-loaded Ø4.0 mm head bears at `z=-2.60` on a finite 0.80 mm land just above the spline; only the Ø2.0 mm shank continues into the servo. | Measure the actual screw head, under-head length, tapped depth, driver, and spline output. |
+| [Body-drive and free-wing sections](direct-servo-short-peg-section.png) | The body is driven directly at base center while the keyless wing remains a separate, unclamped shoulder part. The 61-pose exact BRep minimum is 8.234 mm with zero complete-body overlap. | Print-test the body web, Ø6.0/Ø4.3 peg wall, stops, wear, and balance. |
 | [Clean circular base face](enclosure-clean-face-concept.png) | The flat Ø105 visible face has one exterior opening: the centered Ø7.6 drive bore. The active bird is shown at true height and may overhang the base. | Confirm the exterior aesthetic and physical bird/deck relationship. |
 | [Clean-face axial and airflow sections](enclosure-clean-face-section.png) | The Ø14 reinforcement stays buried, the moving root flange retains a 0.20 mm deck gap, and three concealed 2.2 × 8 mm perimeter slots replace the top vents. | Measure SEN0678 populated height, cable exit, airflow needs, and membrane clearance. |
 | [Enclosure overview](enclosure-concept-overview.png) | Combines the clean face with the unchanged underside packing study. | Verify all real hardware and assembly access. |
@@ -23,11 +24,15 @@ material checks are still required.
 - The servo axis, Ø7 body shaft, Ø7.6 enclosure support bore, and active bird
   foot point `(-1, -42.6)` are coaxial at the geometric center of the base.
 - The archived body, hidden web, rear shaft, and short peg are one printable
-  driven solid. The plain peg runs from `z=0.6` to `z=3.6`, is Ø4.6 mm outside,
-  and keeps the Ø3.2 mm screwdriver bore open with 0.70 mm radial wall.
+  driven solid. The plain peg runs from `z=0.6` to `z=3.6`, is Ø6.0 mm outside,
+  and keeps the Ø4.3 mm screw-head/driver tunnel open with 0.85 mm radial wall.
+- The screw loads from the bird/front side. Its underside bears 0.90 mm ahead
+  of the provisional spline tip on a 0.80 mm printed land; head/body contact is
+  zero-distance, head/servo overlap is zero, and the modeled bearing annulus is
+  approximately 8.77 mm².
 - The enlarged wing remains free on its independent round shoulder bearing.
-  The 61-pose ±15° sweep reports a conservative 0.540 mm peg/wing lower bound,
-  an exact 8.322 mm BRep minimum, and 0.000000 mm³ complete-body/wing overlap.
+  The 61-pose ±15° sweep reports an exact 8.234 mm BRep minimum and
+  0.000000 mm³ complete-body/wing overlap. A zero AABB screen is inconclusive.
 - The enclosure face is a flat Ø105 disc with only the centered Ø7.6 opening.
   There are no raised support pads, visible rear recess, or top-face sensor
   slots. The Ø14 support is internal, and the authored root-flange/deck gap is

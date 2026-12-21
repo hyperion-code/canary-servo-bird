@@ -1,6 +1,6 @@
 # Foot/perch pivot revision
 
-Status: **short plain-peg integral body and keyless wing retainer pass digital
+Status: **front-loaded local screw-seat integral body and keyless wing retainer pass digital
 geometry/export checks; physical fit and web strength remain provisional**
 
 ## User direction
@@ -32,9 +32,9 @@ axially, with deliberate no-clamp/no-preload clearance.
 The active mapping moves local foot point `(-1, -42.6)` onto the Ø105 mm base
 and SG90 center at `(0, 0)`. This places the pivot 0.30 mm closer to the lower
 body than the prior `(-1, -42.9)` checkpoint. The active exterior feature is a
-plain, flat Ø4.6 × 3.0 mm hollow peg from `z=0.6` to `z=3.6`. Its Ø3.2 mm
-driver bore remains open, leaving 0.70 mm of radial wall. The former 16.75 mm
-stem, toe arcs, decorative nub, button, front counterbore, interference plug,
+plain, flat Ø6.0 × 3.0 mm hollow peg from `z=0.6` to `z=3.6`. Its Ø4.3 mm
+screw-head/driver tunnel remains open, leaving 0.85 mm of radial wall. The
+former 16.75 mm stem, toe arcs, decorative nub, button, front counterbore, interference plug,
 and pick notch are removed. The hidden hub, diagonal web, root flange, rear
 shaft, and peg remain fused into the lower body as one printable solid and do
 not cross or clamp the separate free-wing bearing.
@@ -58,20 +58,25 @@ adapter, horn proxy, and separate bearing block are removed. The integral Ø7
 mm shaft runs in the reinforced Ø7.6 mm enclosure-top bore with a 0.20 mm
 root-flange running gap. Its rear socket fits around a provisional 20-tooth
 Ø4.8/Ø4.2 mm SG90 spline envelope with 0.12 mm nominal profile clearance. The
-included short servo screw is preloaded through that larger rear socket, passes
-through a Ø2.2 mm body bore, and threads only into the servo output. A Ø3.2 mm
-front bore admits the driver.
+included short servo screw loads from the bird/front side. Its provisional
+Ø4.0 mm head passes through the Ø4.3 mm straight tunnel and its underside bears
+at `z=-2.60`, 0.90 mm ahead of the spline tip, on a finite 0.80 mm printed land.
+Only its Ø2.0 mm shank passes through the Ø2.2 mm body clearance bore and
+threads into the servo output; its modeled tip-to-pilot-floor clearance is
+0.30 mm.
 The bore is intentionally left open; there is no loose access-cover print or
 decorative front hardware. The generated inspection sheets are
-`outputs/concepts/direct-servo-short-peg.png` and
-`outputs/concepts/direct-servo-short-peg-section.png`.
+`outputs/concepts/direct-servo-short-peg.png`,
+`outputs/concepts/direct-servo-short-peg-section.png`, and the magnified load
+path proof `outputs/concepts/direct-servo-screw-load-path.png`.
 
 The updated `-42.6 mm` geometry passes the exact 61-pose sweep from −15°
 through +15°: maximum drive-core, complete-body, and short-peg overlaps are
-all 0.000000 mm³. The short peg has a conservative 0.540 mm AABB lower bound
-and an exact 8.322 mm BRep minimum. The fused body/pivot is one valid watertight solid. The
-body/deck gap is 0.200 mm, minimum nominal spline-socket wall is 0.98 mm, and
-the Ø4.6/Ø3.2 mm front access leaves 0.70 mm radial wall. These are
+all 0.000000 mm³. The short peg has an exact 8.234 mm BRep minimum; the AABB
+screen reaches zero where its boxes overlap, which is inconclusive rather than
+contact. The fused body/pivot is one valid watertight solid. The body/deck gap
+is 0.200 mm, minimum nominal spline-socket wall is 0.98 mm, and the Ø6.0/Ø4.3
+mm front access leaves 0.85 mm radial wall. These are
 digital checks, not physical strength or fit approval.
 
 The prior wing-axis servo concept remains in the repository as traceable design
@@ -106,11 +111,12 @@ replacement shows body motion and independent wing motion explicitly.
   duty-cycle data.
 - Show at least an overview and a side/section view that exposes the axis and
   hidden drive interface.
-- Verify that the Ø4.0 mm provisional included-screw head can be preloaded
-  through the larger rear socket, seats behind the Ø3.2 mm driver bore, and
-  threads only into the SG90 output through the Ø2.2 mm body pass-through.
-- Verify the open Ø3.2 mm driver path remains usable through the Ø4.6 mm peg
-  and that its 0.70 mm radial wall survives the chosen print orientation.
+- Verify that the Ø4.0 mm provisional included-screw head can enter from the
+  bird/front side through the Ø4.3 mm tunnel, bear on the local load land with
+  no servo collision, and leave only its shank in the Ø2.2 mm pass-through.
+- Verify the open Ø4.3 mm insertion/driver path remains usable through the
+  Ø6.0 mm peg and that its 0.85 mm radial wall survives the chosen print
+  orientation.
 - Check exported solids, mesh watertightness, intended contacts, and clearances.
 - Use separate named dimensions for undersized thread-receiving pilots and
   oversized screw pass-through holes. Preserve the Ø2.9 mm receiving pilot;

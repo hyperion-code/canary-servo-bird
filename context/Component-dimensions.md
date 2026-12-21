@@ -59,12 +59,15 @@ case-clamping mounts rather than fixed assumed hole locations.
 
 The active direct-drive visualization uses an explicitly provisional 20-tooth
 Ø4.8/Ø4.2 mm spline envelope and 0.12 mm nominal profile clearance. Its
-included-screw proxy is Ø4.0 mm at the head and Ø2.0 mm at the shank. The
-integral body uses a Ø2.2 mm screw pass-through and Ø3.2 mm front driver bore.
-The active exterior feature is a plain, flat Ø4.6 × 3.0 mm hollow peg from
-`z=0.6` to `z=3.6`. Its Ø3.2 mm driver bore remains open, leaving a 0.70 mm
-radial printed wall. The former long stem, toe arcs, decorative nub, button,
-counterbore, interference plug, and pick notch are absent. These are concept
+included-screw proxy is Ø4.0 mm at the head and Ø2.0 mm at the shank. The screw
+loads from the bird/front side through a straight Ø4.3 mm head/driver tunnel;
+its underside bears at `z=-2.60` on a 0.80 mm printed land, 0.90 mm ahead of
+the provisional spline tip. The integral body uses a distinct Ø2.2 mm shank
+clearance bore, and only the shank enters the servo. The modeled screw-tip to
+pilot-floor clearance is 0.30 mm. The active exterior feature is a plain, flat
+Ø6.0 × 3.0 mm hollow peg from `z=0.6` to `z=3.6`; the tunnel remains open and
+leaves a 0.85 mm radial printed wall. The former long stem, toe arcs,
+decorative nub, button, counterbore, interference plug, and pick notch are absent. These are concept
 values, not TowerPro-sourced dimensions. Measure the exact servo output, screw,
 driver, socket, and printed access wall before production.
 

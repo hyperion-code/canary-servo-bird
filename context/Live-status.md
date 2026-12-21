@@ -1,11 +1,11 @@
 # Live collaboration status
 
-Last updated: **2026-12-19 — short plain peg / clean base-face checkpoint**
+Last updated: **2026-12-20 — local servo-screw seat checkpoint**
 
 ## Git state
 
 - Shared branch: `main`
-- Parent of this checkpoint: `44726bc14c6e171a11f721c10b3255a50fde6506`
+- Parent of this checkpoint: `487e46a822dc7af63d054ee379c08250481d33dd`
 - Remote: `hyperion-code/canary-servo-bird`
 - Verified concept checkpoints are integrated directly to `main`; draft pull
   requests are not part of the requested workflow.
@@ -29,8 +29,9 @@ Last updated: **2026-12-19 — short plain peg / clean base-face checkpoint**
   it uses a circular Ø7 shaft in a circular Ø7.6 bore. Its retainer must leave
   axial running clearance and must not key, clamp, or transmit servo torque to
   the wing.
-- The active exterior feature is a plain, flat Ø4.6 × 3.0 mm hollow peg from
-  `z=0.6` to `z=3.6` with an open Ø3.2 mm driver bore and 0.70 mm radial wall.
+- The active exterior feature is a plain, flat Ø6.0 × 3.0 mm hollow peg from
+  `z=0.6` to `z=3.6` with an open Ø4.3 mm screw-head/driver tunnel and 0.85 mm
+  radial wall.
   The former 16.75 mm stem, toe arcs, decorative nub, front counterbore,
   button, and pick notch are superseded.
 - The visible free-wing outline is uniformly 8% larger about its unchanged
@@ -46,10 +47,11 @@ Last updated: **2026-12-19 — short plain peg / clean base-face checkpoint**
   integral Ø7 body shaft runs in the reinforced Ø7.6 enclosure-top bore with a
   0.20 mm root-flange gap and fits directly over a provisional 20-tooth
   Ø4.8/Ø4.2 SG90 spline envelope.
-- The included short servo screw is preloaded through the rear spline socket,
-  passes through a Ø2.2 body bore, and is tightened through a Ø3.2 front driver
-  bore into the servo output. The driver path remains open; there is no loose
-  cap or decorative front hardware.
+- The included short servo screw loads from the bird/front side. Its provisional
+  Ø4.0 mm head passes through the Ø4.3 mm tunnel and bears at `z=-2.60` on a
+  0.80 mm printed load land, only 0.90 mm ahead of the spline tip. Its Ø2.0 mm
+  shank passes through the Ø2.2 body clearance bore into the servo; modeled
+  tip-to-pilot-floor clearance is 0.30 mm. There is no loose cap.
 
 ## Short plain-peg / keyless-wing checkpoint
 
@@ -58,7 +60,7 @@ Last updated: **2026-12-19 — short plain peg / clean base-face checkpoint**
 - The active free-wing outline is uniformly 8% larger about the unchanged
   shoulder center. Mid-face planar area increases 16.64%; the active pivot is
   rebuilt as an unscaled round Ø7 shaft in a circular Ø7.6 body bore.
-- The visible feature is a flat Ø4.6 × 3.0 mm hollow peg with an open Ø3.2 mm
+- The visible feature is a flat Ø6.0 × 3.0 mm hollow peg with an open Ø4.3 mm
   access bore. Body, hidden web, rear shaft, and peg remain one
   continuous printable driven solid.
 - The integral body-drive solid rotates with the servo; the free wing receives
@@ -70,17 +72,20 @@ Last updated: **2026-12-19 — short plain peg / clean base-face checkpoint**
   actual round replacement and an axial section of the Ø2.9/Ø3.4 mm screw
   stack.
 - The exact 61-pose sweep from −15° through +15° reports zero drive-core,
-  complete-body, and short-peg overlap. The short peg has a conservative
-  0.540 mm AABB lower bound and an exact 8.322 mm BRep minimum. The fused body/pivot
-  is one valid watertight body.
+  complete-body, and short-peg overlap. The short peg has an exact 8.234 mm
+  BRep minimum. Its AABB screen can reach zero where boxes overlap; exact
+  geometry proves that is not contact. The fused body/pivot is one valid
+  watertight body.
 - Actual-joint checks report zero key/pilot/bore refill, zero retainer/body and
   retainer/screw overlap, 0.550 mm retainer/body distance, shaft bottoming, and
   a flush screw-head datum. Physical thread formation and countersink fit remain
   unvalidated.
 - The direct-drive inspection sheet is
   `outputs/concepts/direct-servo-short-peg.png`, with a separate axial proof at
-  `outputs/concepts/direct-servo-short-peg-section.png`. Both use the actual
-  generated body, free wing, reinforced top, and SG90/screw proxies.
+  `outputs/concepts/direct-servo-short-peg-section.png` and a magnified
+  screw-stack proof at `outputs/concepts/direct-servo-screw-load-path.png`.
+  They use the actual generated body, free wing, reinforced top, and
+  SG90/screw proxies.
 
 ## Superseded published foot-axis checkpoint
 
@@ -174,7 +179,7 @@ Before print approval, measure the real USB adapter, populated SEN0678
 height/cable exit, SG90 spline/output/included screw, and power-distribution hardware.
 Print fit/tolerance coupons for the Ø2.9 mm receiving pilot, Ø3.4 mm
 pass-through, countersink/flat-head screw, direct Ø7/Ø7.6 support clearance,
-direct spline socket, the Ø4.6/Ø3.2 mm short-peg access wall, and concealed
+direct spline socket, the Ø6.0/Ø4.3 mm short-peg access wall, and concealed
 sensor airflow path.
 Validate integral-web strength and print orientation, then confirm actual mass,
 balance, acceleration, current draw, stops, physical fits, wear, and fatigue on

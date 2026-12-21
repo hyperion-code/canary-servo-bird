@@ -38,9 +38,9 @@ This is a starting point for visualization, not approved CAD:
    Ø105 mm circular base and map the bird's active local foot point
    `(-1, -42.6)` onto it. This is 0.30 mm closer to the lower body than the
    prior `(-1, -42.9)` checkpoint.
-6. Use a plain, flat Ø4.6 × 3.0 mm hollow peg from `z=0.6` to `z=3.6`, with an
-   open Ø3.2 mm driver bore and 0.70 mm radial wall. The archived body geometry,
-   hidden diagonal integral web, pivot rod/shaft, and peg form one continuous
+6. Use a plain, flat Ø6.0 × 3.0 mm hollow peg from `z=0.6` to `z=3.6`, with an
+   open Ø4.3 mm screw-head/driver tunnel and 0.85 mm radial wall. The archived
+   body geometry, hidden diagonal integral web, pivot rod/shaft, and peg form one continuous
    printable driven solid. The former long stem, toe arcs, decorative nub,
    button, counterbore, and pick notch are superseded. There is no detachable
    body-to-carrier attachment.
@@ -51,10 +51,12 @@ This is a starting point for visualization, not approved CAD:
    servo hardware is not the sole radial support. Preserve the 0.20 mm moving
    flange/stationary-top gap. Keep the flat Ø105 mm visible face clear except
    for the centered bore; the Ø14 support remains buried below it.
-9. Preload the included short servo screw through the rear spline socket, then
-   tighten it through the body's Ø3.2 mm front driver bore into the servo output.
-   Leave that access open through the short peg; do not add a separate cap,
-   locating counterbore, interference plug, or decorative top feature.
+9. Insert the included short servo screw from the bird/front side. Its
+   provisional Ø4.0 mm head passes through the Ø4.3 mm straight tunnel and
+   bears at `z=-2.60` on a finite 0.80 mm load land just above the spline. Only
+   its Ø2.0 mm shank passes through the body's Ø2.2 mm clearance bore into the
+   servo output. Leave that access open through the short peg; do not add a
+   separate cap, locating counterbore, interference plug, or decorative top feature.
 10. Remove the former three raised face pads, rear-face recess, and top vents.
     Route provisional SEN0678 airflow through three concealed 2.2 × 8 mm
     perimeter-wall slots and retain the USB-C side opening.
@@ -70,7 +72,7 @@ This is a starting point for visualization, not approved CAD:
   head, Ø3.0 mm shank, and Ø6.4→Ø3.4 × 1.5 mm printed countersink?
 - What are the actual SG90 spline form, output height, included-screw dimensions,
   and required driver diameter for the selected physical servo?
-- Does the Ø4.6/Ø3.2 mm short-peg wall print reliably in the selected material,
+- Does the Ø6.0/Ø4.3 mm short-peg wall print reliably in the selected material,
   orientation, and process while retaining screwdriver access?
 - Measure the identified DFRobot SEN0678 carrier's populated height,
   Gravity-connector/cable exit, mounting features, and required airflow space.

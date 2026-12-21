@@ -7,6 +7,8 @@
 - Drive the rigid bird body directly from the SG90 while keeping the enlarged
   wing separate, gravity-referenced, keyless, unclamped, and free to move at
   its shoulder bearing.
+- Seat the servo screw head locally at the motor output rather than letting it
+  bear remotely along the visible bird peg.
 - Replace the visibly overlong bird peg and its top ornament with a much
   shorter, cleaner circular feature.
 - Make the visible circular base face plain: it should show only the intended
@@ -25,15 +27,16 @@
 
 - The long 16.75 mm stem, toe arcs, decorative nub, white button, locating
   counterbore, and pick notch are removed from the active body drive.
-- The replacement is a flat, open Ø4.6 × 3.0 mm hollow peg from `z=0.6` to
-  `z=3.6`, concentric with the drive axis. Its Ø3.2 screwdriver bore remains
-  open and leaves 0.70 mm radial wall.
-- The archived body, hidden web, rear Ø7 shaft, and short peg remain one
-  printable driven solid. The direct SG90 socket and included screw path are
-  unchanged and still provisional.
-- The 61-pose sweep from −15° through +15° reports a conservative 0.540 mm
-  short-peg/free-wing lower bound, an exact 8.322 mm BRep minimum, and
-  0.000000 mm³ complete-body/free-wing overlap.
+- The replacement is a flat, open Ø6.0 × 3.0 mm hollow peg from `z=0.6` to
+  `z=3.6`, concentric with the drive axis. Its Ø4.3 screw-head/driver tunnel
+  remains open and leaves 0.85 mm radial wall.
+- Ian flagged that the servo screw was bearing too far from the motor shaft.
+  The screw now loads from the bird/front side: its Ø4.0 head bears at
+  `z=-2.60` on a 0.80 mm printed land, 0.90 mm ahead of the spline tip; only
+  its Ø2.0 shank continues through the Ø2.2 body clearance into the SG90.
+- The 61-pose sweep from −15° through +15° reports an exact 8.234 mm
+  short-peg/free-wing BRep minimum and 0.000000 mm³
+  complete-body/free-wing overlap.
 - The free wing remains unchanged: round Ø7 shaft in a circular Ø7.6 body
   bore, blind Ø2.9 receiving pilot, separate Ø14 × 2.4 mm countersunk retainer,
   Ø3.4 pass-through, and 0.55 mm no-clamp body gap.
@@ -46,6 +49,7 @@
 - New neutral inspection views:
   - `outputs/concepts/direct-servo-short-peg.png`
   - `outputs/concepts/direct-servo-short-peg-section.png`
+  - `outputs/concepts/direct-servo-screw-load-path.png`
   - `outputs/concepts/enclosure-clean-face-concept.png`
   - `outputs/concepts/enclosure-clean-face-section.png`
   - `outputs/concepts/enclosure-concept-overview.png`

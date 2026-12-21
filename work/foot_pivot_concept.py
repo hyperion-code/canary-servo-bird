@@ -82,7 +82,9 @@ class Dims:
     foot_stem_back_z: float = 0.6
     foot_stem_front_setback: float = 0.8
     minimum_free_wing_clearance: float = 0.5
-    short_peg_diameter: float = 4.6
+    # Still axially short, but wide enough for the supplied screw head to enter
+    # from the visible/front side with a printable annular wall.
+    short_peg_diameter: float = 6.0
     short_peg_back_z: float = 0.6
     short_peg_front_z: float = 3.6
     foot_collar_outer_diameter: float = 7.6
@@ -117,18 +119,22 @@ class Dims:
     direct_spline_major_diameter: float = 4.80
     direct_spline_minor_diameter: float = 4.20
     direct_spline_socket_clearance: float = 0.12
-    # Front face of the recessed screw head.  The head sits rearward inside
-    # the larger spline socket and bears on the socket/access shoulder.
-    direct_screw_seat_z: float = -3.40
+    # The socket has 0.10 mm provisional axial relief beyond the spline tip.
+    # A finite 0.80 mm printed land then separates that socket from the local
+    # screw-head bearing plane.  The head is front-loaded and extends toward
+    # +z; only its shank continues rearward into the servo.
+    direct_spline_socket_front_z: float = -3.40
+    direct_screw_seat_z: float = -2.60
     direct_servo_screw_head_diameter: float = 4.00
     direct_servo_screw_head_thickness: float = 1.05
     direct_servo_screw_shank_diameter: float = 2.00
     direct_servo_screw_pass_diameter: float = 2.20
-    # Smaller than the provisional Ø4 head so the screw bears on a real
-    # shoulder.  The screw is loaded through the larger rear spline socket;
-    # this long bore is only for the driver.
-    direct_screw_access_diameter: float = 3.20
+    # Straight head-clearance / driver tunnel from the visible face to the
+    # deep local bearing seat.  It must pass the head; the seat, not the front
+    # peg face, carries axial clamp load.
+    direct_screw_access_diameter: float = 4.30
     direct_servo_screw_back_z: float = -7.15
+    direct_servo_pilot_back_z: float = -7.45
     direct_support_bore_length: float = 4.00
 
     # Superseded button dimensions are retained only for historical render
@@ -288,14 +294,14 @@ def annular_sector(
 
 
 def make_direct_drive_cuts() -> cq.Workplane:
-    """Socket, screw pass-through, and open screwdriver-access bore."""
+    """Spline socket, shank pass-through, and front head-insertion tunnel."""
 
     socket = spline_prism(
         D.direct_spline_major_diameter + 2 * D.direct_spline_socket_clearance,
         D.direct_spline_minor_diameter + 2 * D.direct_spline_socket_clearance,
         D.direct_spline_teeth,
         D.direct_spline_base_z - 0.10,
-        D.direct_spline_tip_z - D.direct_spline_base_z + 0.20,
+        D.direct_spline_socket_front_z - (D.direct_spline_base_z - 0.10),
     )
     screw_pass = (
         at_axis(D.direct_servo_screw_back_z - 0.10)
@@ -378,8 +384,9 @@ def make_integral_drive_core() -> cq.Workplane:
     integral_web = bridge_bar.union(axis_end).union(body_end)
 
     # A short, plain hollow peg replaces the former 16.75 mm stem, toe arcs,
-    # decorative front nub, and button seat.  The axial driver bore remains
-    # open, so the supplied SG90 screw is serviceable without a loose cap.
+    # decorative front nub, and button seat.  Its straight tunnel admits the
+    # supplied screw head from the front; the head bears on the deep seat just
+    # above the spline, never on this visible peg face.
     short_peg = (
         at_axis(D.short_peg_back_z)
         .circle(D.short_peg_diameter / 2)
@@ -428,9 +435,9 @@ def make_servo_proxy() -> cq.Workplane:
         D.direct_spline_tip_z - D.direct_spline_base_z,
     )
     screw_pilot = (
-        at_axis(D.direct_servo_screw_back_z - 0.10)
+        at_axis(D.direct_servo_pilot_back_z)
         .circle(1.70 / 2)
-        .extrude(D.direct_spline_tip_z - D.direct_servo_screw_back_z + 0.20)
+        .extrude(D.direct_spline_tip_z - D.direct_servo_pilot_back_z + 0.20)
     )
     return body.union(ears).union(output).cut(screw_pilot)
 
@@ -448,22 +455,32 @@ def make_deck_proxy() -> cq.Workplane:
     )
 
 
-def make_included_servo_screw() -> cq.Workplane:
-    """Provisional envelope for the short screw supplied with the SG90."""
+def make_included_servo_screw_head() -> cq.Workplane:
+    """Front-oriented head with its underside on the local bearing plane."""
 
-    head = (
-        at_axis(D.direct_screw_seat_z - D.direct_servo_screw_head_thickness)
+    return (
+        at_axis(D.direct_screw_seat_z)
         .circle(D.direct_servo_screw_head_diameter / 2)
         .extrude(D.direct_servo_screw_head_thickness)
         .edges("%CIRCLE")
         .chamfer(0.10)
     )
-    shaft = (
+
+
+def make_included_servo_screw_shank() -> cq.Workplane:
+    """Rear-pointing shank envelope; only this portion enters the servo."""
+
+    return (
         at_axis(D.direct_servo_screw_back_z)
         .circle(D.direct_servo_screw_shank_diameter / 2)
         .extrude(D.direct_screw_seat_z - D.direct_servo_screw_back_z + 0.05)
     )
-    return head.union(shaft)
+
+
+def make_included_servo_screw() -> cq.Workplane:
+    """Provisional front-loaded short screw supplied with the SG90."""
+
+    return make_included_servo_screw_head().union(make_included_servo_screw_shank())
 
 
 def make_button_cap() -> cq.Workplane:
@@ -777,6 +794,7 @@ def sample_drive_core_to_wing_clearance(
     wing_static_box = wing_shape.BoundingBox()
     drive_core_clearances: list[tuple[float, float]] = []
     feature_clearances: list[tuple[float, float]] = []
+    feature_aabb_clearances: list[tuple[float, float]] = []
     feature_exact_clearances: list[tuple[float, float]] = []
     drive_core_overlaps: list[tuple[float, float]] = []
     integral_body_overlaps: list[tuple[float, float]] = []
@@ -812,10 +830,11 @@ def sample_drive_core_to_wing_clearance(
                 if drive_core_distance > 1e-6
                 else float(drive_core_pose.intersect(wing_pose).Volume())
             )
-        # Retain the inexpensive AABB separation as a fail-closed lower bound,
-        # and also compute the exact BRep distance for an interpretable report.
-        feature_distance = feature_lower_bound
+        # AABB separation is only a screening bound: zero means the boxes
+        # overlap, not that the solids touch.  Use exact BRep distance for the
+        # actual pass/fail and retain the AABB result as an audit diagnostic.
         feature_exact_distance = float(feature_pose.distance(wing_pose))
+        feature_distance = feature_exact_distance
         feature_overlap = (
             0.0
             if feature_exact_distance > 1e-6
@@ -823,6 +842,7 @@ def sample_drive_core_to_wing_clearance(
         )
         drive_core_clearances.append((drive_core_distance, angle))
         feature_clearances.append((feature_distance, angle))
+        feature_aabb_clearances.append((feature_lower_bound, angle))
         feature_exact_clearances.append((feature_exact_distance, angle))
         drive_core_overlaps.append((drive_core_overlap, angle))
         integral_body_overlaps.append(
@@ -833,12 +853,13 @@ def sample_drive_core_to_wing_clearance(
             print(
                 f"clearance sweep {sample_index:02d}/{sample_count}: body={angle:+.1f}° "
                 f"integral-core={drive_core_distance:.3f} mm "
-                f"short-peg-bound/exact={feature_distance:.3f}/{feature_exact_distance:.3f} mm",
+                f"short-peg-aabb/exact={feature_lower_bound:.3f}/{feature_exact_distance:.3f} mm",
                 flush=True,
             )
 
     drive_core_minimum, drive_core_minimum_angle = min(drive_core_clearances)
     feature_minimum, feature_minimum_angle = min(feature_clearances)
+    feature_aabb_minimum, feature_aabb_minimum_angle = min(feature_aabb_clearances)
     feature_exact_minimum, feature_exact_minimum_angle = min(feature_exact_clearances)
     drive_core_maximum_overlap, drive_core_overlap_angle = max(drive_core_overlaps)
     integral_body_maximum_overlap, integral_body_overlap_angle = max(
@@ -881,6 +902,8 @@ def sample_drive_core_to_wing_clearance(
         "drive-core-minimum-angle": drive_core_minimum_angle,
         "features-minimum": feature_minimum,
         "features-minimum-angle": feature_minimum_angle,
+        "features-aabb-minimum": feature_aabb_minimum,
+        "features-aabb-minimum-angle": feature_aabb_minimum_angle,
         "features-exact-minimum": feature_exact_minimum,
         "features-exact-minimum-angle": feature_exact_minimum_angle,
         "drive-core-maximum-overlap": drive_core_maximum_overlap,
@@ -1400,7 +1423,10 @@ def render_short_drive_peg(
     section.text2D(
         0.5,
         0.02,
-        "direct spline socket · short rear screw\nopen Ø3.2 tool bore through a 3.0 mm peg",
+        (
+            f"deep head seat {D.direct_screw_seat_z:.2f} mm · front-loaded short screw\n"
+            f"open Ø{D.direct_screw_access_diameter:.1f} head tunnel through a 3.0 mm peg"
+        ),
         transform=section.transAxes,
         ha="center",
         fontsize=8.8,
@@ -1418,14 +1444,14 @@ def render_short_drive_peg(
     add_mesh(exploded, moved_z(body, 15), body_color, 0.96)
     add_mesh(exploded, moved_z(cq_mesh(parts["short_peg"]), 15), peg_color, 1.0)
     add_mesh(exploded, cq_mesh(parts["deck"]), deck_color, 0.24)
-    add_mesh(exploded, moved_z(cq_mesh(parts["direct_servo_screw"]), -11), hardware_color)
+    add_mesh(exploded, moved_z(cq_mesh(parts["direct_servo_screw"]), 22), hardware_color)
     add_mesh(exploded, moved_z(cq_mesh(parts["servo"]), -28), servo_color, 0.82)
     exploded.plot([0, 0], [0, 0], [-55, 35], color="#55595C", linestyle="--", linewidth=1.2)
     exploded.set_title("SIMPLIFIED EXPLODED PATH", fontsize=12, weight="bold", color="#17333B")
     exploded.text2D(
         0.5,
         0.02,
-        "one-piece body + short hollow peg\nreinforced top · included screw · SG90",
+        "screw loads from the bird/front side\nhead bears locally above spline · SG90",
         transform=exploded.transAxes,
         ha="center",
         fontsize=8.8,
@@ -1449,7 +1475,7 @@ def render_short_drive_peg(
     front.text2D(
         0.5,
         0.02,
-        f"plain Ø{D.short_peg_diameter:.1f} × {D.short_peg_front_z - D.short_peg_back_z:.1f} mm hollow peg\nflat face; no toes, cap, counterbore, or top ornament",
+        f"plain Ø{D.short_peg_diameter:.1f} × {D.short_peg_front_z - D.short_peg_back_z:.1f} mm hollow peg\nflat face; one Ø{D.direct_screw_access_diameter:.1f} screw-access opening",
         transform=front.transAxes,
         ha="center",
         fontsize=8.8,
@@ -1460,14 +1486,14 @@ def render_short_drive_peg(
     fig.text(
         0.025,
         0.917,
-        "Actual generated BReps. The former long stem, toe arcs, decorative nub, and button are removed; the free wing is unchanged.",
+        "Actual generated BReps. The screw now enters from the bird side and bears on a deep local seat immediately above the spline.",
         fontsize=10.5,
         color="#52646A",
     )
     fig.text(
         0.5,
         0.025,
-        "PROVISIONAL — measure the real SG90 spline, included screw, driver access, and printed fits before fabrication",
+        "PROVISIONAL — measure the real SG90 spline, screw head/length, tapped depth, and printed fits before fabrication",
         ha="center",
         fontsize=10,
         color="#A13C32",
@@ -1543,26 +1569,26 @@ def render_section(
     fig.text(0.026, 0.95, "BODY DRIVEN / WING FREE — DUAL AXIAL SECTIONS", fontsize=20, weight="bold", color="#17333B")
     fig.text(0.026, 0.914, "Right: base-center body drive. Middle: independent round shoulder bearing and no-clamp retainer.", fontsize=10.5, color="#52646A")
     notes = [
-        "BODY DRIVEN — SHORT PLAIN PEG",
+        "BODY DRIVEN — LOCAL SERVO-SCREW SEAT",
         "Base center / Ø7 body shaft / enclosure support bore / SG90 spline: 0.000 mm offset",
         (
             f"Integral foot-drive core clears wing by ≥{float(clearance['drive-core-minimum']):.2f} mm; "
-            f"short-peg conservative bound ≥{float(clearance['features-minimum']):.2f} mm "
-            f"(exact ≥{float(clearance['features-exact-minimum']):.2f} mm; "
+            f"short-peg exact clearance ≥{float(clearance['features-exact-minimum']):.2f} mm "
+            f"(AABB screen bottoms at {float(clearance['features-aabb-minimum']):.2f} mm; "
             f"{int(clearance['samples'])} poses over ±{D.internal_stop_degrees:.0f}°)"
         ),
         (
             f"Plain hollow peg z{D.short_peg_back_z:.1f}–{D.short_peg_front_z:.1f}; "
-            f"3.0 mm long with a flat annular face"
+            f"Ø{D.short_peg_diameter:.1f} × 3.0 mm with one circular opening"
         ),
         "Provisional SG90 spline socket carries torque directly in the integral body*",
         (
-            f"Included short screw: Ø{D.direct_servo_screw_shank_diameter:.1f} envelope through "
-            f"Ø{D.direct_servo_screw_pass_diameter:.1f} body pass; threads only into servo output*"
+            f"Front-loaded Ø{D.direct_servo_screw_head_diameter:.1f} head bears at z={D.direct_screw_seat_z:.1f}; "
+            f"Ø{D.direct_servo_screw_shank_diameter:.1f} shank threads only into servo output*"
         ),
         (
-            f"Open Ø{D.direct_screw_access_diameter:.1f} screwdriver bore; no cap, toe arcs, "
-            "counterbore, or decorative top feature"
+            f"Ø{D.direct_screw_access_diameter:.1f} head-insertion tunnel; 0.80 mm load land above spline; "
+            "front face carries no clamp load"
         ),
         "WING FREE",
         "ACTUAL round Ø7 shaft / Ø7.6 body bore; NO KEY AT WING",
@@ -1580,6 +1606,137 @@ def render_section(
             bbox={"boxstyle": "round,pad=0.28", "facecolor": "white", "alpha": 0.91, "edgecolor": "#C9D0D0"},
         )
     fig.text(0.026, 0.075, "* PROVISIONAL — measure the actual SG90 spline/screw and print fit coupons before fabrication", fontsize=10, color="#A13C32")
+    fig.savefig(path, dpi=150, facecolor=fig.get_facecolor())
+    plt.close(fig)
+
+
+def render_servo_screw_load_path(
+    parts: dict[str, cq.Workplane | cq.Shape],
+    path: Path,
+) -> None:
+    """Magnified geometry-derived proof of screw orientation and load path."""
+
+    background = "#F5F3EE"
+    body_color = "#B8B8B3"
+    servo_color = "#687176"
+    screw_color = "#3F464A"
+    deck_color = "#D7D7D1"
+    seat_color = "#B3264C"
+    spline_color = "#2E6F82"
+    fig = plt.figure(figsize=(16, 8.6), dpi=150, facecolor=background)
+
+    def close_axis(position, title: str, zmax: float):
+        axis = fig.add_axes(position, projection="3d", facecolor=background)
+        axis.set_proj_type("ortho")
+        axis.set_xlim(-5.8, 5.8)
+        axis.set_ylim(0, 6.0)
+        axis.set_zlim(-8.2, zmax)
+        axis.set_box_aspect((11.6, 6.0, zmax + 8.2))
+        axis.view_init(elev=0, azim=-90)
+        axis.set_axis_off()
+        axis.set_title(title, fontsize=12.5, weight="bold", color="#17333B", pad=2)
+        return axis
+
+    installed = close_axis([0.035, 0.205, 0.44, 0.64], "INSTALLED — TRUE AXIAL HALF-SECTION", 4.3)
+    for name, color, opacity in (
+        ("deck", deck_color, 0.18),
+        ("integral_body", body_color, 0.98),
+        ("servo", servo_color, 0.88),
+    ):
+        clipped = half_section(solid(parts[name]))
+        if clipped.Volume() > 1e-6:
+            add_mesh(installed, cq_mesh(clipped, tolerance=0.06), color, opacity)
+    spline_proxy = spline_prism(
+        D.direct_spline_major_diameter,
+        D.direct_spline_minor_diameter,
+        D.direct_spline_teeth,
+        D.direct_spline_base_z,
+        D.direct_spline_tip_z - D.direct_spline_base_z,
+    ).cut(
+        at_axis(D.direct_servo_pilot_back_z)
+        .circle(1.70 / 2)
+        .extrude(D.direct_spline_tip_z - D.direct_servo_pilot_back_z + 0.20)
+    )
+    add_mesh(installed, cq_mesh(half_section(solid(spline_proxy)), tolerance=0.04), spline_color, 0.88)
+    add_mesh(installed, cq_mesh(half_section(solid(parts["direct_servo_screw"])), tolerance=0.04), screw_color, 1.0)
+    installed.plot(
+        [-5.2, 5.2], [0.02, 0.02],
+        [D.direct_screw_seat_z, D.direct_screw_seat_z],
+        color=seat_color, linewidth=2.0,
+    )
+    installed.plot(
+        [-5.2, 5.2], [0.03, 0.03],
+        [D.direct_spline_tip_z, D.direct_spline_tip_z],
+        color=spline_color, linewidth=1.5, linestyle="--",
+    )
+
+    insertion = close_axis([0.525, 0.205, 0.44, 0.64], "FRONT INSERTION — ACTUAL PARTS", 11.5)
+    for name, color, opacity in (
+        ("deck", deck_color, 0.14),
+        ("integral_body", body_color, 0.94),
+        ("servo", servo_color, 0.76),
+    ):
+        clipped = half_section(solid(parts[name]))
+        if clipped.Volume() > 1e-6:
+            add_mesh(insertion, cq_mesh(clipped, tolerance=0.06), color, opacity)
+    approach_offset = 12.0
+    screw_section = half_section(solid(parts["direct_servo_screw"]))
+    add_mesh(
+        insertion,
+        moved_z(cq_mesh(screw_section, tolerance=0.04), approach_offset),
+        screw_color,
+        1.0,
+    )
+    insertion.plot(
+        [0, 0], [0.15, 0.15],
+        [D.direct_screw_seat_z + approach_offset - 0.7, D.direct_screw_seat_z + 0.4],
+        color=seat_color, linewidth=2.2,
+    )
+    insertion.scatter(
+        [0], [0.15], [D.direct_screw_seat_z + 0.4],
+        marker="v", s=48, c=seat_color, depthshade=False,
+    )
+
+    fig.text(0.03, 0.95, "SG90 RETENTION — HEAD SEATED AT THE MOTOR OUTPUT", fontsize=20, weight="bold", color="#17333B")
+    fig.text(
+        0.03, 0.91,
+        "The visible circular boss is only an insertion/driver tunnel. Clamp load closes locally between the screw head and splined output.",
+        fontsize=10.5, color="#52646A",
+    )
+    fig.text(
+        0.05, 0.165,
+        f"HEAD BEARS HERE: z={D.direct_screw_seat_z:.2f} mm  ·  {D.direct_screw_seat_z - D.direct_spline_tip_z:.2f} mm ahead of spline tip",
+        fontsize=9.4, weight="bold", color=seat_color,
+    )
+    fig.text(
+        0.05, 0.135,
+        f"Finite printed load land: {D.direct_screw_seat_z - D.direct_spline_socket_front_z:.2f} mm  ·  screw head faces front",
+        fontsize=9.1, color="#364B52",
+    )
+    fig.text(
+        0.54, 0.165,
+        f"FRONT LOAD: Ø{D.direct_servo_screw_head_diameter:.1f} head passes Ø{D.direct_screw_access_diameter:.1f} straight tunnel",
+        fontsize=9.4, weight="bold", color="#364B52",
+    )
+    fig.text(
+        0.54, 0.135,
+        f"{(D.direct_screw_access_diameter - D.direct_servo_screw_head_diameter) / 2:.2f} mm radial insertion clearance*  ·  only the shank enters the SG90",
+        fontsize=9.1, color="#52646A",
+    )
+    fig.text(
+        0.5, 0.085,
+        (
+            f"Ø{D.short_peg_diameter:.1f} × {D.short_peg_front_z - D.short_peg_back_z:.1f} mm short boss  ·  "
+            f"{(D.short_peg_diameter - D.direct_screw_access_diameter) / 2:.2f} mm radial wall  ·  "
+            f"{D.direct_servo_screw_back_z - D.direct_servo_pilot_back_z:.2f} mm modeled tip-to-pilot-floor clearance*"
+        ),
+        ha="center", fontsize=10, color="#243A42",
+    )
+    fig.text(
+        0.5, 0.045,
+        "* PROVISIONAL — measure the supplied SG90 spline, screw, driver, under-head length, and tapped depth before fabrication",
+        ha="center", fontsize=9.7, color="#A13C32",
+    )
     fig.savefig(path, dpi=150, facecolor=fig.get_facecolor())
     plt.close(fig)
 
@@ -1952,6 +2109,8 @@ def validate_and_export(
     deck = solid(parts["deck"])
     servo = solid(parts["servo"])
     direct_screw = solid(parts["direct_servo_screw"])
+    direct_screw_head = solid(make_included_servo_screw_head())
+    direct_screw_shank = solid(make_included_servo_screw_shank())
     drive_core_box = drive_core.BoundingBox()
     wing_box = wing_shape.BoundingBox()
 
@@ -1960,7 +2119,9 @@ def validate_and_export(
     body_servo_overlap = float(integral_body_shape.intersect(servo).Volume())
     body_servo_distance = float(integral_body_shape.distance(servo))
     screw_body_overlap = float(direct_screw.intersect(integral_body_shape).Volume())
-    screw_servo_engagement = float(direct_screw.intersect(servo).Volume())
+    screw_body_distance = float(direct_screw_head.distance(integral_body_shape))
+    screw_head_servo_overlap = float(direct_screw_head.intersect(servo).Volume())
+    screw_shank_servo_engagement = float(direct_screw_shank.intersect(servo).Volume())
     direct_cut_refill = float(integral_body_shape.intersect(solid(make_direct_drive_cuts())).Volume())
     unintended = {
         "integral body/stationary deck": body_deck_overlap,
@@ -1970,8 +2131,12 @@ def validate_and_export(
     }
     if any(value > 1e-6 for value in unintended.values()):
         raise AssertionError(unintended)
-    if screw_servo_engagement <= 0:
-        raise AssertionError(("intended screw engagement", screw_servo_engagement))
+    if screw_body_distance > 1e-6:
+        raise AssertionError(("screw-head bearing contact", screw_body_distance))
+    if screw_head_servo_overlap > 1e-6:
+        raise AssertionError(("screw head must clear servo", screw_head_servo_overlap))
+    if screw_shank_servo_engagement <= 0:
+        raise AssertionError(("intended shank/thread engagement", screw_shank_servo_engagement))
     if joining_overlap <= 1.0 or len(integral_body_shape.Solids()) != 1:
         raise AssertionError(("integral body continuity", joining_overlap, len(integral_body_shape.Solids())))
 
@@ -1980,18 +2145,41 @@ def validate_and_export(
     socket_minor = D.direct_spline_minor_diameter + 2 * D.direct_spline_socket_clearance
     socket_wall = (D.shaft_diameter - socket_major) / 2
     access_wall = (D.short_peg_diameter - D.direct_screw_access_diameter) / 2
+    head_insertion_radial_clearance = (
+        D.direct_screw_access_diameter - D.direct_servo_screw_head_diameter
+    ) / 2
+    load_land_thickness = D.direct_screw_seat_z - D.direct_spline_socket_front_z
+    spline_tip_to_bearing_plane = D.direct_screw_seat_z - D.direct_spline_tip_z
+    screw_tip_bottom_clearance = D.direct_servo_screw_back_z - D.direct_servo_pilot_back_z
+    bearing_probe_thickness = 0.02
+    bearing_probe = solid(
+        at_axis(D.direct_screw_seat_z - bearing_probe_thickness)
+        .circle(D.direct_servo_screw_head_diameter / 2)
+        .extrude(bearing_probe_thickness)
+    )
+    bearing_annulus_area = float(
+        integral_body_shape.intersect(bearing_probe).Volume() / bearing_probe_thickness
+    )
     if abs(radial_clearance - 0.30) > 1e-9:
         raise AssertionError(radial_clearance)
     if body_deck_distance + 1e-6 < D.root_flange_deck_gap:
         raise AssertionError(("root/deck running gap", body_deck_distance))
     if not (
         D.direct_servo_screw_shank_diameter < D.direct_servo_screw_pass_diameter
-        < D.direct_screw_access_diameter < D.direct_servo_screw_head_diameter
+        < D.direct_servo_screw_head_diameter < D.direct_screw_access_diameter
         < socket_minor
     ):
-        raise AssertionError("direct screw loading/retention diameters are not ordered")
-    if socket_wall <= 0.8 or access_wall < 0.65:
+        raise AssertionError("direct screw insertion/retention diameters are not ordered")
+    if socket_wall <= 0.8 or access_wall < 0.75:
         raise AssertionError(("direct-interface wall", socket_wall, access_wall))
+    if head_insertion_radial_clearance < 0.10:
+        raise AssertionError(("screw-head insertion clearance", head_insertion_radial_clearance))
+    if load_land_thickness < 0.60 or spline_tip_to_bearing_plane > 1.00:
+        raise AssertionError(("local screw load land", load_land_thickness, spline_tip_to_bearing_plane))
+    if screw_tip_bottom_clearance < 0.20:
+        raise AssertionError(("screw-tip bottom clearance", screw_tip_bottom_clearance))
+    if bearing_annulus_area < 5.0:
+        raise AssertionError(("screw-head bearing annulus", bearing_annulus_area))
     if D.screw_clearance_diameter <= WING_PILOT_DIAMETER:
         raise AssertionError("wing pass-through must exceed receiving pilot")
     if D.render_motion_degrees > D.internal_stop_degrees:
@@ -2117,10 +2305,12 @@ def validate_and_export(
         f"- Body/deck overlap={body_deck_overlap:.6f} mm³; distance={body_deck_distance:.3f} mm; authored flange gap={D.root_flange_deck_gap:.2f} mm",
         f"- Provisional spline {D.direct_spline_teeth}T Ø{D.direct_spline_major_diameter:.2f}/Ø{D.direct_spline_minor_diameter:.2f}; socket Ø{socket_major:.2f}/Ø{socket_minor:.2f}; minimum wall={socket_wall:.2f} mm",
         f"- Body/SG90 overlap={body_servo_overlap:.6f} mm³; distance={body_servo_distance:.3f} mm",
-        f"- Included screw proxy Ø{D.direct_servo_screw_head_diameter:.2f} head / Ø{D.direct_servo_screw_shank_diameter:.2f} shank; body pass Ø{D.direct_servo_screw_pass_diameter:.2f}; access Ø{D.direct_screw_access_diameter:.2f}",
-        f"- Plain hollow peg Ø{D.short_peg_diameter:.2f} × {short_peg_length:.2f} mm at z={D.short_peg_back_z:.2f}..{D.short_peg_front_z:.2f}; open access Ø{D.direct_screw_access_diameter:.2f}; radial wall={access_wall:.2f} mm",
-        f"- Screw/body overlap={screw_body_overlap:.6f} mm³; screw/servo engagement envelope={screw_servo_engagement:.6f} mm³",
-        "- Screw is preloaded through the larger rear spline socket, the body is seated on the SG90, then the screw is tightened through the front access bore.",
+        f"- Included screw proxy Ø{D.direct_servo_screw_head_diameter:.2f} head / Ø{D.direct_servo_screw_shank_diameter:.2f} shank; body pass Ø{D.direct_servo_screw_pass_diameter:.2f}; front head tunnel Ø{D.direct_screw_access_diameter:.2f}",
+        f"- Plain hollow peg Ø{D.short_peg_diameter:.2f} × {short_peg_length:.2f} mm at z={D.short_peg_back_z:.2f}..{D.short_peg_front_z:.2f}; head-tunnel radial wall={access_wall:.2f} mm",
+        f"- Front-loaded head radial insertion clearance={head_insertion_radial_clearance:.2f} mm; head/body distance={screw_body_distance:.6f} mm; screw/body overlap={screw_body_overlap:.6f} mm³",
+        f"- Local bearing plane z={D.direct_screw_seat_z:.2f}; printed load land={load_land_thickness:.2f} mm; spline-tip-to-seat={spline_tip_to_bearing_plane:.2f} mm; bearing annulus≈{bearing_annulus_area:.2f} mm²",
+        f"- Head/servo overlap={screw_head_servo_overlap:.6f} mm³; shank/thread engagement envelope={screw_shank_servo_engagement:.6f} mm³; screw-tip bottom clearance={screw_tip_bottom_clearance:.2f} mm",
+        "- The screw inserts from the bird/front side. Its underside bears on the deep local seat immediately above the spline; the visible tunnel carries no clamp load.",
         "- No front cap, toe arcs, decorative nub, counterbore, or pick notch is present.",
         "",
         "COAXIALITY — BASE CENTER (0, 0)",
@@ -2136,7 +2326,7 @@ def validate_and_export(
         "",
         "61-POSE FREE-WING CLEARANCE",
         f"- Required minimum={D.minimum_free_wing_clearance:.3f} mm; drive core={float(clearance['drive-core-minimum']):.3f} mm at {float(clearance['drive-core-minimum-angle']):+.1f}°; overlap={float(clearance['drive-core-maximum-overlap']):.6f} mm³",
-        f"- Short-peg conservative AABB lower bound={float(clearance['features-minimum']):.3f} mm at {float(clearance['features-minimum-angle']):+.1f}°; exact BRep minimum={float(clearance['features-exact-minimum']):.3f} mm at {float(clearance['features-exact-minimum-angle']):+.1f}°",
+        f"- Short-peg exact BRep minimum={float(clearance['features-exact-minimum']):.3f} mm at {float(clearance['features-exact-minimum-angle']):+.1f}°; AABB screening minimum={float(clearance['features-aabb-minimum']):.3f} mm at {float(clearance['features-aabb-minimum-angle']):+.1f}° (zero is inconclusive, not contact)",
         f"- Short-peg overlap={float(clearance['features-maximum-overlap']):.6f} mm³; complete body overlap={float(clearance['integral-body-maximum-overlap']):.6f} mm³",
         f"- Core z={drive_core_box.zmin:.3f}..{drive_core_box.zmax:.3f}; wing z={wing_box.zmin:.3f}..{wing_box.zmax:.3f}",
         "",
@@ -2151,7 +2341,7 @@ def validate_and_export(
         f"- Bird COM=({bird_com[0]:.3f}, {bird_com[1]:.3f}, {bird_com[2]:.3f}) mm; in-plane lever={com_lever:.2f} mm; solid-PLA illustration={estimated_solid_pla_mass_kg * 1000:.1f} g / {estimated_wall_moment_nm:.4f} N·m wall-plane moment",
         "",
         "UNVALIDATED / MEASUREMENT GATES",
-        "- Actual SG90 spline form/diameters/output height and included screw head/shank/length/driver size.",
+        "- Actual SG90 spline form/diameters/output height and included screw head/shank/under-head length/driver size/tapped depth.",
         "- Socket fit/strength, access-bore wall, top support wear, print orientation, stops, balance, servo power, and all physical fits.",
         "- Free-wing screw standard/countersink/thread formation remain provisional and require a coupon.",
     ])
@@ -2203,6 +2393,7 @@ def main() -> None:
         OUT / "direct-servo-short-peg.png",
     )
     render_section(parts, clearance, OUT / "direct-servo-short-peg-section.png")
+    render_servo_screw_load_path(parts, OUT / "direct-servo-screw-load-path.png")
     render_wing_pivot_countersunk_retainer(
         parts,
         archived,
