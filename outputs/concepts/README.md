@@ -1,7 +1,7 @@
 # Servo/enclosure concept gallery
 
 All files in this folder are **concepts with provisional dimensions** until a
-specific fastener, SG90 horn, SEN0678 populated height/cable exit, USB adapter,
+specific fastener, SG90 spline/output/screw, SEN0678 populated height/cable exit, USB adapter,
 printer, and enclosure size are confirmed. Geometry-derived renders should be
 preferred over generated concept art.
 
@@ -17,12 +17,14 @@ preferred over generated concept art.
 | [Integral body and pivot](foot-pivot-integral-body.png) | Show that the archived body geometry, hidden web, pivot shaft, nub, and feet are one continuous printable driven solid while the wing remains separate | Geometry-derived single-solid continuity view; web strength, print orientation, and physical fit pending |
 | [Elegant closer foot pivot](foot-pivot-elegant-closer.png) | Compare the `-42.9` and `-42.6` foot axes and expose the slimmer rounded hub/web/toe integration | Geometry-derived view; 61-pose clearance and one-solid checks passed |
 | [Countersunk round wing pivot](wing-pivot-countersunk-retainer.png) | Compare the archived key with the active keyless round shaft and show the countersunk screw stack in axial section | Actual-BRep checks passed; screw/countersink and printed fit still require a hardware coupon |
+| [Direct SG90 body drive](direct-servo-body-button-cap.png) | Inspect the direct spline socket, included short screw, reinforced top bore, front tool access, and removable white button in section, exploded, and bird-facing views | Generated BReps pass nominal geometry checks; actual SG90/screw/driver and printed fits require measurement/coupons |
+| [Color-assigned Bambu printable set](canary-direct-servo-printable-set.3mf) | Open the six current printable parts as separate named objects with warm-white enclosure, yellow body, gold wing, gray retainer, and white access button | Standards-based 3MF; colors are display assignments, not a printer/process preset |
 
 ## Proposed render legend
 
 - Yellow: archived bird/wing geometry.
-- Teal: separate servo adapter.
-- Blue: SG90 and horn placeholders.
+- White: removable front driver-access button.
+- Blue: SG90 placeholder and provisional direct spline.
 - Light gray: top and bottom enclosure parts.
 - Green: electronics placeholders.
 - Orange: required clearance or wire-routing volume.
@@ -69,8 +71,10 @@ margins of 3.00 mm at the bosses, 3.29 mm at the full 20 mm Dupont/header
 keepout, and 3.32 mm at the SEN0678 envelope. The unscaled 80 mm bird's active
 local `(-1, -42.6)` foot point lands at the exact base/SG90 center and
 intentionally overhangs the Ø105 disk by 30.07 mm. All three repositioned
-support probes retain 100% projected body-footprint coverage. The SG90 retains
-2.00 mm bottom and 2.50 mm deck clearance.
+support probes retain 100% projected body-footprint coverage. The old Ø26
+retention coupler is removed. An integral Ø14 outer / Ø7.6 bore × 3.70 mm
+support is fused into the top, and the SG90 is raised 3.15 mm for direct output
+engagement while retaining 0.15 mm body-to-support gap.
 These remain envelope checks, not recommended manufacturing fits.
 
 The source retains the actual Teensy 4.0 dimensions of 35.56 × 17.78 × 1.57 mm
@@ -110,13 +114,17 @@ physical-print validation claim.
 - [Elegant closer-axis comparison](foot-pivot-elegant-closer.png)
 - [Keyless countersunk wing-pivot comparison/section](wing-pivot-countersunk-retainer.png)
 - [Integral body/pivot continuity](foot-pivot-integral-body.png)
+- [Direct SG90 body drive and white button](direct-servo-body-button-cap.png)
 - [Three-position ±12° motion view](foot-pivot-motion.png)
 - [Bearing and fastener half-section](foot-pivot-section.png)
 - [Exploded assembly](foot-pivot-exploded.png)
 - [STEP assembly](foot-pivot-concept.step)
 - [Validation report](foot-pivot-validation.txt)
-- Six printable concept STLs: integral body-drive, bearing block, drive cup,
-  adapter, horn, and wing retainer
+- Four active printable concept STLs: integral body-drive, free wing, wing
+  retainer, and removable white button cap
+- [Six-object color-assigned 3MF](canary-direct-servo-printable-set.3mf), also
+  including the enclosure top and bottom; deterministic builder:
+  [`work/build_bambu_printable_set.py`](../../work/build_bambu_printable_set.py)
 - Source: [`work/foot_pivot_concept.py`](../../work/foot_pivot_concept.py)
 
 `foot-pivot-carrier.stl` is retained only as the superseded pre-union reference
@@ -131,7 +139,7 @@ continuous printable driven solid; the separate wing receives only shoulder
 translation and stays at a constant gravity-referenced angle. The visible perch
 is a provisional Ø5.0 × 1.0 mm circular nub on a Ø5.0 mm stem with two
 same-plane Ø7.6 OD / Ø4.8 ID × 1.0 mm toe arcs. A Ø10.5 mm hidden hub,
-5.0→6.4 mm tapered web, and Ø16.5 mm root flange make the transition slimmer
+5.0→6.4 mm tapered web, and Ø10.5 mm root flange make the transition slimmer
 and more rounded while preserving one continuous driven solid.
 
 The wing joint is also rebuilt rather than carrying the archived bayonet: a
@@ -140,16 +148,25 @@ mm receiving pilot. A separate Ø14 × 2.4 mm circular retainer uses a Ø3.4 mm
 pass-through, provisional Ø6.4→Ø3.4 × 1.5 mm countersink, and provisional
 Ø6.2 mm-head / Ø3.0 mm-shank flat-head screw. It bottoms on the shaft and
 leaves 0.55 mm to the body. No lug, keyway, flat, clamp, or servo-torque path
-remains at the wing; the non-round one-orientation coupling exists only in the
-servo/body drive stack.
+remains at the wing.
+
+The old body-drive cup, separate adapter, horn proxy, and separate bearing
+block are removed. The integral Ø7 mm body shaft runs directly in the
+reinforced Ø7.6 mm enclosure-top bore with a 0.20 mm root-flange running gap.
+Its rear socket uses a provisional 20-tooth Ø4.8/Ø4.2 mm SG90 spline envelope
+with 0.12 mm nominal profile clearance. The included short servo screw is
+preloaded through the larger rear socket, passes through a Ø2.2 mm body bore,
+and is tightened into the servo through the Ø3.2 mm front driver bore. A
+separate removable white Ø5.2 × 1.2 mm button with a provisional Ø3.3 mm plug
+closes the access without preloading the screw.
 
 The updated exact sweep checks 61 body poses from −15° through +15° in 0.5°
 steps. Maximum drive-core, complete integral-body, and visible-foot overlap are
 all 0.000000 mm³; minimum clearances are 0.559 mm for the complete drive core
 and 0.550 mm for the visible nub/toes. The fused body/pivot is one valid
 watertight solid with 47.028 mm³ pre-union web/body seam overlap, and the STEP
-re-import contains 11 valid solids. The enclosure bearing carries structural
-load; the SG90 does not. Motor
+re-import contains 9 valid solids. The reinforced enclosure-top bore carries
+radial load so the SG90 output is not the sole support. Motor
 adequacy, integral-web strength, print orientation, printed interfaces, stops,
 wear, and physical fit remain unvalidated.
 

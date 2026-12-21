@@ -25,7 +25,7 @@ the original coupled interpretation remains here as design history.
   with two small same-plane circular toe/claw arcs around it. Carry body torque
   through the hidden integral web between the centered shaft and lower body.
   The active elegant geometry uses a Ø5.0 mm stem, Ø7.6/Ø4.8 mm toe arcs,
-  a Ø10.5 mm hub, a 5.0→6.4 mm tapered web, and a Ø16.5 mm root flange.
+  a Ø10.5 mm hub, a 5.0→6.4 mm tapered web, and a Ø10.5 mm root flange.
   A horizontal bar, long stalk, full axial collars, or straight tabs are not
   the requested geometry.
 - Keep the nub/pivot axially short and prove that the complete integral
@@ -35,7 +35,7 @@ the original coupled interpretation remains here as design history.
 See [`Foot-pivot-revision.md`](Foot-pivot-revision.md) for the corrected
 kinematics, current provisional dimensions, renders, and checks.
 
-## Original retention/coupling request
+## Active retention and direct-drive interpretation
 
 1. The current wing can fall out when the bayonet key aligns with its insertion
    slot. Remove that failure mode.
@@ -47,17 +47,22 @@ kinematics, current provisional dimensions, renders, and checks.
    provisional Ø6.2 mm-head / Ø3.0 mm-shank flat-head screw envelope.
    The retainer bottoms on the extended shaft while preserving a 0.55 mm body
    gap; it must not clamp the free bearing or transmit servo torque.
-3. Provide enough surrounding geometry for a non-radially-symmetric pocket that
-   accepts a separate plastic adapter connected to an SG90 servo horn. In the
-   corrected mechanism this drives the body at the foot axis, not the wing.
-4. Intended assembly sequence:
-   - screw the wing/pivot into place;
-   - screw the servo horn to the SG90;
-   - screw the horn to the separate plastic adapter;
-   - press-fit the one-orientation adapter into the body-side foot-drive pocket.
-5. The body-drive adapter and the circular free-wing retainer remain mechanically
-   independent so the adapter cannot add axial load or friction to the wing,
-   including when the wing is slightly tilted.
+3. Remove the separate cup, plastic adapter, horn proxy, and bearing block. Run
+   the integral Ø7 mm body shaft directly in a reinforced Ø7.6 mm bore in the
+   enclosure top, with a 0.20 mm root-flange running gap.
+4. Couple the body directly to a provisional 20-tooth Ø4.8/Ø4.2 mm SG90 spline
+   envelope with 0.12 mm nominal profile clearance. The spline socket, actual
+   screw, and fit remain provisional until the selected SG90 is measured.
+5. Preload the included short servo screw through the larger rear spline socket,
+   seat the body on the SG90, and tighten it through the Ø3.2 mm front driver
+   bore. The body has a distinct Ø2.2 mm screw pass-through; the screw threads
+   only into the servo output.
+6. Close the front access with a separate removable white Ø5.2 × 1.2 mm button
+   having a provisional Ø3.3 mm interference plug. It visually covers the
+   recessed screw without contacting or preloading its head.
+7. Keep the direct drive/support path mechanically independent of the circular
+   free-wing retainer so a slightly tilted wing still receives no axial load or
+   servo torque.
 
 ## Circular enclosure
 

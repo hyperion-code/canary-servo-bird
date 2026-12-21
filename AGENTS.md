@@ -39,7 +39,7 @@
   running front-to-back on that same axis, with two small same-plane circular
   toe/claw arcs wrapped concentrically around it. The active elegant pass uses
   a Ø5.0 mm hidden stem, Ø7.6/Ø4.8 mm toe arcs, a Ø10.5 mm hidden hub, a
-  5.0→6.4 mm tapered web, and a Ø16.5 mm root flange. Keep it axially short and
+  5.0→6.4 mm tapered web, and a Ø10.5 mm root flange. Keep it axially short and
   outside the full free-wing sweep. Its front projection is circular; a
   horizontal perch bar, long stalk, full axial collars, or straight foot tabs
   are incorrect. The current free-wing outline is uniformly 8% larger about
@@ -63,12 +63,21 @@
   shaft while leaving a 0.55 mm body gap, so it retains the wing without
   clamping its bearing. Do not infer a final fastener standard, countersink
   angle, head envelope, or printed fit without a physical test.
-- The SG90 drive adapter must engage a non-radially-symmetric pocket so it has a
-  single intended orientation and transmits torque without depending on screw
-  friction alone.
-- The adapter must bottom out before contacting or preloading the wing-retaining
-  feature. Preserve clearance for a slightly tilted wing so the adapter adds no
-  bearing friction.
+- The active body drive has no separate printed cup, adapter, horn, or bearing
+  block. The integral Ø7 mm body shaft runs directly in the reinforced Ø7.6 mm
+  enclosure-top support bore. Preserve the 0.20 mm axial running gap between
+  the moving root flange and stationary top.
+- Transmit torque through a provisional direct socket around a 20-tooth
+  Ø4.8/Ø4.2 mm SG90 spline envelope with 0.12 mm nominal profile clearance.
+  Retain the body with the short screw supplied with the servo, preloaded
+  through the larger rear spline socket and threaded only into the SG90 output.
+  The body uses a Ø2.2 mm screw pass-through and a long Ø3.2 mm front driver
+  bore; neither is a receiving thread pilot.
+- Close the front driver bore with the separate removable white
+  Ø5.2 × 1.2 mm button and its provisional Ø3.3 mm interference plug. The
+  button visually covers the recessed screw but must not contact or preload its
+  head. Keep this drive and support path mechanically independent of the free
+  wing bearing.
 - Keep all unmeasured fit, press-fit, counterbore, fastener, board, and enclosure
   dimensions explicitly provisional until they are measured or confirmed.
 - Across the design, receiving holes intended to form or hold screw threads are

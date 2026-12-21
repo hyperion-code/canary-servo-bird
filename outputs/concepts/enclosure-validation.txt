@@ -9,7 +9,7 @@ SOLID / EXPORT CHECKS
 - Top STL: watertight=True, volume=True, bodies=1, euler=-10
 - Bottom CadQuery shape: valid=True, solids=1
 - Bottom STL: watertight=True, volume=True, bodies=1, euler=-10
-- Assembly STEP re-import: valid=True, solids=21
+- Assembly STEP re-import: valid=True, solids=20
 
 PLACEHOLDER-ENVELOPE ZERO-OVERLAP CHECKS
 - top shell ↔ bottom insert: 0.000000 mm³
@@ -23,8 +23,6 @@ PLACEHOLDER-ENVELOPE ZERO-OVERLAP CHECKS
 - USB cradle ↔ USB adapter placeholder: 0.000000 mm³
 - top shell ↔ servo-power keepout: 0.000000 mm³
 - bottom insert ↔ servo-power keepout: 0.000000 mm³
-- top shell ↔ hidden bird-retention coupling: 0.000000 mm³
-- bottom insert ↔ hidden bird-retention coupling: 0.000000 mm³
 - SG90 placeholder ↔ Teensy placeholder: 0.000000 mm³
 - SG90 placeholder ↔ SEN0678 carrier placeholder: 0.000000 mm³
 - SG90 placeholder ↔ wire keepout: 0.000000 mm³
@@ -39,11 +37,11 @@ PLACEHOLDER-ENVELOPE ZERO-OVERLAP CHECKS
 - USB adapter placeholder ↔ servo-power keepout: 0.000000 mm³
 - Result: no unintended overlap among the checked placeholder envelopes.
 
-INTENDED PRINTED / COUPLING CONTACTS
+INTENDED PRINTED CONTACTS
 - top shell ↔ printed USB cradle/hangers: 737.201137 mm³
-- SG90 output placeholder ↔ central bird-retention coupling: 11.309734 mm³
+- top shell ↔ integral direct-shaft support role: 401.721736 mm³
 - The USB adapter itself remains clear; only its printed cradle/hangers are fused to the top shell.
-- The central retention coupling intentionally overlaps the SG90 output placeholder to show a coaxial connection.
+- The Ø14/Ø7.6 direct-shaft support role is fused into the top shell; it is not a separate mount.
 
 - Zero overlap does not validate real-part fit, connectors, horn motion, wiring, tolerances, or assembly access.
 
@@ -88,11 +86,10 @@ PROVISIONAL ENCLOSURE / INTERFACE DIMENSIONS
 - True-foot correction increases modeled radial extent versus the superseded (-1.00, -28.50) mapping by 14.09 mm
 - Bird overhang is intentional; enclosure diameter is governed by internal packing, not the silhouette.
 - Hidden rear-feature recess: 36.00 × 24.00 × 1.80 mm
-- Rotating drive-cup envelope / diagonal: 16.00 × 12.00 / 20.00 mm
-- Pivot clearance: Ø22.00 mm (1.00 mm radial beyond the cup diagonal)
-- Hidden bird-retention flange / stem: Ø26.00 × 1.40 mm / Ø10.00 mm
-- Retention-flange gap below deck: 0.50 mm
-- Retention intent: central flange prevents lift-off; three pads carry axial support.
+- Integral direct-shaft support: Ø14.00 outer / Ø7.60 bore × 3.70 mm axial length
+- Direct-support z extent: 34.50 to 38.20 mm; fused into the enclosure top
+- No separate body coupler, drive cup, retention flange, or stem is present.
+- Three pads carry the visible bird face without rubbing; the integral bore carries radial shaft load.
 - Top vent slots: 4 × (2.20 × 12.00 mm)
 
 PROVISIONAL COMPONENT / KEEPOUT ENVELOPES
@@ -101,8 +98,10 @@ PROVISIONAL COMPONENT / KEEPOUT ENVELOPES
 - SG90 sourced overall height including output: 30.30 mm
 - SG90 body + ears + output bounding box: 32.30 × 12.20 × 30.30 mm
 - SG90 output axis offset from circular-base center: 0.00 mm (exactly coaxial).
-- SG90 placeholder to bottom-insert top gap: 2.00 mm
-- SG90 placeholder to deck underside gap: 2.50 mm
+- SG90 placeholder to bottom-insert top gap: 5.15 mm
+- SG90 body to integral-support underside gap: 0.15 mm
+- SG90 Ø6 output proxy engagement in Ø7.6 support bore: 3.15 mm axial with 0.80 mm radial clearance
+- SG90 envelope raised 3.15 mm for direct body engagement.
 - Teensy 4.0 sourced board dimensions: 35.56 × 17.78 × 1.57 mm
 - Rotated Teensy axis-aligned bounding box: 34.18 × 38.54 × 1.57 mm
 - Teensy removable edge-rail local envelope / rotated axis-aligned box: 37.56 × 22.38 × 5.50 mm / 39.41 × 43.13 × 5.50 mm
@@ -120,7 +119,7 @@ PROVISIONAL COMPONENT / KEEPOUT ENVELOPES
 
 UNRESOLVED INPUTS
 - SEN0678 populated height, Gravity connector/cable exit, clamp locations, and final ventilation clearance.
-- Detailed SG90 mounting-tab, spline, and horn geometry beyond the sourced envelope.
+- Detailed SG90 mounting-tab, spline, included screw, and direct body-socket geometry beyond the sourced envelope.
 - Exact short micro-USB-to-USB-C adapter geometry.
 - Exact external servo-power connector, distribution hardware, wire gauges, and cable exits.
 - Screw standard, head geometry, insert/pilot strategy, material, and print process.

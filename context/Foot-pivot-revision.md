@@ -39,7 +39,7 @@ than a long projecting rod. A horizontal perch bar, full collars stacked along
 the axis, or straight foot tabs are explicitly not the requested geometry.
 
 The visible nub/toes begin at `z=17.15 mm`. A hidden Ø5.0 mm stem, Ø10.5 mm
-hub, 5.0→6.4 mm tapered diagonal web, and Ø16.5 mm root flange continue into
+hub, 5.0→6.4 mm tapered diagonal web, and Ø10.5 mm root flange continue into
 the lower body as the same printed solid. That slimmer, rounded transition keeps
 the body rigidly driven after lowering the axis out of the wing silhouette; it
 does not cross or clamp the separate free-wing bearing.
@@ -47,24 +47,39 @@ does not cross or clamp the separate free-wing bearing.
 The complete visible wing profile is uniformly 8% larger about the unchanged
 shoulder center (+16.64% planar face area). Its active interface is an unscaled,
 fully circular Ø7 shaft in a circular Ø7.6 body bore; the archived bayonet lug
-and body keyway are removed from the active geometry. The nub, toes,
-body-drive shaft, stationary bearing, SG90 output, and base share one modeled
-centerline with 0.000 mm offset.
+and body keyway are removed from the active geometry. The nub, toes, integral
+body-drive shaft, reinforced enclosure-top support bore, SG90 output, and base
+share one modeled centerline with 0.000 mm offset.
 
 Wing retention is now a separate Ø14 × 2.4 mm circular part with a Ø3.4 mm
 pass-through and provisional Ø6.4→Ø3.4 × 1.5 mm countersink. A provisional
 Ø6.2 mm-head / Ø3.0 mm-shank flat-head screw engages the wing's blind Ø2.9 mm
 receiving pilot. The retainer bottoms on the extended wing shaft and leaves a
 0.55 mm body gap, so it retains axially without preloading the bearing. No key,
-lug, flat, or torque path remains at the wing; the one-orientation non-round
-coupling exists only in the servo/body drive stack.
+lug, flat, or torque path remains at the wing.
+
+The body drive is now deliberately simple: the old cup, separate plastic
+adapter, horn proxy, and separate bearing block are removed. The integral Ø7
+mm shaft runs in the reinforced Ø7.6 mm enclosure-top bore with a 0.20 mm
+root-flange running gap. Its rear socket fits around a provisional 20-tooth
+Ø4.8/Ø4.2 mm SG90 spline envelope with 0.12 mm nominal profile clearance. The
+included short servo screw is preloaded through that larger rear socket, passes
+through a Ø2.2 mm body bore, and threads only into the servo output. A Ø3.2 mm
+front bore admits the driver.
+
+A separate removable white Ø5.2 × 1.2 mm button with a provisional Ø3.3 mm
+interference plug closes the front driver bore. It visually covers the deeply
+recessed screw but neither touches nor preloads its head. The generated
+inspection sheet is `outputs/concepts/direct-servo-body-button-cap.png`.
 
 The updated `-42.6 mm` geometry passes the exact 61-pose sweep from −15°
 through +15°: maximum drive-core, complete-body, and visible-foot overlaps are
 all 0.000000 mm³. Minimum drive-core and visible-foot clearances are 0.559 mm
 and 0.550 mm. The fused body/pivot is one valid watertight solid with
-47.028 mm³ pre-union web/body seam overlap; the assembly STEP re-imports as 11
-valid solids. These are digital checks, not physical strength or fit approval.
+47.028 mm³ pre-union web/body seam overlap; the assembly STEP re-imports as 9
+valid solids. The body/deck gap is 0.200 mm, minimum nominal spline-socket wall
+is 0.98 mm, and the front access leaves 0.90 mm radial stem wall. These are
+digital checks, not physical strength or fit approval.
 
 The prior wing-axis servo concept remains in the repository as traceable design
 history. This corrected revision is separate source and output rather than a
@@ -98,13 +113,19 @@ replacement shows body motion and independent wing motion explicitly.
   duty-cycle data.
 - Show at least an overview and a side/section view that exposes the axis and
   hidden drive interface.
+- Verify that the Ø4.0 mm provisional included-screw head can be preloaded
+  through the larger rear socket, seats behind the Ø3.2 mm driver bore, and
+  threads only into the SG90 output through the Ø2.2 mm body pass-through.
+- Verify the separate Ø5.2 × 1.2 mm white button remains removable, clears the
+  wing, and does not become a screw-preload surface.
 - Check exported solids, mesh watertightness, intended contacts, and clearances.
 - Use separate named dimensions for undersized thread-receiving pilots and
   oversized screw pass-through holes. Preserve the Ø2.9 mm receiving pilot;
   use Ø3.4 mm as the provisional mating clearance until coupon-tested. Also
   verify the provisional Ø6.4→Ø3.4 × 1.5 mm countersink and matching
   Ø6.2 mm-head / Ø3.0 mm-shank flat-head screw with the selected hardware.
-- Mark SG90 torque, printed fit, wear, and real-world balance as unvalidated
-  until measured or physically tested.
+- Mark actual SG90 spline/output/screw/driver dimensions, torque, direct-socket
+  fit, button fit, wear, and real-world balance as unvalidated until measured
+  or physically tested.
 - Validate the fused body/pivot as one solid and treat integral-web strength and
   print orientation as unvalidated until physically tested.

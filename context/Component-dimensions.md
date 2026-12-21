@@ -53,6 +53,14 @@ Source: [secondary SG90 body/horn drawing](https://www.auselectronicsdirect.com.
 **Concept rule:** use a **32.3 × 12.2 × 30.3 mm** placeholder and slotted or
 case-clamping mounts rather than fixed assumed hole locations.
 
+The active direct-drive visualization uses an explicitly provisional 20-tooth
+Ø4.8/Ø4.2 mm spline envelope and 0.12 mm nominal profile clearance. Its
+included-screw proxy is Ø4.0 mm at the head and Ø2.0 mm at the shank. The
+integral body uses a Ø2.2 mm screw pass-through and Ø3.2 mm front driver bore;
+a separate white Ø5.2 × 1.2 mm button with a Ø3.3 mm plug closes the access.
+These are concept values, not TowerPro-sourced dimensions. Measure the exact
+servo output, screw, and driver before producing the direct socket or button.
+
 ## Teensy 4.0 and header-wire clearance
 
 PJRC's official board outline is **35.56 × 17.78 × 1.57 mm**. The two 14-hole
@@ -92,8 +100,9 @@ examples.
 
 1. SEN0678 populated height, connector location/cable bend, thermal-isolation
    keepout, and any usable mounting features.
-2. Actual SG90 body, spline/horn, ear holes, desired travel, and external
-   4.8–5 V supply/power-distribution hardware.
+2. Actual SG90 body, spline form/output height, included screw head/shank/length,
+   driver access, ear holes, desired travel, and external 4.8–5 V
+   supply/power-distribution hardware.
 3. Teensy header population and which side the Dupont housings occupy.
 4. Exact USB adapter or cable, including flange, plug housing, cable exit, and
    insertion/removal clearance.

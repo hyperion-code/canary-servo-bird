@@ -1,6 +1,6 @@
 # Live collaboration status
 
-Last updated: **2026-12-19 17:47 CST**
+Last updated: **2026-12-19 — direct SG90 body-drive checkpoint in progress**
 
 ## Git state
 
@@ -31,7 +31,7 @@ Last updated: **2026-12-19 17:47 CST**
   the wing.
 - The visible perch is a Ø5 × 1 mm almost end-on circular nub along the rotation
   axis, with two same-plane Ø7.6/Ø4.8 × 1 mm toe/claw arcs around it. A hidden
-  Ø5.0 mm stem, Ø10.5 mm hub, 5.0→6.4 mm tapered web, and Ø16.5 mm root
+  Ø5.0 mm stem, Ø10.5 mm hub, 5.0→6.4 mm tapered web, and Ø10.5 mm root
   flange carry torque through the same printed solid into the lower body. A
   horizontal bar, long stalk, full axial collars, and straight foot tabs are
   superseded.
@@ -44,6 +44,14 @@ Last updated: **2026-12-19 17:47 CST**
   Ø3.4 mm pass-through and provisional Ø6.4→Ø3.4 × 1.5 mm countersink,
   and a provisional Ø6.2 mm-head / Ø3.0 mm-shank flat-head screw. It bottoms
   on the wing shaft while retaining a 0.55 mm no-clamp body gap.
+- The old printed cup/adapter/horn/separate-bearing stack is removed. The
+  integral Ø7 body shaft runs in the reinforced Ø7.6 enclosure-top bore with a
+  0.20 mm root-flange gap and fits directly over a provisional 20-tooth
+  Ø4.8/Ø4.2 SG90 spline envelope.
+- The included short servo screw is preloaded through the rear spline socket,
+  passes through a Ø2.2 body bore, and is tightened through a Ø3.2 front driver
+  bore into the servo output. A separate removable white Ø5.2 × 1.2 mm button
+  with a provisional Ø3.3 plug closes that access without preloading the screw.
 
 ## Elegant closer-axis / keyless-wing checkpoint
 
@@ -55,13 +63,13 @@ Last updated: **2026-12-19 17:47 CST**
   rebuilt as an unscaled round Ø7 shaft in a circular Ø7.6 body bore.
 - The visible foot feature is a Ø5 × 1 mm end-on nub with two same-plane
   Ø7.6/Ø4.8 × 1 mm toe arcs. A hidden Ø5.0 mm stem, Ø10.5 mm hub,
-  5.0→6.4 mm tapered web, and Ø16.5 mm root flange make the centered transition
+  5.0→6.4 mm tapered web, and Ø10.5 mm root flange make the centered transition
   slimmer and more rounded. Body, web, shaft, nub, and toes remain one
   continuous printable driven solid.
 - The integral body-drive solid rotates with the servo; the free wing receives
   shoulder translation only and remains at constant absolute angle. No lug,
-  keyway, flat, clamp, or torque path remains at the wing. The non-round
-  one-orientation coupling is confined to the servo/body drive stack.
+  keyway, flat, clamp, or torque path remains at the wing. The integral body's
+  direct spline socket is the only active servo torque interface.
 - The pivot inspection view is
   `wing-pivot-countersunk-retainer.png`: archived keyed geometry versus the
   actual round replacement and an axial section of the Ø2.9/Ø3.4 mm screw
@@ -70,11 +78,15 @@ Last updated: **2026-12-19 17:47 CST**
   complete-body, and visible-foot overlap. Minimum clearances are 0.559 mm for
   the drive core and 0.550 mm for the visible nub/toes. The pre-union web/body
   seam is 47.028 mm³; the fused body/pivot is one valid watertight body and the
-  STEP re-import contains 11 valid solids.
+  STEP re-import contains 9 valid solids.
 - Actual-joint checks report zero key/pilot/bore refill, zero retainer/body and
   retainer/screw overlap, 0.550 mm retainer/body distance, shaft bottoming, and
   a flush screw-head datum. Physical thread formation and countersink fit remain
   unvalidated.
+- The direct-drive inspection sheet is
+  `outputs/concepts/direct-servo-body-button-cap.png`. It uses the actual
+  generated body, reinforced top, SG90/screw proxies, and white button in true
+  section, exploded, and bird-facing views.
 
 ## Superseded published foot-axis checkpoint
 
@@ -119,10 +131,13 @@ mistake those files for the active geometry.
   measurement.
 - The removable bottom retains four enclosure fasteners, two provisional
   drywall-screw keyholes, and two 18 × 46 mm command-strip placement outlines.
-- The USB adapter geometry, exact SG90 horn/spline, screw hardware, printed
+- The USB adapter geometry, exact SG90 spline/output/screw, printed
   fits, and physical component clearances remain provisional.
-- All checked unintended placeholder overlaps are zero. Top and bottom STLs are
-  watertight single bodies, and STEP re-import is valid with 21 solids.
+- The old Ø26 retention coupler is removed; an integral Ø14/Ø7.6 × 3.70 mm
+  support is fused into the top and the SG90 is raised 3.15 mm for direct
+  engagement. All checked unintended placeholder overlaps are zero. Top and
+  bottom STLs are watertight single bodies, and STEP re-import is valid with 20
+  solids.
 
 ## Electronics and firmware context
 
@@ -158,10 +173,10 @@ mistake those files for the active geometry.
 ## Remaining physical validation
 
 Before print approval, measure the real USB adapter, populated SEN0678
-height/cable exit, SG90/horn, selected screws, and power-distribution hardware.
+height/cable exit, SG90 spline/output/included screw, and power-distribution hardware.
 Print fit/tolerance coupons for the Ø2.9 mm receiving pilot, Ø3.4 mm
-pass-through, countersink/flat-head screw, bearing clearances, and
-one-orientation adapter.
+pass-through, countersink/flat-head screw, direct Ø7/Ø7.6 support clearance,
+direct spline socket, and white-button interference plug.
 Validate integral-web strength and print orientation, then confirm actual mass,
 balance, acceleration, current draw, stops, physical fits, wear, and fatigue on
 the assembled mechanism.

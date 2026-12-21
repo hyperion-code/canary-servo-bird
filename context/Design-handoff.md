@@ -26,13 +26,14 @@ This is a starting point for visualization, not approved CAD:
    Ø6.4→Ø3.4 × 1.5 mm countersink, and provisional Ø6.2 mm-head /
    Ø3.0 mm-shank flat-head screw envelope. The retainer bottoms on the shaft
    and leaves 0.55 mm to the body rather than clamping the bearing.
-3. Transmit servo torque to the **body at the foot axis** through a separate,
-   one-orientation adapter and non-radially-symmetric drive pocket rather than
-   relying on screw friction.
+3. Transmit servo torque to the **body at the foot axis** through the integral
+   shaft's direct socket around a provisional 20-tooth Ø4.8/Ø4.2 mm SG90 spline
+   envelope. Use 0.12 mm nominal profile clearance in the concept; the actual
+   spline must be measured and coupon-tested.
 4. Keep the **wing free** on its round shoulder bearing. Its circular retainer
    leaves axial running clearance; no lug, keyway, flat, clamp, or servo-torque
-   path crosses that bearing. The one-orientation non-round interface exists
-   only in the separate servo/body drive stack.
+   path crosses that bearing. The direct SG90 socket exists only in the
+   integral body shaft.
 5. Put the SG90/body/foot axis at the geometric center of the provisional
    Ø105 mm circular base and map the bird's active local foot point
    `(-1, -42.6)` onto it. This is 0.30 mm closer to the lower body than the
@@ -40,15 +41,20 @@ This is a starting point for visualization, not approved CAD:
 6. Use a Ø5 × 1 mm almost end-on circular nub on a Ø5.0 mm stem with two
    same-plane Ø7.6/Ø4.8 mm toe arcs rather than a horizontal perch, long
    stalk, full axial collars, or straight tabs. Blend it into a Ø10.5 mm hub
-   through a 5.0→6.4 mm tapered web and a Ø16.5 mm root flange. The archived
+   through a 5.0→6.4 mm tapered web and a Ø10.5 mm root flange. The archived
    body geometry, hidden diagonal integral web,
    pivot rod/shaft, and feet form one continuous printable driven solid. There
    is no detachable body-to-carrier attachment.
 7. Enlarge the visible free-wing profile uniformly by 8% about the unchanged
    shoulder center (+16.64% planar face area) without scaling its pivot hardware.
    Keep the short driven foot pivot outside the wing's full modeled sweep.
-8. Support the bird independently at the enclosure top so servo hardware is not
-   the structural support and the visible bird cannot rub the base.
+8. Run the integral Ø7 mm shaft in the reinforced Ø7.6 mm enclosure-top bore so
+   servo hardware is not the sole radial support. Preserve the 0.20 mm moving
+   flange/stationary-top gap and keep the visible bird from rubbing the base.
+9. Preload the included short servo screw through the rear spline socket, then
+   tighten it through the body's Ø3.2 mm front driver bore into the servo output.
+   Close the access with a removable white Ø5.2 × 1.2 mm button with a
+   provisional Ø3.3 mm plug. The button is not a screw preload surface.
 
 ## Open questions that must remain visible in renders
 
@@ -59,8 +65,10 @@ This is a starting point for visualization, not approved CAD:
   a physical coupon test? The current M3-scale concept value is Ø3.4 mm.
 - Does the selected physical flat-head screw match the provisional Ø6.2 mm
   head, Ø3.0 mm shank, and Ø6.4→Ø3.4 × 1.5 mm printed countersink?
-- Which SG90 horn and hole pattern will be used?
-- What exact press-fit allowance, material, printer, and process are intended?
+- What are the actual SG90 spline form, output height, included-screw dimensions,
+  and required driver diameter for the selected physical servo?
+- What direct-socket and white-button interference allowances suit the selected
+  material, printer, orientation, and process?
 - Measure the identified DFRobot SEN0678 carrier's populated height,
   Gravity-connector/cable exit, mounting features, and required airflow space.
 - What are the exact dimensions of the short USB micro-to-USB-C adapter?

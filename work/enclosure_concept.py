@@ -68,13 +68,14 @@ class Dims:
     boss_pilot: float = 2.8
     boss_web_width: float = 2.8
     bird_standoff: float = 1.2
-    drive_cup_x: float = 16.0
-    drive_cup_y: float = 12.0
-    pivot_clearance_hole: float = 22.0
-    retention_flange_od: float = 26.0
-    retention_flange_thickness: float = 1.4
-    retention_stem_od: float = 10.0
-    retention_deck_gap: float = 0.5
+    # The enclosure top itself is the stationary radial support for the
+    # integral Ø7 bird shaft.  The former Ø26 flange/stem/coupler stack is
+    # intentionally absent: the SG90 spline engages the body directly.
+    pivot_clearance_hole: float = 7.6
+    direct_support_od: float = 14.0
+    direct_support_bottom_z: float = 34.5
+    direct_support_top_z: float = 38.2
+    sg90_direct_output_shift: float = 3.15
     hidden_recess_x: float = 36.0
     hidden_recess_y: float = 24.0
     hidden_recess_depth: float = 1.8
@@ -208,11 +209,23 @@ def support_points() -> list[tuple[float, float]]:
     return [(5.0, 14.7), (-8.0, 26.7), (8.0, 26.7)]
 
 
+def make_direct_support_role() -> cq.Workplane:
+    """Exact annular reinforcement fused into the enclosure top."""
+
+    return (
+        at_z(D.direct_support_bottom_z)
+        .center(D.pivot_x, D.pivot_y)
+        .circle(D.direct_support_od / 2)
+        .circle(D.pivot_clearance_hole / 2)
+        .extrude(D.direct_support_top_z - D.direct_support_bottom_z)
+    )
+
+
 def make_top() -> tuple[cq.Workplane, cq.Workplane, cq.Workplane]:
     deck = at_z(DECK_Z).circle(R).extrude(D.deck)
     wall = annulus(R, INNER_R, DECK_Z)
     ledge = annulus(INNER_R, INNER_R - 3.2, 2.0, D.bottom_insert_depth)
-    top = deck.union(wall).union(ledge)
+    top = deck.union(wall).union(ledge).union(make_direct_support_role())
 
     # Bosses grow from the bottom ledge through the underside of the top deck.
     for x, y in bolt_points():
@@ -251,7 +264,9 @@ def make_top() -> tuple[cq.Workplane, cq.Workplane, cq.Workplane]:
         pads = pad if pads is None else pads.union(pad)
         top = top.union(pad)
 
-    # Hidden rear-feature recess plus a through-clearance at the pivot axis.
+    # Hidden rear-feature recess plus the close-running Ø7.6 radial-support
+    # bore at the pivot axis.  The annulus is integral with the deck, so there
+    # is no separate bird-retention/coupler part.
     recess = rounded_box(
         D.hidden_recess_x,
         D.hidden_recess_y,
@@ -261,10 +276,10 @@ def make_top() -> tuple[cq.Workplane, cq.Workplane, cq.Workplane]:
         radius=5.0,
     )
     pivot_hole = (
-        at_z(DECK_Z - 0.5)
+        at_z(D.direct_support_bottom_z - 0.5)
         .center(D.pivot_x, D.pivot_y)
         .circle(D.pivot_clearance_hole / 2)
-        .extrude(D.deck + D.bird_standoff + 1.0)
+        .extrude(D.enclosure_height + D.bird_standoff + 1.0 - D.direct_support_bottom_z)
     )
     top = top.cut(recess).cut(pivot_hole)
 
@@ -406,11 +421,18 @@ def make_bottom() -> cq.Workplane:
 def make_sg90() -> cq.Workplane:
     axis = (D.pivot_x, D.pivot_y)
     center = (axis[0] + 5.5, axis[1])
-    # Reserve useful assembly space above and below the full sourced envelope.
-    overall_bottom = D.bottom_thickness + D.comfortable_vertical_margin
+    # Raise the sourced envelope so its output enters the integral support bore
+    # directly.  The body remains behind the annulus; only the Ø6 output proxy
+    # occupies the Ø7.6 bore.  Exact spline and mounting geometry remain
+    # provisional until the physical SG90 is measured.
+    overall_bottom = (
+        D.bottom_thickness
+        + D.comfortable_vertical_margin
+        + D.sg90_direct_output_shift
+    )
     overall_top = overall_bottom + D.sg90_overall_z
-    assert DECK_Z - overall_top >= D.comfortable_vertical_margin
     body_top = overall_bottom + D.sg90_z
+    assert D.direct_support_bottom_z - body_top > 0
     body = rounded_box(
         D.sg90_x,
         D.sg90_y,
@@ -572,39 +594,6 @@ def make_power_keepout() -> cq.Workplane:
     )
 
 
-def make_bird_retention() -> cq.Workplane:
-    flange_z = DECK_Z - D.retention_deck_gap - D.retention_flange_thickness
-    flange = (
-        at_z(flange_z)
-        .center(D.pivot_x, D.pivot_y)
-        .circle(D.retention_flange_od / 2)
-        .extrude(D.retention_flange_thickness)
-    )
-    stem_z = flange_z + D.retention_flange_thickness
-    stem_height = D.enclosure_height + D.bird_standoff - stem_z
-    stem = (
-        at_z(stem_z)
-        .center(D.pivot_x, D.pivot_y)
-        .circle(D.retention_stem_od / 2)
-        .extrude(stem_height)
-    )
-    # Conceptual rigid drive collar bridges to (and slightly overlaps) the
-    # sourced SG90 output envelope without changing that sourced envelope.
-    coupler_z = (
-        D.bottom_thickness
-        + D.comfortable_vertical_margin
-        + D.sg90_overall_z
-        - 0.4
-    )
-    coupler = (
-        at_z(coupler_z)
-        .center(D.pivot_x, D.pivot_y)
-        .circle(D.retention_stem_od / 2)
-        .extrude(stem_z - coupler_z)
-    )
-    return flange.union(stem).union(coupler)
-
-
 def make_screws() -> cq.Workplane:
     pieces = []
     for x, y in bolt_points():
@@ -729,7 +718,7 @@ def render_top(
     top: cq.Workplane,
     bottom: cq.Workplane,
     pads: cq.Workplane,
-    retention: cq.Workplane,
+    direct_support: cq.Workplane,
     path: Path,
 ) -> None:
     fig, ax = studio_axes(underside=False)
@@ -737,7 +726,8 @@ def render_top(
     add_triangles(ax, cq_triangles(bottom), "#65747B")
     # Overlay pad surfaces to make the otherwise hidden three-point support clear.
     add_triangles(ax, cq_triangles(pads), "#E98D37")
-    add_triangles(ax, cq_triangles(retention), "#C85E49")
+    # Color overlay only: this annulus is already fused into the top shell.
+    add_triangles(ax, cq_triangles(direct_support), "#C85E49")
 
     bird_lift = 22.0
     bird = mesh_triangles(
@@ -776,7 +766,10 @@ def render_top(
         [
             "Three provisional non-rubbing catch pads; 1.2 mm standoff*",
             "Base center = SG90 axis = translated archived bird foot axis (0, 0)",
-            "Hidden rear recess + Ø22 mm drive clearance + central retention*",
+            (
+                f"Hidden rear recess + integral Ø{D.direct_support_od:.0f}/"
+                f"Ø{D.pivot_clearance_hole:.1f} radial support*"
+            ),
             "Vent zone above identified DFRobot SEN0678 32 × 22 mm PCB*",
             f"Unscaled 80 mm bird, lifted {bird_lift:.0f} mm here; overhang is intentional",
         ],
@@ -802,7 +795,7 @@ def render_underside(
     usb: cq.Workplane,
     usb_cradle: cq.Workplane,
     power_keepout: cq.Workplane,
-    retention: cq.Workplane,
+    direct_support: cq.Workplane,
     screws: cq.Workplane,
     path: Path,
 ) -> None:
@@ -823,7 +816,8 @@ def render_underside(
     add_triangles(ax, cq_triangles(usb), "#7954A4")
     add_triangles(ax, cq_triangles(usb_cradle), "#E98D37")
     add_triangles(ax, cq_triangles(power_keepout), "#CE3F68", 0.28)
-    add_triangles(ax, cq_triangles(retention), "#C85E49")
+    # Role overlay; the colored annulus is part of the top, not a loose mount.
+    add_triangles(ax, cq_triangles(direct_support), "#C85E49")
 
     add_number_markers(
         ax,
@@ -864,7 +858,10 @@ def render_underside(
             "Two drywall-screw keyholes: Ø8 entry / 4.2 mm neck, 36 mm apart*",
             "Two 18 × 46 mm command-strip placement outlines; 0.2 mm deep*",
             "Four Ø3.4 pass-throughs; mating thread-forming pilots are Ø2.8 mm*",
-            "Hidden central retention; translated bird foot axis remains at (0, 0)*",
+            (
+                f"Integral Ø{D.direct_support_od:.0f}/Ø{D.pivot_clearance_hole:.1f} "
+                "shaft support; direct SG90/body axis remains at (0, 0)*"
+            ),
         ],
         x=0.025,
         y=0.87,
@@ -1053,7 +1050,7 @@ def write_validation_report(
     usb: cq.Workplane,
     usb_cradle: cq.Workplane,
     power_keepout: cq.Workplane,
-    retention: cq.Workplane,
+    direct_support: cq.Workplane,
     top_stl: Path,
     bottom_stl: Path,
     step_path: Path,
@@ -1076,11 +1073,22 @@ def write_validation_report(
     bottom_clearance = wire_box.zmin - D.bottom_thickness
     board_gap = teensy_box.zmin - wire_box.zmax
     sg90_bottom_gap = sg90_box.zmin - D.bottom_thickness
-    sg90_deck_gap = DECK_Z - sg90_box.zmax
+    sg90_overall_bottom = (
+        D.bottom_thickness
+        + D.comfortable_vertical_margin
+        + D.sg90_direct_output_shift
+    )
+    sg90_body_top = sg90_overall_bottom + D.sg90_z
+    sg90_output_top = sg90_overall_bottom + D.sg90_overall_z
+    sg90_body_to_support_gap = D.direct_support_bottom_z - sg90_body_top
+    sg90_output_bore_engagement = (
+        min(sg90_output_top, D.direct_support_top_z)
+        - max(sg90_body_top, D.direct_support_bottom_z)
+    )
+    sg90_output_radial_clearance = (D.pivot_clearance_hole - 6.0) / 2
     sensor_deck_gap = DECK_Z - sensor_box.zmax
     power_bottom_gap = power_box.zmin - D.bottom_thickness
     power_deck_gap = DECK_Z - power_box.zmax
-    drive_cup_diagonal = math.hypot(D.drive_cup_x, D.drive_cup_y)
     counterbore_roof = D.bottom_thickness - D.bottom_counterbore_depth
     strip_guide_roof = D.bottom_thickness - D.command_strip_guide_depth
     strip_flat_width = D.command_strip_guide_width - 2 * D.command_strip_guide_line
@@ -1196,7 +1204,9 @@ def write_validation_report(
         D.bottom_thickness,
         sg90_bottom_gap,
     )
-    assert sg90_deck_gap >= D.comfortable_vertical_margin - geometry_tolerance
+    assert sg90_body_to_support_gap > 0
+    assert sg90_output_bore_engagement > 0
+    assert sg90_output_radial_clearance > 0
     assert bottom_clearance >= D.comfortable_vertical_margin - geometry_tolerance
     assert sensor_deck_gap >= D.comfortable_vertical_margin - geometry_tolerance
     assert power_bottom_gap >= D.comfortable_vertical_margin - geometry_tolerance
@@ -1216,8 +1226,6 @@ def write_validation_report(
         "USB cradle ↔ USB adapter placeholder": overlap_volume(usb_cradle, usb),
         "top shell ↔ servo-power keepout": overlap_volume(top, power_keepout),
         "bottom insert ↔ servo-power keepout": overlap_volume(bottom, power_keepout),
-        "top shell ↔ hidden bird-retention coupling": overlap_volume(top, retention),
-        "bottom insert ↔ hidden bird-retention coupling": overlap_volume(bottom, retention),
         "SG90 placeholder ↔ Teensy placeholder": overlap_volume(sg90, teensy),
         "SG90 placeholder ↔ SEN0678 carrier placeholder": overlap_volume(sg90, sensor),
         "SG90 placeholder ↔ wire keepout": overlap_volume(sg90, wire_volume),
@@ -1233,10 +1241,13 @@ def write_validation_report(
     }
     intended_contacts = {
         "top shell ↔ printed USB cradle/hangers": overlap_volume(top, usb_cradle),
-        "SG90 output placeholder ↔ central bird-retention coupling": overlap_volume(sg90, retention),
+        "top shell ↔ integral direct-shaft support role": overlap_volume(top, direct_support),
     }
     assert all(volume < 1e-7 for volume in overlaps.values()), overlaps
     assert all(volume > 0 for volume in intended_contacts.values()), intended_contacts
+
+    if len(step_shape.Solids()) != 20:
+        raise AssertionError(("assembly STEP solid count", len(step_shape.Solids())))
 
     lines = [
         "CANARY ENCLOSURE CONCEPT VALIDATION",
@@ -1267,10 +1278,10 @@ def write_validation_report(
         *[f"- {name}: {volume:.6f} mm³" for name, volume in overlaps.items()],
         "- Result: no unintended overlap among the checked placeholder envelopes.",
         "",
-        "INTENDED PRINTED / COUPLING CONTACTS",
+        "INTENDED PRINTED CONTACTS",
         *[f"- {name}: {volume:.6f} mm³" for name, volume in intended_contacts.items()],
         "- The USB adapter itself remains clear; only its printed cradle/hangers are fused to the top shell.",
-        "- The central retention coupling intentionally overlaps the SG90 output placeholder to show a coaxial connection.",
+        "- The Ø14/Ø7.6 direct-shaft support role is fused into the top shell; it is not a separate mount.",
         "",
         "- Zero overlap does not validate real-part fit, connectors, horn motion, wiring, tolerances, or assembly access.",
         "",
@@ -1372,20 +1383,16 @@ def write_validation_report(
             f"{D.hidden_recess_x:.2f} × {D.hidden_recess_y:.2f} × {D.hidden_recess_depth:.2f} mm"
         ),
         (
-            "- Rotating drive-cup envelope / diagonal: "
-            f"{D.drive_cup_x:.2f} × {D.drive_cup_y:.2f} / {drive_cup_diagonal:.2f} mm"
+            "- Integral direct-shaft support: "
+            f"Ø{D.direct_support_od:.2f} outer / Ø{D.pivot_clearance_hole:.2f} bore × "
+            f"{D.direct_support_top_z - D.direct_support_bottom_z:.2f} mm axial length"
         ),
         (
-            f"- Pivot clearance: Ø{D.pivot_clearance_hole:.2f} mm "
-            f"({(D.pivot_clearance_hole - drive_cup_diagonal) / 2:.2f} mm radial beyond the cup diagonal)"
+            f"- Direct-support z extent: {D.direct_support_bottom_z:.2f} to "
+            f"{D.direct_support_top_z:.2f} mm; fused into the enclosure top"
         ),
-        (
-            "- Hidden bird-retention flange / stem: "
-            f"Ø{D.retention_flange_od:.2f} × {D.retention_flange_thickness:.2f} mm / "
-            f"Ø{D.retention_stem_od:.2f} mm"
-        ),
-        f"- Retention-flange gap below deck: {D.retention_deck_gap:.2f} mm",
-        "- Retention intent: central flange prevents lift-off; three pads carry axial support.",
+        "- No separate body coupler, drive cup, retention flange, or stem is present.",
+        "- Three pads carry the visible bird face without rubbing; the integral bore carries radial shaft load.",
         "- Top vent slots: 4 × (2.20 × 12.00 mm)",
         "",
         "PROVISIONAL COMPONENT / KEEPOUT ENVELOPES",
@@ -1395,7 +1402,13 @@ def write_validation_report(
         f"- SG90 body + ears + output bounding box: {box_text(sg90)}",
         "- SG90 output axis offset from circular-base center: 0.00 mm (exactly coaxial).",
         f"- SG90 placeholder to bottom-insert top gap: {sg90_bottom_gap:.2f} mm",
-        f"- SG90 placeholder to deck underside gap: {sg90_deck_gap:.2f} mm",
+        f"- SG90 body to integral-support underside gap: {sg90_body_to_support_gap:.2f} mm",
+        (
+            f"- SG90 Ø6 output proxy engagement in Ø{D.pivot_clearance_hole:.1f} support bore: "
+            f"{sg90_output_bore_engagement:.2f} mm axial with "
+            f"{sg90_output_radial_clearance:.2f} mm radial clearance"
+        ),
+        f"- SG90 envelope raised {D.sg90_direct_output_shift:.2f} mm for direct body engagement.",
         (
             "- Teensy 4.0 sourced board dimensions: "
             f"{D.teensy_x:.2f} × {D.teensy_y:.2f} × {D.teensy_z:.2f} mm"
@@ -1426,7 +1439,7 @@ def write_validation_report(
         "",
         "UNRESOLVED INPUTS",
         "- SEN0678 populated height, Gravity connector/cable exit, clamp locations, and final ventilation clearance.",
-        "- Detailed SG90 mounting-tab, spline, and horn geometry beyond the sourced envelope.",
+        "- Detailed SG90 mounting-tab, spline, included screw, and direct body-socket geometry beyond the sourced envelope.",
         "- Exact short micro-USB-to-USB-C adapter geometry.",
         "- Exact external servo-power connector, distribution hardware, wire gauges, and cable exits.",
         "- Screw standard, head geometry, insert/pilot strategy, material, and print process.",
@@ -1455,7 +1468,7 @@ def main() -> None:
     sensor = make_sensor()
     usb = make_usb_adapter()
     power_keepout = make_power_keepout()
-    retention = make_bird_retention()
+    direct_support = make_direct_support_role()
     screws = make_screws()
 
     validate("top shell", top, 1)
@@ -1468,7 +1481,7 @@ def main() -> None:
     validate("USB adapter placeholder", usb, 1)
     validate("printed USB cradle/hangers", usb_cradle, 1)
     validate("servo-power input/distribution keepout", power_keepout, 1)
-    validate("hidden central bird-retention coupling", retention, 1)
+    validate("integral direct-shaft support role", direct_support, 1)
     validate("bottom screws", screws, 8)
 
     radial_clearance = INNER_R - BOTTOM_R
@@ -1505,14 +1518,13 @@ def main() -> None:
         name="Servo-power input, distribution, and wire-bend keepout - provisional",
         color=cq.Color(0.80, 0.16, 0.34, 0.30),
     )
-    assembly.add(retention, name="Hidden central bird-retention coupling - provisional", color=cq.Color(0.74, 0.24, 0.17))
     assembly.add(screws, name="Bottom screw placeholders", color=cq.Color(0.32, 0.34, 0.35))
     step_path = OUT / "enclosure-concept.step"
     assembly.export(str(step_path))
 
     top_png = OUT / "enclosure-top-support-concept.png"
     underside_png = OUT / "enclosure-underside-concept.png"
-    render_top(top, bottom, pads, retention, top_png)
+    render_top(top, bottom, pads, direct_support, top_png)
     render_underside(
         top,
         bottom,
@@ -1526,7 +1538,7 @@ def main() -> None:
         usb,
         usb_cradle,
         power_keepout,
-        retention,
+        direct_support,
         screws,
         underside_png,
     )
@@ -1548,7 +1560,7 @@ def main() -> None:
         usb=usb,
         usb_cradle=usb_cradle,
         power_keepout=power_keepout,
-        retention=retention,
+        direct_support=direct_support,
         top_stl=top_stl,
         bottom_stl=bottom_stl,
         step_path=step_path,

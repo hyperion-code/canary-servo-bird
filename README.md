@@ -13,14 +13,14 @@ the next servo-driven revision.
 - **Known issue:** the wing is intentionally removable when its key aligns with
   the insertion slot, so it can fall out at that angle.
 - **Current concept:** a keyless round wing shaft with a separate countersunk
-  screw retainer, a one-orientation SG90 body-drive adapter, and a Ø105 mm
-  circular electronics enclosure, with geometry-derived renders.
+  screw retainer, a direct SG90-to-body spline connection, and a Ø105 mm
+  circular electronics enclosure with an integrated radial-support bore.
 - **Active revision:** rotate one continuous printable body-drive solid about
   local foot point `(-1, -42.6)` at base center. The archived body geometry,
   hidden integral web, pivot rod/shaft, and feet are fused rather than joined by
   a detachable carrier. This places the pivot 0.30 mm closer to the lower body
   than the prior `(-1, -42.9)` checkpoint. The elegant pass uses a Ø5 mm stem,
-  Ø7.6/Ø4.8 mm toe arcs, Ø10.5 mm hub, 5.0→6.4 mm tapered web, and Ø16.5 mm
+  Ø7.6/Ø4.8 mm toe arcs, Ø10.5 mm hub, 5.0→6.4 mm tapered web, and Ø10.5 mm
   root flange. The separate wing remains free on a keyless Ø7 shaft in a
   circular Ø7.6 bore; its visible outline is enlarged 8% without scaling that
   bearing interface.
@@ -28,8 +28,14 @@ the next servo-driven revision.
   through a separate Ø14 × 2.4 mm retainer with a Ø3.4 mm pass-through and
   provisional Ø6.4→Ø3.4 × 1.5 mm countersink. The retainer bottoms on the
   wing shaft while preserving a 0.55 mm no-clamp body gap. The wing has no lug,
-  keyway, flat, or servo-torque path; the only non-round coupling is in the
-  servo/body drive stack.
+  keyway, flat, or servo-torque path.
+- **Direct body drive:** the old cup/adapter/horn/separate-bearing stack is
+  removed. The integral Ø7 shaft runs in the reinforced Ø7.6 enclosure-top
+  bore and fits directly over a provisional 20-tooth Ø4.8/Ø4.2 SG90 spline.
+  The included short servo screw is preloaded through the rear socket and
+  reached through a Ø3.2 front driver bore. A removable white Ø5.2 × 1.2 mm
+  button closes that bore without preloading the screw; all fits remain
+  measurement- and coupon-dependent.
 - **Clearance rule:** the short foot pivot must remain outside the larger
   free-wing envelope throughout the provisional ±15° body sweep.
 - **Visualization rule:** every 3D-model change must include a geometry-derived
