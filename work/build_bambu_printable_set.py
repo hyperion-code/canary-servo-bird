@@ -1,9 +1,9 @@
-"""Build a deterministic, color-assigned 3MF for the active Canary parts.
+"""Build a deterministic neutral 3MF for the active Canary parts.
 
 The file is a standards-based 3MF rather than a Bambu machine/process preset.
-Each printable part remains a separately named object and carries an explicit
-display material color.  Geometry is translated onto one 256 mm square plate;
-the source STLs are not modified.
+Each printable part remains a separately named object with no material or color
+assignment. Geometry is translated onto one 256 mm square plate; the source
+STLs are not modified. This script does not open or control Bambu Studio.
 """
 
 from __future__ import annotations
@@ -32,34 +32,18 @@ CONTENT_NS = "http://schemas.openxmlformats.org/package/2006/content-types"
 
 
 @dataclass(frozen=True)
-class Material:
-    name: str
-    color: str
-
-
-@dataclass(frozen=True)
 class Part:
     filename: str
     object_name: str
-    material_index: int
     plate_center_xy: tuple[float, float]
 
 
-MATERIALS = (
-    Material("Enclosure warm white", "#ECE9E1FF"),
-    Material("Bird body bright yellow", "#FFD21FFF"),
-    Material("Free wing golden yellow", "#EFB41AFF"),
-    Material("Wing retainer light gray", "#C4C8CCFF"),
-    Material("Access button white", "#FFFFFFFF"),
-)
-
 PARTS = (
-    Part("enclosure-top-concept.stl", "Enclosure top - reinforced direct support", 0, (62.0, 62.0)),
-    Part("enclosure-bottom-concept.stl", "Enclosure bottom", 0, (190.0, 62.0)),
-    Part("foot-pivot-integral-body-drive.stl", "Bird body - integral direct SG90 shaft", 1, (38.0, 183.0)),
-    Part("foot-pivot-free-wing.stl", "Free wing - enlarged full profile", 2, (92.0, 170.0)),
-    Part("foot-pivot-wing-retainer.stl", "Free wing countersunk retainer", 3, (96.0, 215.0)),
-    Part("foot-pivot-button-cap.stl", "White front access button", 4, (118.0, 215.0)),
+    Part("enclosure-top-concept.stl", "Enclosure top - clean face and buried support", (62.0, 62.0)),
+    Part("enclosure-bottom-concept.stl", "Enclosure bottom", (190.0, 62.0)),
+    Part("foot-pivot-integral-body-drive.stl", "Bird body - integral direct SG90 shaft and short peg", (38.0, 183.0)),
+    Part("foot-pivot-free-wing.stl", "Free wing - enlarged full profile", (92.0, 170.0)),
+    Part("foot-pivot-wing-retainer.stl", "Free wing countersunk retainer", (96.0, 215.0)),
 )
 
 
@@ -129,20 +113,13 @@ def model_xml(meshes: list[trimesh.Trimesh]) -> bytes:
         f'xmlns={quoteattr(CORE_NS)}>\n'
     )
     stream.write('  <metadata name="Title">Canary direct-servo printable set</metadata>\n')
-    stream.write('  <metadata name="Description">Six active printable parts with display colors; all hardware and electronics omitted.</metadata>\n')
+    stream.write('  <metadata name="Description">Five active printable parts with no color or material assignments; all hardware and electronics omitted.</metadata>\n')
     stream.write("  <resources>\n")
-    stream.write('    <basematerials id="1">\n')
-    for material in MATERIALS:
-        stream.write(
-            f'      <base name={quoteattr(material.name)} '
-            f'displaycolor={quoteattr(material.color)}/>\n'
-        )
-    stream.write("    </basematerials>\n")
 
-    for object_id, (part, mesh) in enumerate(zip(PARTS, meshes, strict=True), start=2):
+    for object_id, (part, mesh) in enumerate(zip(PARTS, meshes, strict=True), start=1):
         stream.write(
             f'    <object id="{object_id}" type="model" '
-            f'name={quoteattr(part.object_name)} pid="1" pindex="{part.material_index}">\n'
+            f'name={quoteattr(part.object_name)}>\n'
         )
         stream.write("      <mesh>\n        <vertices>\n")
         for x, y, z in mesh.vertices:
@@ -156,7 +133,7 @@ def model_xml(meshes: list[trimesh.Trimesh]) -> bytes:
         stream.write("        </triangles>\n      </mesh>\n    </object>\n")
 
     stream.write("  </resources>\n  <build>\n")
-    for object_id in range(2, 2 + len(PARTS)):
+    for object_id in range(1, 1 + len(PARTS)):
         stream.write(f'    <item objectid="{object_id}"/>\n')
     stream.write("  </build>\n</model>\n")
     return stream.getvalue().encode("utf-8")
@@ -200,7 +177,7 @@ def validate_package(meshes: list[trimesh.Trimesh]) -> str:
     objects = root.findall("./m:resources/m:object", ns)
     items = root.findall("./m:build/m:item", ns)
     bases = root.findall("./m:resources/m:basematerials/m:base", ns)
-    if len(objects) != len(PARTS) or len(items) != len(PARTS) or len(bases) != len(MATERIALS):
+    if len(objects) != len(PARTS) or len(items) != len(PARTS) or bases:
         raise AssertionError((len(objects), len(items), len(bases)))
     names = [item.attrib.get("name") for item in objects]
     if names != [part.object_name for part in PARTS]:
@@ -223,12 +200,11 @@ def main() -> None:
     write_deterministic_zip(entries)
     digest = validate_package(meshes)
     print(f"wrote {OUTPUT}")
-    print(f"objects={len(PARTS)} materials={len(MATERIALS)} plate={PLATE_SIZE_MM:.0f} mm")
+    print(f"objects={len(PARTS)} materials=0 plate={PLATE_SIZE_MM:.0f} mm")
     for part, mesh in zip(PARTS, meshes, strict=True):
         bounds = mesh.bounds
         print(
-            f"- {part.object_name}: material={MATERIALS[part.material_index].name}; "
-            f"triangles={len(mesh.faces)}; "
+            f"- {part.object_name}: triangles={len(mesh.faces)}; "
             f"xy=({bounds[0, 0]:.2f},{bounds[0, 1]:.2f})..({bounds[1, 0]:.2f},{bounds[1, 1]:.2f}); "
             f"z={bounds[0, 2]:.2f}..{bounds[1, 2]:.2f}"
         )

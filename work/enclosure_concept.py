@@ -67,7 +67,9 @@ class Dims:
     boss_od: float = 7.4
     boss_pilot: float = 2.8
     boss_web_width: float = 2.8
-    bird_standoff: float = 1.2
+    # Body coordinate origin is 1.2 mm above the finished deck; the integral
+    # root flange then sits 0.20 mm above the flat exterior face.
+    body_origin_offset: float = 1.2
     # The enclosure top itself is the stationary radial support for the
     # integral Ø7 bird shaft.  The former Ø26 flange/stem/coupler stack is
     # intentionally absent: the SG90 spline engages the body directly.
@@ -76,9 +78,10 @@ class Dims:
     direct_support_bottom_z: float = 34.5
     direct_support_top_z: float = 38.2
     sg90_direct_output_shift: float = 3.15
-    hidden_recess_x: float = 36.0
-    hidden_recess_y: float = 24.0
-    hidden_recess_depth: float = 1.8
+    sensor_side_vent_width: float = 2.2
+    sensor_side_vent_height: float = 8.0
+    sensor_side_vent_spacing: float = 4.8
+    sensor_side_vent_radial_depth: float = 5.5
     # The foot drive, SG90 output, bearing, and base geometric center are one
     # exact coaxial line in base coordinates.
     pivot_x: float = 0.0
@@ -128,6 +131,7 @@ TEENSY_CENTER = (-24.16498531, 16.92050487)
 TEENSY_ANGLE = 55.0
 SENSOR_CENTER = (26.21, 18.35)
 SENSOR_ANGLE = 125.0
+SENSOR_VENT_ANGLE = math.degrees(math.atan2(SENSOR_CENTER[1], SENSOR_CENTER[0]))
 USB_ANGLE = -25.0
 USB_BOARD_RADIUS = 40.0
 USB_PORT_RADIUS = 50.5
@@ -202,13 +206,6 @@ def bolt_points() -> list[tuple[float, float]]:
     return [(r, 0.0), (0.0, r), (-r, 0.0), (0.0, -r)]
 
 
-def support_points() -> list[tuple[float, float]]:
-    # Three discrete pads support the archived flat-back body independently of
-    # the servo shaft.  These locations follow the corrected foot translation
-    # and sit fully inside the archived body footprint, outside the rear recess.
-    return [(5.0, 14.7), (-8.0, 26.7), (8.0, 26.7)]
-
-
 def make_direct_support_role() -> cq.Workplane:
     """Exact annular reinforcement fused into the enclosure top."""
 
@@ -221,7 +218,28 @@ def make_direct_support_role() -> cq.Workplane:
     )
 
 
-def make_top() -> tuple[cq.Workplane, cq.Workplane, cq.Workplane]:
+def make_sensor_side_vent_cuts() -> cq.Workplane:
+    """Three concealed perimeter slots; the visible circular face stays clean."""
+
+    cuts = None
+    wall_center = polar(R - D.wall / 2, SENSOR_VENT_ANGLE)
+    for offset in (-D.sensor_side_vent_spacing, 0.0, D.sensor_side_vent_spacing):
+        center = offset_point(wall_center, offset, SENSOR_VENT_ANGLE + 90.0)
+        cut = rotated_rounded_box(
+            D.sensor_side_vent_radial_depth,
+            D.sensor_side_vent_width,
+            D.sensor_side_vent_height,
+            center=center,
+            z=26.0,
+            angle=SENSOR_VENT_ANGLE,
+            radius=0.75,
+        )
+        cuts = cut if cuts is None else cuts.union(cut)
+    assert cuts is not None
+    return cuts
+
+
+def make_top() -> tuple[cq.Workplane, cq.Workplane]:
     deck = at_z(DECK_Z).circle(R).extrude(D.deck)
     wall = annulus(R, INNER_R, DECK_Z)
     ledge = annulus(INNER_R, INNER_R - 3.2, 2.0, D.bottom_insert_depth)
@@ -250,53 +268,16 @@ def make_top() -> tuple[cq.Workplane, cq.Workplane, cq.Workplane]:
         )
         top = top.union(web)
 
-    pads = None
-    for x, y in support_points():
-        pad = (
-            at_z(D.enclosure_height)
-            .center(x, y)
-            .circle(3.8)
-            .extrude(D.bird_standoff)
-            .faces(">Z")
-            .edges()
-            .fillet(0.45)
-        )
-        pads = pad if pads is None else pads.union(pad)
-        top = top.union(pad)
-
-    # Hidden rear-feature recess plus the close-running Ø7.6 radial-support
-    # bore at the pivot axis.  The annulus is integral with the deck, so there
-    # is no separate bird-retention/coupler part.
-    recess = rounded_box(
-        D.hidden_recess_x,
-        D.hidden_recess_y,
-        D.hidden_recess_depth + 0.2,
-        center=(D.pivot_x, D.pivot_y),
-        z=D.enclosure_height - D.hidden_recess_depth,
-        radius=5.0,
-    )
+    # The exterior face is a flat disc with one centered Ø7.6 opening.  The
+    # Ø14 support annulus remains buried below it; no pads or rear recess break
+    # the face.
     pivot_hole = (
         at_z(D.direct_support_bottom_z - 0.5)
         .center(D.pivot_x, D.pivot_y)
         .circle(D.pivot_clearance_hole / 2)
-        .extrude(D.enclosure_height + D.bird_standoff + 1.0 - D.direct_support_bottom_z)
+        .extrude(D.enclosure_height + D.body_origin_offset + 1.0 - D.direct_support_bottom_z)
     )
-    top = top.cut(recess).cut(pivot_hole)
-
-    # Parallel top vents define a gas path above the identified SEN0678 PCB.
-    # The exact component/cable keepout still requires physical measurement.
-    for offset in (-9.0, -3.0, 3.0, 9.0):
-        vent_center = offset_point(SENSOR_CENTER, offset, SENSOR_ANGLE)
-        vent = rotated_rounded_box(
-            2.2,
-            12.0,
-            D.deck + 1.0,
-            center=vent_center,
-            z=DECK_Z - 0.5,
-            angle=SENSOR_ANGLE - 90.0,
-            radius=0.8,
-        )
-        top = top.cut(vent)
+    top = top.cut(pivot_hole).cut(make_sensor_side_vent_cuts())
 
     # A side opening shows the intended flush USB-C end. The exact adapter is
     # still unknown, so the opening is intentionally labeled provisional.
@@ -322,8 +303,7 @@ def make_top() -> tuple[cq.Workplane, cq.Workplane, cq.Workplane]:
         )
         top = top.cut(pilot)
 
-    assert pads is not None
-    return top, pads, usb_cradle
+    return top, usb_cradle
 
 
 def make_bottom_fastener_cuts() -> cq.Workplane:
@@ -716,68 +696,142 @@ def add_legend(fig, items: list[str], *, x: float, y: float, line_height: float 
 
 def render_top(
     top: cq.Workplane,
-    bottom: cq.Workplane,
-    pads: cq.Workplane,
-    direct_support: cq.Workplane,
     path: Path,
 ) -> None:
-    fig, ax = studio_axes(underside=False)
-    add_triangles(ax, cq_triangles(top), "#D6D6CC")
-    add_triangles(ax, cq_triangles(bottom), "#65747B")
-    # Overlay pad surfaces to make the otherwise hidden three-point support clear.
-    add_triangles(ax, cq_triangles(pads), "#E98D37")
-    # Color overlay only: this annulus is already fused into the top shell.
-    add_triangles(ax, cq_triangles(direct_support), "#C85E49")
+    """Bare-face and assembled proof using the active bird geometry."""
 
-    bird_lift = 22.0
-    bird = mesh_triangles(
-        ROOT / "work" / "folded.stl",
-        (
-            D.bird_shift_x,
-            D.bird_shift_y,
-            D.enclosure_height + D.bird_standoff + bird_lift,
-        ),
+    fig = plt.figure(figsize=(14, 7.4), dpi=150, facecolor="#F4F2EC")
+    face = fig.add_subplot(1, 2, 1, projection="3d", facecolor="#F4F2EC")
+    face.set_proj_type("ortho")
+    face.set_xlim(-56, 56)
+    face.set_ylim(-56, 56)
+    face.set_zlim(36, 41)
+    face.set_box_aspect((112, 112, 5))
+    face.view_init(elev=90, azim=-90)
+    face.set_axis_off()
+    add_triangles(face, cq_triangles(top), "#BFC0BC")
+    face.set_title("BARE VISIBLE FACE", fontsize=12, weight="bold", color="#17333B")
+    face.text2D(
+        0.5,
+        0.02,
+        f"flat Ø{D.enclosure_od:.0f} face · one centered Ø{D.pivot_clearance_hole:.1f} opening",
+        transform=face.transAxes,
+        ha="center",
+        fontsize=9,
+        color="#52646A",
     )
-    add_triangles(ax, bird, "#FFD21F", 0.96)
 
-    # A translucent volume marks the hidden rear-feature recess under the lifted bird.
-    recess_marker = rounded_box(
-        D.hidden_recess_x - 1.0,
-        D.hidden_recess_y - 1.0,
-        D.hidden_recess_depth,
-        center=(D.pivot_x, D.pivot_y),
-        z=D.enclosure_height - D.hidden_recess_depth,
-        radius=4.5,
+    assembled = fig.add_subplot(1, 2, 2, projection="3d", facecolor="#F4F2EC")
+    assembled.set_proj_type("ortho")
+    assembled.set_xlim(-58, 58)
+    assembled.set_ylim(-58, 89)
+    assembled.set_zlim(30, 62)
+    assembled.set_box_aspect((116, 147, 32))
+    assembled.view_init(elev=90, azim=-90)
+    assembled.set_axis_off()
+    add_triangles(assembled, cq_triangles(top), "#BFC0BC")
+    bird_offset = (0.0, 0.0, D.enclosure_height + D.body_origin_offset)
+    body = mesh_triangles(OUT / "foot-pivot-integral-body-drive.stl", bird_offset)
+    wing = mesh_triangles(OUT / "foot-pivot-free-wing.stl", bird_offset)
+    add_triangles(assembled, body, "#A3A4A1")
+    add_triangles(assembled, wing, "#777B7C")
+    assembled.set_title("ASSEMBLED AT TRUE HEIGHT", fontsize=12, weight="bold", color="#17333B")
+    assembled.text2D(
+        0.5,
+        0.02,
+        "active one-piece body/peg + separate free wing · no lifted reference bird",
+        transform=assembled.transAxes,
+        ha="center",
+        fontsize=9,
+        color="#52646A",
     )
-    add_triangles(ax, cq_triangles(recess_marker), "#3A8793", 0.55)
 
-    add_number_markers(
-        ax,
-        [
-            (*support_points()[0], D.enclosure_height + 1.3),
-            (0, 0, D.enclosure_height + D.bird_standoff + bird_lift + 0.8),
-            (D.pivot_x, D.pivot_y, D.enclosure_height - 0.9),
-            (*SENSOR_CENTER, D.enclosure_height + 0.5),
-            (D.bird_shift_x - 2.4, D.bird_shift_y + 39.9, D.enclosure_height + 31),
-        ],
+    fig.text(0.025, 0.955, "CLEAN CIRCULAR BASE FACE", fontsize=20, weight="bold", color="#17333B")
+    fig.text(
+        0.025,
+        0.916,
+        "The visible face is now uninterrupted except for the centered drive opening; reinforcement and airflow features stay concealed.",
+        fontsize=10.5,
+        color="#52646A",
     )
-    add_legend(
-        fig,
-        [
-            "Three provisional non-rubbing catch pads; 1.2 mm standoff*",
-            "Base center = SG90 axis = translated archived bird foot axis (0, 0)",
-            (
-                f"Hidden rear recess + integral Ø{D.direct_support_od:.0f}/"
-                f"Ø{D.pivot_clearance_hole:.1f} radial support*"
-            ),
-            "Vent zone above identified DFRobot SEN0678 32 × 22 mm PCB*",
-            f"Unscaled 80 mm bird, lifted {bird_lift:.0f} mm here; overhang is intentional",
-        ],
-        x=0.025,
-        y=0.86,
+    fig.text(0.975, 0.955, "PROVISIONAL — NOT FOR PRINT", fontsize=11, color="#A13C32", ha="right")
+    fig.subplots_adjust(left=0.01, right=0.99, top=0.86, bottom=0.07, wspace=0.02)
+    fig.savefig(path, dpi=150, facecolor=fig.get_facecolor())
+    plt.close(fig)
+
+
+def render_top_section(
+    top: cq.Workplane,
+    sensor: cq.Workplane,
+    path: Path,
+) -> None:
+    """Show the buried support/gap and the relocated perimeter airflow cuts."""
+
+    body = cq.importers.importStep(str(OUT / "foot-pivot-integral-body-drive.step"))
+    body = body.translate((0.0, 0.0, D.enclosure_height + D.body_origin_offset))
+    clip = (
+        cq.Workplane("XY")
+        .box(130.0, 70.0, 110.0, centered=(True, False, True))
+        .translate((0.0, 0.0, 20.0))
     )
-    fig.text(0.025, 0.96, "COMPACT TOP / CENTER-FOOT DRIVE", fontsize=18, weight="bold", color="#17333B")
-    fig.text(0.975, 0.962, "* PROVISIONAL — NOT FOR PRINT", fontsize=12, color="#A13C32", ha="right")
+    top_half = top.intersect(clip)
+    body_half = body.intersect(clip)
+
+    fig = plt.figure(figsize=(14, 7.4), dpi=150, facecolor="#F4F2EC")
+    axial = fig.add_subplot(1, 2, 1, projection="3d", facecolor="#F4F2EC")
+    axial.set_proj_type("ortho")
+    axial.set_xlim(-18, 18)
+    axial.set_ylim(0, 32)
+    axial.set_zlim(32, 48)
+    axial.set_box_aspect((36, 32, 16))
+    axial.view_init(elev=0, azim=-90)
+    axial.set_axis_off()
+    add_triangles(axial, cq_triangles(top_half), "#BFC0BC")
+    add_triangles(axial, cq_triangles(body_half), "#858987")
+    axial.plot([0, 0], [0, 0], [33, 47], color="#55595C", linestyle="--", linewidth=1.1)
+    axial.set_title("CENTER AXIAL SECTION", fontsize=12, weight="bold", color="#17333B")
+    axial.text2D(
+        0.5,
+        0.02,
+        f"buried Ø{D.direct_support_od:.0f}/Ø{D.pivot_clearance_hole:.1f} support · 0.20 mm flange/deck gap",
+        transform=axial.transAxes,
+        ha="center",
+        fontsize=9,
+        color="#52646A",
+    )
+
+    airflow = fig.add_subplot(1, 2, 2, projection="3d", facecolor="#F4F2EC")
+    airflow.set_proj_type("ortho")
+    airflow.set_xlim(-58, 58)
+    airflow.set_ylim(-58, 58)
+    airflow.set_zlim(20, 42)
+    airflow.set_box_aspect((116, 116, 22))
+    airflow.view_init(elev=20, azim=SENSOR_VENT_ANGLE - 180.0)
+    airflow.set_axis_off()
+    add_triangles(airflow, cq_triangles(top), "#C7C8C4", 0.28)
+    add_triangles(airflow, cq_triangles(sensor), "#777B7C", 0.85)
+    add_triangles(airflow, cq_triangles(make_sensor_side_vent_cuts()), "#4F5355", 0.95)
+    airflow.set_title("CONCEALED PERIMETER AIRFLOW", fontsize=12, weight="bold", color="#17333B")
+    airflow.text2D(
+        0.5,
+        0.02,
+        f"three {D.sensor_side_vent_width:.1f} × {D.sensor_side_vent_height:.0f} mm wall slots · top face remains uncut",
+        transform=airflow.transAxes,
+        ha="center",
+        fontsize=9,
+        color="#52646A",
+    )
+
+    fig.text(0.025, 0.955, "CLEAN FACE / HIDDEN FUNCTION", fontsize=20, weight="bold", color="#17333B")
+    fig.text(
+        0.025,
+        0.916,
+        "The bearing support and sensor airflow path remain functional without pads, a rear recess, or top-face vents.",
+        fontsize=10.5,
+        color="#52646A",
+    )
+    fig.text(0.975, 0.955, "PROVISIONAL — NOT FOR PRINT", fontsize=11, color="#A13C32", ha="right")
+    fig.subplots_adjust(left=0.01, right=0.99, top=0.86, bottom=0.07, wspace=0.02)
     fig.savefig(path, dpi=150, facecolor=fig.get_facecolor())
     plt.close(fig)
 
@@ -877,6 +931,10 @@ def contact_sheet(top_path: Path, underside_path: Path, out_path: Path) -> None:
     a = Image.open(top_path).convert("RGB")
     b = Image.open(underside_path).convert("RGB")
     width = 1500
+    if a.width != width:
+        a = a.resize((width, round(a.height * width / a.width)), Image.Resampling.LANCZOS)
+    if b.width != width:
+        b = b.resize((width, round(b.height * width / b.width)), Image.Resampling.LANCZOS)
     margin = 22
     header = 92
     footer = 54
@@ -1054,6 +1112,7 @@ def write_validation_report(
     top_stl: Path,
     bottom_stl: Path,
     step_path: Path,
+    expected_step_solids: int,
     report_path: Path,
 ) -> None:
     top_mesh = tm.load_mesh(top_stl)
@@ -1062,9 +1121,24 @@ def write_validation_report(
     bird_mesh = tm.load_mesh(ROOT / "work" / "folded.stl")
     if isinstance(bird_mesh, tm.Scene):
         bird_mesh = tm.util.concatenate(tuple(bird_mesh.geometry.values()))
-    archived_bird_shape = cq.importers.importStep(
-        str(ROOT / "outputs" / "Canary - Assembled.step")
-    ).val()
+    top_box = top.val().BoundingBox()
+    skin_height = 0.08
+    skin_z = D.enclosure_height - skin_height
+    expected_visible_skin = (
+        at_z(skin_z)
+        .circle(R)
+        .circle(D.pivot_clearance_hole / 2)
+        .extrude(skin_height)
+    )
+    actual_visible_skin = top.intersect(
+        at_z(skin_z).circle(R + 0.5).extrude(skin_height)
+    )
+    visible_skin_missing = expected_visible_skin.cut(actual_visible_skin).val().Volume()
+    visible_skin_extra = actual_visible_skin.cut(expected_visible_skin).val().Volume()
+    side_vent_cuts = make_sensor_side_vent_cuts()
+    uncut_wall = annulus(R, INNER_R, DECK_Z)
+    side_vent_wall_volume = overlap_volume(uncut_wall, side_vent_cuts)
+    side_vent_refill = overlap_volume(top, side_vent_cuts)
     wire_box = wire_volume.val().BoundingBox()
     teensy_box = teensy.val().BoundingBox()
     sg90_box = sg90.val().BoundingBox()
@@ -1157,22 +1231,6 @@ def write_validation_report(
         D.bird_foot_local_x + D.bird_shift_x,
         D.bird_foot_local_y + D.bird_shift_y,
     )
-    support_probe_height = 0.5
-    support_radius = 3.8
-    support_coverages: list[float] = []
-    for x, y in support_points():
-        local_x = x - D.bird_shift_x
-        local_y = y - D.bird_shift_y
-        probe = (
-            cq.Workplane("XY", origin=(0, 0, 0.5))
-            .center(local_x, local_y)
-            .circle(support_radius)
-            .extrude(support_probe_height)
-        )
-        contact_volume = archived_bird_shape.intersect(probe.val()).Volume()
-        support_coverages.append(
-            contact_volume / (math.pi * support_radius**2 * support_probe_height)
-        )
     keyhole_edge_margin = BOTTOM_R - math.hypot(
         D.wall_keyhole_spacing / 2,
         D.wall_keyhole_entry_y
@@ -1211,7 +1269,14 @@ def write_validation_report(
     assert sensor_deck_gap >= D.comfortable_vertical_margin - geometry_tolerance
     assert power_bottom_gap >= D.comfortable_vertical_margin - geometry_tolerance
     assert translated_foot == (D.pivot_x, D.pivot_y) == (0.0, 0.0)
-    assert all(coverage >= 0.95 for coverage in support_coverages), support_coverages
+    # OCCT may reuse the coarse render tessellation when reporting a later
+    # bounding box; the exact thin-slice equality below is the authoritative
+    # face check.  Keep the mesh-aware bbox within 0.1 mm of nominal.
+    assert abs(top_box.zmax - D.enclosure_height) < 0.1, top_box.zmax
+    assert visible_skin_missing < 1e-6, visible_skin_missing
+    assert visible_skin_extra < 1e-6, visible_skin_extra
+    assert side_vent_wall_volume > 0, side_vent_wall_volume
+    assert side_vent_refill < 1e-7, side_vent_refill
     assert 79.99 <= bird_extents[1] <= 80.01
     assert bird_overhang > 0
     overlaps = {
@@ -1246,8 +1311,10 @@ def write_validation_report(
     assert all(volume < 1e-7 for volume in overlaps.values()), overlaps
     assert all(volume > 0 for volume in intended_contacts.values()), intended_contacts
 
-    if len(step_shape.Solids()) != 20:
-        raise AssertionError(("assembly STEP solid count", len(step_shape.Solids())))
+    if len(step_shape.Solids()) != expected_step_solids:
+        raise AssertionError(
+            ("assembly STEP solid count", len(step_shape.Solids()), expected_step_solids)
+        )
 
     lines = [
         "CANARY ENCLOSURE CONCEPT VALIDATION",
@@ -1303,7 +1370,10 @@ def write_validation_report(
             f"{usb_board_radial_extent:.2f} / {INNER_R - usb_board_radial_extent:.2f} mm "
             "(intentional wall-interface exception)"
         ),
-        f"- Top shell bounding box with bird supports: {box_text(top)}",
+        f"- Top shell bounding box: {box_text(top)}",
+        f"- Visible face top z: {top_box.zmax:.3f} mm (flat nominal z={D.enclosure_height:.3f} mm)",
+        f"- Visible-face proof slice missing/extra material: {visible_skin_missing:.6f} / {visible_skin_extra:.6f} mm³",
+        f"- Visible circular face has exactly one opening: centered Ø{D.pivot_clearance_hole:.2f} mm drive bore.",
         f"- Wall / top deck: {D.wall:.2f} / {D.deck:.2f} mm",
         f"- Bottom insert bounding box: {box_text(bottom)}",
         f"- Bottom radial clearance: {D.bottom_radial_clearance:.2f} mm/side",
@@ -1349,17 +1419,7 @@ def write_validation_report(
             f"- Command-strip guide center Y shifted inward to {D.command_strip_guide_y:.2f} mm "
             "to preserve fastener separation"
         ),
-        f"- Three bird supports: Ø7.60 × {D.bird_standoff:.2f} mm standoff",
-        (
-            "- Repositioned support centers after true-foot correction: "
-            + ", ".join(f"({x:.1f}, {y:.1f})" for x, y in support_points())
-            + " mm"
-        ),
-        (
-            "- Archived-body footprint coverage at support probes: "
-            + ", ".join(f"{100 * coverage:.1f}%" for coverage in support_coverages)
-            + " (projected digital contact only)"
-        ),
+        f"- Bird coordinate origin height: deck z + {D.body_origin_offset:.2f} mm; integral root flange retains the authored 0.20 mm deck gap.",
         (
             "- Archived bird source bounding box, unscaled: "
             f"{bird_extents[0]:.2f} × {bird_extents[1]:.2f} × {bird_extents[2]:.2f} mm"
@@ -1379,10 +1439,6 @@ def write_validation_report(
         ),
         "- Bird overhang is intentional; enclosure diameter is governed by internal packing, not the silhouette.",
         (
-            "- Hidden rear-feature recess: "
-            f"{D.hidden_recess_x:.2f} × {D.hidden_recess_y:.2f} × {D.hidden_recess_depth:.2f} mm"
-        ),
-        (
             "- Integral direct-shaft support: "
             f"Ø{D.direct_support_od:.2f} outer / Ø{D.pivot_clearance_hole:.2f} bore × "
             f"{D.direct_support_top_z - D.direct_support_bottom_z:.2f} mm axial length"
@@ -1392,8 +1448,12 @@ def write_validation_report(
             f"{D.direct_support_top_z:.2f} mm; fused into the enclosure top"
         ),
         "- No separate body coupler, drive cup, retention flange, or stem is present.",
-        "- Three pads carry the visible bird face without rubbing; the integral bore carries radial shaft load.",
-        "- Top vent slots: 4 × (2.20 × 12.00 mm)",
+        "- No raised pads, rear-face recess, or top-face vent slots are present.",
+        (
+            f"- Concealed perimeter airflow: 3 × ({D.sensor_side_vent_width:.2f} × "
+            f"{D.sensor_side_vent_height:.2f} mm) wall slots near the SEN0678 sector; "
+            f"uncut-wall intersection={side_vent_wall_volume:.3f} mm³; refill={side_vent_refill:.6f} mm³"
+        ),
         "",
         "PROVISIONAL COMPONENT / KEEPOUT ENVELOPES",
         f"- SG90 sourced body envelope: {D.sg90_x:.2f} × {D.sg90_y:.2f} × {D.sg90_z:.2f} mm",
@@ -1438,7 +1498,7 @@ def write_validation_report(
         f"- Servo-power keepout bottom / deck gaps: {power_bottom_gap:.2f} / {power_deck_gap:.2f} mm",
         "",
         "UNRESOLVED INPUTS",
-        "- SEN0678 populated height, Gravity connector/cable exit, clamp locations, and final ventilation clearance.",
+        "- SEN0678 populated height, Gravity connector/cable exit, clamp locations, and final concealed-side ventilation clearance.",
         "- Detailed SG90 mounting-tab, spline, included screw, and direct body-socket geometry beyond the sourced envelope.",
         "- Exact short micro-USB-to-USB-C adapter geometry.",
         "- Exact external servo-power connector, distribution hardware, wire gauges, and cable exits.",
@@ -1457,7 +1517,7 @@ def write_validation_report(
 
 
 def main() -> None:
-    top, pads, usb_cradle = make_top()
+    top, usb_cradle = make_top()
     bottom_fastener_cuts = make_bottom_fastener_cuts()
     keyhole_cuts = make_wall_keyhole_cuts()
     strip_guide_cuts = make_command_strip_guide_cuts()
@@ -1495,36 +1555,44 @@ def main() -> None:
     cq.exporters.export(top, str(top_stl), tolerance=0.02, angularTolerance=0.12)
     cq.exporters.export(bottom, str(bottom_stl), tolerance=0.02, angularTolerance=0.12)
 
-    bird = cq.importers.importStep(str(ROOT / "outputs" / "Canary - Assembled.step"))
-    bird = bird.translate(
-        (
-            D.bird_shift_x,
-            D.bird_shift_y,
-            D.enclosure_height + D.bird_standoff,
-        )
-    )
+    bird_offset = (0.0, 0.0, D.enclosure_height + D.body_origin_offset)
+    bird_body = cq.importers.importStep(
+        str(OUT / "foot-pivot-integral-body-drive.step")
+    ).translate(bird_offset)
+    bird_wing = cq.importers.importStep(
+        str(OUT / "foot-pivot-free-wing.step")
+    ).translate(bird_offset)
     assembly = cq.Assembly(name="Canary circular enclosure - provisional")
-    assembly.add(top, name="Top shell, gussets, supports, and USB cradle", color=cq.Color(0.78, 0.79, 0.75))
-    assembly.add(bottom, name="Bottom insert", color=cq.Color(0.36, 0.43, 0.47))
-    assembly.add(bird, name="Archived Canary reference", color=cq.Color(1.0, 0.78, 0.02))
-    assembly.add(sg90, name="SG90 sourced full envelope - placement provisional", color=cq.Color(0.10, 0.45, 0.65))
-    assembly.add(teensy, name="Teensy 4.0 sourced board - mounting provisional", color=cq.Color(0.14, 0.48, 0.31))
-    assembly.add(rails, name="Teensy edge rails - concept", color=cq.Color(0.91, 0.48, 0.13))
-    assembly.add(wire_volume, name="Dupont wire keep-out - 20 mm provisional", color=cq.Color(0.28, 0.72, 0.78, 0.30))
-    assembly.add(sensor, name="DFRobot SEN0678 carrier and populated keepout", color=cq.Color(0.68, 0.24, 0.58))
-    assembly.add(usb, name="USB adapter placeholder - flush side placement", color=cq.Color(0.42, 0.25, 0.63))
+    assembly_items = [
+        (top, "Top shell - clean face, buried support, USB cradle", cq.Color(0.72, 0.72, 0.70)),
+        (bottom, "Bottom insert", cq.Color(0.52, 0.53, 0.53)),
+        (bird_body, "Active integral bird body and short peg", cq.Color(0.62, 0.62, 0.60)),
+        (bird_wing, "Active free wing", cq.Color(0.45, 0.46, 0.46)),
+        (sg90, "SG90 sourced full envelope - placement provisional", cq.Color(0.42, 0.43, 0.44)),
+        (teensy, "Teensy 4.0 sourced board - mounting provisional", cq.Color(0.46, 0.47, 0.46)),
+        (rails, "Teensy edge rails - concept", cq.Color(0.55, 0.55, 0.53)),
+        (wire_volume, "Dupont wire keep-out - 20 mm provisional", cq.Color(0.68, 0.69, 0.69, 0.30)),
+        (sensor, "DFRobot SEN0678 carrier and populated keepout", cq.Color(0.48, 0.48, 0.49)),
+        (usb, "USB adapter placeholder - flush side placement", cq.Color(0.40, 0.41, 0.42)),
+    ]
+    for shape, name, color in assembly_items:
+        assembly.add(shape, name=name, color=color)
     assembly.add(
         power_keepout,
         name="Servo-power input, distribution, and wire-bend keepout - provisional",
-        color=cq.Color(0.80, 0.16, 0.34, 0.30),
+        color=cq.Color(0.66, 0.66, 0.65, 0.30),
     )
     assembly.add(screws, name="Bottom screw placeholders", color=cq.Color(0.32, 0.34, 0.35))
+    expected_step_solids = sum(len(shape.val().Solids()) for shape, _, _ in assembly_items)
+    expected_step_solids += len(power_keepout.val().Solids()) + len(screws.val().Solids())
     step_path = OUT / "enclosure-concept.step"
     assembly.export(str(step_path))
 
-    top_png = OUT / "enclosure-top-support-concept.png"
+    top_png = OUT / "enclosure-clean-face-concept.png"
+    section_png = OUT / "enclosure-clean-face-section.png"
     underside_png = OUT / "enclosure-underside-concept.png"
-    render_top(top, bottom, pads, direct_support, top_png)
+    render_top(top, top_png)
+    render_top_section(top, sensor, section_png)
     render_underside(
         top,
         bottom,
@@ -1564,6 +1632,7 @@ def main() -> None:
         top_stl=top_stl,
         bottom_stl=bottom_stl,
         step_path=step_path,
+        expected_step_solids=expected_step_solids,
         report_path=validation_path,
     )
 
@@ -1571,6 +1640,7 @@ def main() -> None:
     print("wrote", bottom_stl)
     print("wrote", step_path)
     print("wrote", top_png)
+    print("wrote", section_png)
     print("wrote", underside_png)
     print("wrote", OUT / "enclosure-concept-overview.png")
     print("wrote", comparison_png)

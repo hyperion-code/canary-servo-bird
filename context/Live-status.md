@@ -1,11 +1,11 @@
 # Live collaboration status
 
-Last updated: **2026-12-19 — direct SG90 body-drive checkpoint in progress**
+Last updated: **2026-12-19 — short plain peg / clean base-face checkpoint**
 
 ## Git state
 
 - Shared branch: `main`
-- Parent of this checkpoint: `6c0951ae2d2c0727c123a716de0f8c8818263328`
+- Parent of this checkpoint: `44726bc14c6e171a11f721c10b3255a50fde6506`
 - Remote: `hyperion-code/canary-servo-bird`
 - Verified concept checkpoints are integrated directly to `main`; draft pull
   requests are not part of the requested workflow.
@@ -21,7 +21,7 @@ Last updated: **2026-12-19 — direct SG90 body-drive checkpoint in progress**
   lands on that same `(0, 0)` axis. This is 0.30 mm closer to the lower body
   than the prior `(-1.0, -42.9)` checkpoint. The earlier `(-1.0, -28.5)` point
   was too high and lay inside the lower wing envelope.
-- The archived **body**, hidden integral web, pivot rod/shaft, and circular feet
+- The archived **body**, hidden integral web, pivot rod/shaft, and short hollow peg
   are one continuous printable solid geometrically coupled to the servo drive. There is no
   detachable body-to-carrier attachment.
 - Keep the **wing** separate and gravity-referenced on the rebuilt round
@@ -29,12 +29,10 @@ Last updated: **2026-12-19 — direct SG90 body-drive checkpoint in progress**
   it uses a circular Ø7 shaft in a circular Ø7.6 bore. Its retainer must leave
   axial running clearance and must not key, clamp, or transmit servo torque to
   the wing.
-- The visible perch is a Ø5 × 1 mm almost end-on circular nub along the rotation
-  axis, with two same-plane Ø7.6/Ø4.8 × 1 mm toe/claw arcs around it. A hidden
-  Ø5.0 mm stem, Ø10.5 mm hub, 5.0→6.4 mm tapered web, and Ø10.5 mm root
-  flange carry torque through the same printed solid into the lower body. A
-  horizontal bar, long stalk, full axial collars, and straight foot tabs are
-  superseded.
+- The active exterior feature is a plain, flat Ø4.6 × 3.0 mm hollow peg from
+  `z=0.6` to `z=3.6` with an open Ø3.2 mm driver bore and 0.70 mm radial wall.
+  The former 16.75 mm stem, toe arcs, decorative nub, front counterbore,
+  button, and pick notch are superseded.
 - The visible free-wing outline is uniformly 8% larger about its unchanged
   shoulder center (+16.64% face area); its shaft, boss, and bearing hardware are
   not scaled. The short foot pivot must remain outside its complete sweep.
@@ -50,26 +48,18 @@ Last updated: **2026-12-19 — direct SG90 body-drive checkpoint in progress**
   Ø4.8/Ø4.2 SG90 spline envelope.
 - The included short servo screw is preloaded through the rear spline socket,
   passes through a Ø2.2 body bore, and is tightened through a Ø3.2 front driver
-  bore into the servo output. A separate removable white button uses a
-  Ø3.35 × 0.25 mm visible face located 1.00 mm behind the surrounding yellow
-  foot/nub face, a provisional Ø3.50 mm locating counterbore, and a Ø3.30 ×
-  0.75 mm interference plug in the Ø3.20 mm driver bore. The seat leaves
-  0.75 mm nominal stem wall; a tiny edge pick notch provides removal access.
-  It closes the access without preloading the screw, and its fit/removal remain
-  coupon-dependent.
+  bore into the servo output. The driver path remains open; there is no loose
+  cap or decorative front hardware.
 
-## Elegant closer-axis / keyless-wing checkpoint
+## Short plain-peg / keyless-wing checkpoint
 
-- The foot/pivot is moving 0.30 mm closer to the lower body, from local
-  `(-1, -42.9)` to `(-1, -42.6)`. The intended geometry-derived comparison is
-  `foot-pivot-elegant-closer.png`.
+- The foot/pivot remains at local `(-1, -42.6)`, 0.30 mm closer to the lower
+  body than the prior `(-1, -42.9)` checkpoint.
 - The active free-wing outline is uniformly 8% larger about the unchanged
   shoulder center. Mid-face planar area increases 16.64%; the active pivot is
   rebuilt as an unscaled round Ø7 shaft in a circular Ø7.6 body bore.
-- The visible foot feature is a Ø5 × 1 mm end-on nub with two same-plane
-  Ø7.6/Ø4.8 × 1 mm toe arcs. A hidden Ø5.0 mm stem, Ø10.5 mm hub,
-  5.0→6.4 mm tapered web, and Ø10.5 mm root flange make the centered transition
-  slimmer and more rounded. Body, web, shaft, nub, and toes remain one
+- The visible feature is a flat Ø4.6 × 3.0 mm hollow peg with an open Ø3.2 mm
+  access bore. Body, hidden web, rear shaft, and peg remain one
   continuous printable driven solid.
 - The integral body-drive solid rotates with the servo; the free wing receives
   shoulder translation only and remains at constant absolute angle. No lug,
@@ -80,18 +70,17 @@ Last updated: **2026-12-19 — direct SG90 body-drive checkpoint in progress**
   actual round replacement and an axial section of the Ø2.9/Ø3.4 mm screw
   stack.
 - The exact 61-pose sweep from −15° through +15° reports zero drive-core,
-  complete-body, and visible-foot overlap. Minimum clearances are 0.559 mm for
-  the drive core and 0.550 mm for the visible nub/toes. The pre-union web/body
-  seam is 47.028 mm³; the fused body/pivot is one valid watertight body and the
-  STEP re-import contains 9 valid solids.
+  complete-body, and short-peg overlap. The short peg has a conservative
+  0.540 mm AABB lower bound and an exact 8.322 mm BRep minimum. The fused body/pivot
+  is one valid watertight body.
 - Actual-joint checks report zero key/pilot/bore refill, zero retainer/body and
   retainer/screw overlap, 0.550 mm retainer/body distance, shaft bottoming, and
   a flush screw-head datum. Physical thread formation and countersink fit remain
   unvalidated.
 - The direct-drive inspection sheet is
-  `outputs/concepts/direct-servo-body-button-cap.png`. It uses the actual
-  generated body, reinforced top, SG90/screw proxies, and white button in true
-  section, exploded, and bird-facing views.
+  `outputs/concepts/direct-servo-short-peg.png`, with a separate axial proof at
+  `outputs/concepts/direct-servo-short-peg-section.png`. Both use the actual
+  generated body, free wing, reinforced top, and SG90/screw proxies.
 
 ## Superseded published foot-axis checkpoint
 
@@ -124,16 +113,17 @@ mistake those files for the active geometry.
   command-strip guides—not from shrinking component or cable keepouts.
 - Minimum modeled inner-wall margins are 3.00 mm at the bosses, 3.29 mm at the
   Teensy/wire envelope, and 3.32 mm at SEN0678. With the `(-1, -42.6)` mapping,
-  the unchanged bird intentionally overhangs the disk by 30.07 mm; all three
-  repositioned support probes retain 100% projected footprint coverage.
-- The three top support pads were repositioned to follow the translated body;
-  each probe has 100% projected archived-body footprint coverage in the digital
-  check.
+  the unchanged bird intentionally overhangs the disk by 30.07 mm.
+- The visible Ø105 mm face is flat and has only the centered Ø7.6 mm drive
+  opening. The prior raised support pads, rear-face recess, and top-face slots
+  are removed. The Ø14/Ø7.6 support remains buried below the face with a
+  0.20 mm moving-flange gap.
 - Packaging retains the full 20 mm Teensy/Dupont wire keepout and adds a
   separate 20 × 14 × 10 mm servo-power keepout.
 - The DFRobot Gravity STCC4 carrier is `SEN0678`; its official PCB outline is
   32 × 22 × 1.6 mm. Populated height and connector/cable exit still need
-  measurement.
+  measurement. Three concealed 2.2 × 8 mm perimeter-wall slots now provide the
+  provisional airflow path without interrupting the visible face.
 - The removable bottom retains four enclosure fasteners, two provisional
   drywall-screw keyholes, and two 18 × 46 mm command-strip placement outlines.
 - The USB adapter geometry, exact SG90 spline/output/screw, printed
@@ -143,6 +133,9 @@ mistake those files for the active geometry.
   engagement. All checked unintended placeholder overlaps are zero. Top and
   bottom STLs are watertight single bodies, and STEP re-import is valid with 20
   solids.
+- No Bambu import or display-color assignment was made for this checkpoint.
+  The earlier color-assigned direct-servo 3MF is retained only as a historical
+  artifact outside the live output gallery.
 
 ## Electronics and firmware context
 
@@ -181,8 +174,8 @@ Before print approval, measure the real USB adapter, populated SEN0678
 height/cable exit, SG90 spline/output/included screw, and power-distribution hardware.
 Print fit/tolerance coupons for the Ø2.9 mm receiving pilot, Ø3.4 mm
 pass-through, countersink/flat-head screw, direct Ø7/Ø7.6 support clearance,
-direct spline socket, recessed Ø3.50 mm white-button seat, Ø3.30/Ø3.20 mm
-interference plug, and pick-notch removal access.
+direct spline socket, the Ø4.6/Ø3.2 mm short-peg access wall, and concealed
+sensor airflow path.
 Validate integral-web strength and print orientation, then confirm actual mass,
 balance, acceleration, current draw, stops, physical fits, wear, and fatigue on
 the assembled mechanism.

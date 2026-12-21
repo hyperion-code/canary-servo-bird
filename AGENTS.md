@@ -30,19 +30,15 @@
   `(-1, -42.6)`. This is 0.30 mm closer to the lower body than the prior
   `(-1, -42.9)` checkpoint; the regenerated model must still prove at least
   0.50 mm free-wing clearance. The archived body geometry, hidden integral web,
-  pivot rod/shaft,
-  and visible feet are one continuous printable driven solid; there is no
+  pivot rod/shaft, and short hollow peg are one continuous printable driven solid; there is no
   detachable body-to-carrier interface. Keep the wing as a separate
   free-floating shoulder part retained axially with running clearance. Never
-  carry servo torque through or clamp the wing bearing. The visible perch is an
-  almost end-on circular nub
-  running front-to-back on that same axis, with two small same-plane circular
-  toe/claw arcs wrapped concentrically around it. The active elegant pass uses
-  a Ø5.0 mm hidden stem, Ø7.6/Ø4.8 mm toe arcs, a Ø10.5 mm hidden hub, a
-  5.0→6.4 mm tapered web, and a Ø10.5 mm root flange. Keep it axially short and
-  outside the full free-wing sweep. Its front projection is circular; a
-  horizontal perch bar, long stalk, full axial collars, or straight foot tabs
-  are incorrect. The current free-wing outline is uniformly 8% larger about
+  carry servo torque through or clamp the wing bearing. The active exterior
+  feature is a plain, flat Ø4.6 × 3.0 mm hollow peg from `z=0.6` to `z=3.6`,
+  centered on the drive axis, with an open Ø3.2 mm driver bore and 0.70 mm
+  radial wall. The earlier 16.75 mm stem, toe arcs, decorative nub, front
+  counterbore, button, and pick notch are superseded and must not return. The
+  current free-wing outline is uniformly 8% larger about
   its unchanged shoulder center while its pivot hardware remains unscaled.
   Keep superseded concepts out of the live gallery and label retained artifacts
   as historical.
@@ -71,18 +67,14 @@
   Ø4.8/Ø4.2 mm SG90 spline envelope with 0.12 mm nominal profile clearance.
   Retain the body with the short screw supplied with the servo, preloaded
   through the larger rear spline socket and threaded only into the SG90 output.
-  The body uses a Ø2.2 mm screw pass-through and a long Ø3.2 mm front driver
+  The body uses a Ø2.2 mm screw pass-through and an open Ø3.2 mm front driver
   bore; neither is a receiving thread pilot.
-- Close the front driver bore with a separate removable white button that does
-  not stand proud of the bird. Its Ø3.35 × 0.25 mm visible face sits at
-  `z=17.15`, exactly 1.00 mm behind the surrounding yellow foot/nub face at
-  `z=18.15`, in a provisional Ø3.50 mm locating counterbore. Use a Ø3.3 ×
-  0.75 mm interference plug in the Ø3.2 mm driver bore, retain at least 0.75 mm
-  of stem wall around the seat, and provide the tiny edge pick notch. The
-  button visually covers the recessed screw but must not contact or preload its
-  head. Treat the seat, interference, and removal access as coupon-dependent.
-  Keep this drive and support path mechanically independent of the free-wing
-  bearing.
+- Leave the short peg's front driver bore open. Do not add a separate access
+  button, locating counterbore, interference plug, toe arc, or decorative top
+  feature. Keep this drive and support path mechanically independent of the
+  free-wing bearing. Across the current 61-pose sweep, a conservative
+  axis-aligned-box bound stays at or above 0.540 mm, the exact peg-to-wing BRep
+  distance stays at or above 8.322 mm, and complete-body overlap is zero.
 - Keep all unmeasured fit, press-fit, counterbore, fastener, board, and enclosure
   dimensions explicitly provisional until they are measured or confirmed.
 - Across the design, receiving holes intended to form or hold screw threads are
@@ -93,9 +85,11 @@
 
 ## Enclosure and electronics constraints
 
-- The bird mounts on the top half of a circular enclosure. Hide unavoidable
-  rear bird features in a recess while supporting the visible front sufficiently
-  that the bird cannot rub the base.
+- The bird mounts on a flat Ø105 mm visible enclosure face whose only opening is
+  the centered Ø7.6 mm drive/support bore. Do not restore the former raised
+  pads, rear-face recess, or top-face vents. Keep the integral Ø14 mm support
+  buried below the face, preserve the 0.20 mm moving-flange gap, and route
+  sensor airflow through three concealed 2.2 × 8 mm perimeter-wall slots.
 - The circular bottom fits into a recess in the top and uses four recessed screw
   holes.
 - Context parts are an SG90 servo, Teensy 4.0, the identified DFRobot Gravity
@@ -111,6 +105,8 @@
   Leave practical connector and bend clearance beneath the Teensy.
 - The USB-C receptacle is intended to sit flush at the enclosure side and be
   glued in place. Teensy retention is still an open design decision.
+- Do not assign colors or open a new Bambu package until Ian approves the
+  improved geometry. The previous color-assigned direct-servo 3MF is historical.
 
 ## Source integrity
 

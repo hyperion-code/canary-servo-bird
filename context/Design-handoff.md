@@ -38,27 +38,26 @@ This is a starting point for visualization, not approved CAD:
    Ø105 mm circular base and map the bird's active local foot point
    `(-1, -42.6)` onto it. This is 0.30 mm closer to the lower body than the
    prior `(-1, -42.9)` checkpoint.
-6. Use a Ø5 × 1 mm almost end-on circular nub on a Ø5.0 mm stem with two
-   same-plane Ø7.6/Ø4.8 mm toe arcs rather than a horizontal perch, long
-   stalk, full axial collars, or straight tabs. Blend it into a Ø10.5 mm hub
-   through a 5.0→6.4 mm tapered web and a Ø10.5 mm root flange. The archived
-   body geometry, hidden diagonal integral web,
-   pivot rod/shaft, and feet form one continuous printable driven solid. There
-   is no detachable body-to-carrier attachment.
+6. Use a plain, flat Ø4.6 × 3.0 mm hollow peg from `z=0.6` to `z=3.6`, with an
+   open Ø3.2 mm driver bore and 0.70 mm radial wall. The archived body geometry,
+   hidden diagonal integral web, pivot rod/shaft, and peg form one continuous
+   printable driven solid. The former long stem, toe arcs, decorative nub,
+   button, counterbore, and pick notch are superseded. There is no detachable
+   body-to-carrier attachment.
 7. Enlarge the visible free-wing profile uniformly by 8% about the unchanged
    shoulder center (+16.64% planar face area) without scaling its pivot hardware.
    Keep the short driven foot pivot outside the wing's full modeled sweep.
 8. Run the integral Ø7 mm shaft in the reinforced Ø7.6 mm enclosure-top bore so
    servo hardware is not the sole radial support. Preserve the 0.20 mm moving
-   flange/stationary-top gap and keep the visible bird from rubbing the base.
+   flange/stationary-top gap. Keep the flat Ø105 mm visible face clear except
+   for the centered bore; the Ø14 support remains buried below it.
 9. Preload the included short servo screw through the rear spline socket, then
    tighten it through the body's Ø3.2 mm front driver bore into the servo output.
-   Close the access with a removable white button whose Ø3.35 × 0.25 mm face
-   sits 1.00 mm behind the surrounding yellow foot/nub face. Locate it in a
-   provisional Ø3.50 mm counterbore and retain it with a Ø3.30 × 0.75 mm plug
-   in the Ø3.2 mm driver bore. Preserve 0.75 mm nominal seat wall and the tiny
-   edge pick notch. The button is not a screw preload surface; fit and removal
-   need a coupon.
+   Leave that access open through the short peg; do not add a separate cap,
+   locating counterbore, interference plug, or decorative top feature.
+10. Remove the former three raised face pads, rear-face recess, and top vents.
+    Route provisional SEN0678 airflow through three concealed 2.2 × 8 mm
+    perimeter-wall slots and retain the USB-C side opening.
 
 ## Open questions that must remain visible in renders
 
@@ -71,9 +70,8 @@ This is a starting point for visualization, not approved CAD:
   head, Ø3.0 mm shank, and Ø6.4→Ø3.4 × 1.5 mm printed countersink?
 - What are the actual SG90 spline form, output height, included-screw dimensions,
   and required driver diameter for the selected physical servo?
-- What direct-socket, Ø3.50 mm button-seat, Ø3.30/Ø3.20 mm interference, and
-  pick-notch allowances suit the selected material, printer, orientation, and
-  process?
+- Does the Ø4.6/Ø3.2 mm short-peg wall print reliably in the selected material,
+  orientation, and process while retaining screwdriver access?
 - Measure the identified DFRobot SEN0678 carrier's populated height,
   Gravity-connector/cable exit, mounting features, and required airflow space.
 - What are the exact dimensions of the short USB micro-to-USB-C adapter?
@@ -85,6 +83,10 @@ This is a starting point for visualization, not approved CAD:
 - What wing travel and servo neutral angle are required?
 - What print orientation and local web thickness provide adequate strength for
   the integral body/shaft transition?
+- Do the three concealed perimeter slots provide enough SEN0678 airflow without
+  admitting unacceptable dust or weakening the wall?
+- Bambu import and display-color assignment are deliberately deferred until the
+  improved geometry is approved; the earlier colored 3MF is historical.
 
 All dimensions introduced while answering these questions should be called out
 as provisional until measured or explicitly confirmed.

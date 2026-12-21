@@ -17,11 +17,12 @@ the next servo-driven revision.
   circular electronics enclosure with an integrated radial-support bore.
 - **Active revision:** rotate one continuous printable body-drive solid about
   local foot point `(-1, -42.6)` at base center. The archived body geometry,
-  hidden integral web, pivot rod/shaft, and feet are fused rather than joined by
+  hidden integral web, pivot rod/shaft, and short hollow peg are fused rather than joined by
   a detachable carrier. This places the pivot 0.30 mm closer to the lower body
-  than the prior `(-1, -42.9)` checkpoint. The elegant pass uses a Ø5 mm stem,
-  Ø7.6/Ø4.8 mm toe arcs, Ø10.5 mm hub, 5.0→6.4 mm tapered web, and Ø10.5 mm
-  root flange. The separate wing remains free on a keyless Ø7 shaft in a
+  than the prior `(-1, -42.9)` checkpoint. The active exterior feature is a
+  plain, flat Ø4.6 × 3.0 mm peg at `z=0.6..3.6` with an open Ø3.2 mm driver
+  bore and 0.70 mm radial wall. The former long stem, toe arcs, decorative nub,
+  button, counterbore, and pick notch are removed. The separate wing remains free on a keyless Ø7 shaft in a
   circular Ø7.6 bore; its visible outline is enlarged 8% without scaling that
   bearing interface.
 - **Wing retention:** a blind Ø2.9 mm receiving pilot accepts a flat-head screw
@@ -33,11 +34,18 @@ the next servo-driven revision.
   removed. The integral Ø7 shaft runs in the reinforced Ø7.6 enclosure-top
   bore and fits directly over a provisional 20-tooth Ø4.8/Ø4.2 SG90 spline.
   The included short servo screw is preloaded through the rear socket and
-  reached through a Ø3.2 front driver bore. A removable white Ø3.35 × 0.25 mm
-  face sits 1.00 mm behind the surrounding yellow foot/nub face in a
-  provisional Ø3.50 mm locating counterbore; its Ø3.3 × 0.75 mm interference
-  plug closes the bore without preloading the screw. A tiny edge pick notch
-  provides removal access. All fits remain measurement- and coupon-dependent.
+  reached through the open Ø3.2 front driver bore. Across 61 modeled poses, the
+  conservative peg/wing bound is 0.540 mm, the exact BRep distance is at least
+  8.322 mm, and complete-body overlap is zero. All fits remain measurement-
+  and coupon-dependent.
+- **Clean base face:** the flat Ø105 mm visible face has only its centered
+  Ø7.6 mm drive opening. The Ø14 support is buried below the face, the moving
+  root flange keeps a 0.20 mm gap, and three concealed 2.2 × 8 mm perimeter
+  slots replace the former top-face sensor vents. The USB opening remains on
+  the enclosure side.
+- **Bambu packaging:** no Bambu import or color assignment was made for this
+  geometry checkpoint. The prior color-assigned direct-servo package is retained
+  only as a historical artifact.
 - **Clearance rule:** the short foot pivot must remain outside the larger
   free-wing envelope throughout the provisional ±15° body sweep.
 - **Visualization rule:** every 3D-model change must include a geometry-derived

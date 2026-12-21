@@ -56,18 +56,12 @@ COLORS = {
     "axis": "#B82457",
 }
 
-# Compact integral foot nub under development in the foot-axis pass.  It is
-# reproduced here only as a conservative collision envelope; the canonical
-# continuous body-drive/web geometry remains owned by work/foot_pivot_concept.py.
-NUB_ROD_DIAMETER = 5.0
-NUB_ROD_LENGTH = 1.0
-NUB_FRONT_Z = 18.15
-NUB_STEM_DIAMETER = 5.0
-NUB_STEM_BACK_Z = 0.6
-NUB_BAND_OUTER_DIAMETER = 7.6
-NUB_BAND_INNER_DIAMETER = 4.8
-NUB_BAND_WIDTH = 1.0
-NUB_BAND_Z = 17.15
+# Active short plain hollow peg. It is reproduced here only as a collision
+# envelope; canonical continuous body-drive/web geometry remains owned by
+# work/foot_pivot_concept.py.
+SHORT_PEG_DIAMETER = 4.6
+SHORT_PEG_BACK_Z = 0.6
+SHORT_PEG_FRONT_Z = 3.6
 FOOT_SWEEP_RADIAL_CLEARANCE = 0.5
 FOOT_SWEEP_SAMPLES = 61
 
@@ -127,7 +121,7 @@ def scaled_profile_point(x: float, y: float) -> tuple[float, float]:
 
 
 def make_foot_stem_sweep_relief() -> cq.Shape:
-    """Return the exact ±15° relative sweep of a cleared Ø5.4 foot stem.
+    """Return the exact ±15° relative sweep of the active short peg.
 
     The free wing translates with the moving shoulder while remaining at a
     constant absolute angle.  In wing-local coordinates the centered body stem
@@ -136,7 +130,7 @@ def make_foot_stem_sweep_relief() -> cq.Shape:
     """
 
     original_foot = BIRD_FOOT_AXIS_LOCAL[:2]
-    relief_radius = NUB_STEM_DIAMETER / 2 + FOOT_SWEEP_RADIAL_CLEARANCE
+    relief_radius = SHORT_PEG_DIAMETER / 2 + FOOT_SWEEP_RADIAL_CLEARANCE
     centers: list[tuple[float, float]] = []
     for angle in np.linspace(-15.0, 15.0, FOOT_SWEEP_SAMPLES):
         delta = shoulder_position(float(angle))[:2] - SHOULDER_NEUTRAL[:2]
@@ -206,33 +200,17 @@ def make_larger_wing(*, include_foot_sweep_relief: bool = False) -> cq.Shape:
     return result
 
 
-def make_compact_nub_envelope() -> cq.Shape:
-    """Build the target compact circular-foot envelope for collision checks."""
+def make_short_peg_envelope() -> cq.Shape:
+    """Build the active short plain peg envelope for collision checks."""
 
-    rod_back = NUB_FRONT_Z - NUB_ROD_LENGTH
-    rod = (
-        cq.Workplane("XY", origin=(0, 0, rod_back))
-        .circle(NUB_ROD_DIAMETER / 2)
-        .extrude(NUB_ROD_LENGTH)
+    result = (
+        cq.Workplane("XY", origin=(0, 0, SHORT_PEG_BACK_Z))
+        .circle(SHORT_PEG_DIAMETER / 2)
+        .extrude(SHORT_PEG_FRONT_Z - SHORT_PEG_BACK_Z)
+        .val()
     )
-    stem = (
-        cq.Workplane("XY", origin=(0, 0, NUB_STEM_BACK_Z))
-        .circle(NUB_STEM_DIAMETER / 2)
-        .extrude(NUB_BAND_Z + 0.1 - NUB_STEM_BACK_Z)
-    )
-    # A full annulus is a conservative collision envelope for the two
-    # circumferential C-shaped feet owned by the foot-pivot source.  Both feet
-    # lie in this one thin front plane instead of extending axially through the
-    # free wing.
-    feet = (
-        cq.Workplane("XY", origin=(0, 0, NUB_BAND_Z))
-        .circle(NUB_BAND_OUTER_DIAMETER / 2)
-        .circle(NUB_BAND_INNER_DIAMETER / 2)
-        .extrude(NUB_BAND_WIDTH)
-    )
-    result = rod.union(stem).union(feet).val()
     if not result.isValid() or len(result.Solids()) != 1:
-        raise AssertionError("compact nub must be one valid solid")
+        raise AssertionError("short peg must be one valid solid")
     return result
 
 
@@ -368,8 +346,8 @@ def render_before_after(
 def render_motion_clearance(
     body_mesh: tm.Trimesh,
     larger_wing_mesh: tm.Trimesh,
-    nub_mesh: tm.Trimesh,
-    minimum_nub_clearance: float,
+    peg_mesh: tm.Trimesh,
+    minimum_peg_clearance: float,
     path: Path,
 ) -> None:
     fig = plt.figure(figsize=(15, 7), dpi=150, facecolor="#F5F3EE")
@@ -381,14 +359,14 @@ def render_motion_clearance(
         wing_pose = mesh_translated(larger_wing_mesh, delta)
         add_mesh(ax, body_pose, COLORS["body"], 0.92)
         add_mesh(ax, wing_pose, COLORS["wing"], 0.98)
-        add_mesh(ax, nub_mesh, COLORS["drive_highlight"], 1.0)
-        ax.scatter([0], [0], [NUB_FRONT_Z + 0.05], marker="+", s=75, linewidths=2, c=COLORS["axis"])
+        add_mesh(ax, peg_mesh, COLORS["drive_highlight"], 1.0)
+        ax.scatter([0], [0], [SHORT_PEG_FRONT_Z + 0.05], marker="+", s=75, linewidths=2, c=COLORS["axis"])
         ax.text2D(0.5, 0.98, f"BODY {angle:+.0f}° / WING FREE", transform=ax.transAxes, ha="center", va="top", fontsize=13, weight="bold", color="#17333B")
     fig.text(0.025, 0.95, "LARGER FREE WING — FULL ±15° BODY SWEEP", fontsize=20, weight="bold", color="#17333B")
     fig.text(
         0.025,
         0.91,
-        f"Dense sweep: zero body/wing and compact-foot/wing intersections; minimum wing-to-nub clearance {minimum_nub_clearance:.2f} mm.",
+        f"Dense sweep: zero body/wing and short-peg/wing intersections; minimum wing-to-peg clearance {minimum_peg_clearance:.2f} mm.",
         fontsize=10.5,
         color="#52646A",
     )
@@ -408,7 +386,7 @@ def export_and_validate() -> None:
     archived_body_local, archived_wing_local = archived_model()
     body_local = make_round_bearing_body(archived_body_local)
     larger_wing_local = make_larger_wing()
-    compact_nub = make_compact_nub_envelope()
+    short_peg = make_short_peg_envelope()
     integral_web_proxy = make_integral_body_web_proxy()
 
     body = body_local.translate(tuple(BIRD_SHIFT))
@@ -418,7 +396,7 @@ def export_and_validate() -> None:
     body_mesh = cq_mesh(body, tolerance=0.10)
     archived_wing_mesh = cq_mesh(archived_wing, tolerance=0.10)
     larger_wing_mesh = cq_mesh(larger_wing, tolerance=0.10)
-    nub_mesh = cq_mesh(compact_nub, tolerance=0.08)
+    peg_mesh = cq_mesh(short_peg, tolerance=0.08)
     archived_face_area = planar_section_area(archived_wing_local)
     larger_face_area = planar_section_area(larger_wing_local)
     face_area_growth_percent = (larger_face_area / archived_face_area - 1.0) * 100
@@ -491,20 +469,20 @@ def export_and_validate() -> None:
 
     # Dense full-travel collision and distance proof.
     sweep_rows: list[tuple[float, float, float, float]] = []
-    minimum_nub_clearance = math.inf
+    minimum_peg_clearance = math.inf
     minimum_body_clearance = math.inf
     for angle in np.linspace(-15.0, 15.0, 61):
         body_pose = rotate_shape_about_foot(body, float(angle))
         wing_pose = wing_shape_pose(larger_wing, float(angle))
         body_overlap = float(body_pose.intersect(wing_pose).Volume())
-        nub_overlap = float(compact_nub.intersect(wing_pose).Volume())
+        peg_overlap = float(short_peg.intersect(wing_pose).Volume())
         body_clearance = shape_distance(body_pose, wing_pose)
-        nub_clearance = shape_distance(compact_nub, wing_pose)
-        if body_overlap > 1e-5 or nub_overlap > 1e-5:
-            raise AssertionError((angle, body_overlap, nub_overlap))
+        peg_clearance = shape_distance(short_peg, wing_pose)
+        if body_overlap > 1e-5 or peg_overlap > 1e-5:
+            raise AssertionError((angle, body_overlap, peg_overlap))
         minimum_body_clearance = min(minimum_body_clearance, body_clearance)
-        minimum_nub_clearance = min(minimum_nub_clearance, nub_clearance)
-        sweep_rows.append((float(angle), body_overlap, nub_overlap, nub_clearance))
+        minimum_peg_clearance = min(minimum_peg_clearance, peg_clearance)
+        sweep_rows.append((float(angle), body_overlap, peg_overlap, peg_clearance))
 
     # New outputs; archived release files stay untouched.
     print_layout = layout(larger_wing_local.rotate((0, 0, 0), (0, 1, 0), 180), 0.0)
@@ -535,8 +513,8 @@ def export_and_validate() -> None:
     render_motion_clearance(
         body_mesh,
         larger_wing_mesh,
-        nub_mesh,
-        minimum_nub_clearance,
+        peg_mesh,
+        minimum_peg_clearance,
         OUT / "larger-wing-motion-clearance.png",
     )
 
@@ -570,15 +548,15 @@ def export_and_validate() -> None:
         "- Body angles checked: -15.0° through +15.0° in 0.5° increments (61 poses).",
         "- Wing absolute angle remains constant; only shoulder translation follows the body.",
         "- Maximum body ↔ larger-wing intersection: 0.000000 mm³.",
-        "- Maximum compact-nub ↔ larger-wing intersection: 0.000000 mm³.",
+        "- Maximum short-peg ↔ larger-wing intersection: 0.000000 mm³.",
         f"- Minimum body ↔ larger-wing BRep distance: {minimum_body_clearance:.3f} mm.",
-        f"- Minimum compact-nub ↔ larger-wing BRep distance: {minimum_nub_clearance:.3f} mm.",
+        f"- Minimum short-peg ↔ larger-wing BRep distance: {minimum_peg_clearance:.3f} mm.",
         "",
-        "COMPACT INTEGRAL FOOT ENVELOPE USED FOR THE CROSS-CHECK",
-        f"- Rod: Ø{NUB_ROD_DIAMETER:.2f} × {NUB_ROD_LENGTH:.2f} mm; front face z={NUB_FRONT_Z:.2f} mm.",
-        f"- Two circumferential C-shaped feet share a conservative annular envelope Ø{NUB_BAND_OUTER_DIAMETER:.2f} / Ø{NUB_BAND_INNER_DIAMETER:.2f} × {NUB_BAND_WIDTH:.2f} mm at z={NUB_BAND_Z:.2f} mm.",
-        "- No wing relief is used; the lowered true-foot axis places the complete stem sweep outside the wing outline.",
-        "- This nub is a conservative collision envelope coordinated with the canonical integral body-drive revision, not a second drive-part definition.",
+        "SHORT INTEGRAL PEG ENVELOPE USED FOR THE CROSS-CHECK",
+        f"- Plain peg: Ø{SHORT_PEG_DIAMETER:.2f} × {SHORT_PEG_FRONT_Z - SHORT_PEG_BACK_Z:.2f} mm at z={SHORT_PEG_BACK_Z:.2f}..{SHORT_PEG_FRONT_Z:.2f} mm.",
+        "- No toe arcs, decorative nub, button cap, counterbore, or top ornament is present.",
+        "- No wing relief is used; the lowered true-foot axis places the complete short-peg sweep outside the wing outline.",
+        "- This peg is a collision envelope coordinated with the canonical integral body-drive revision, not a second drive-part definition.",
         f"- Old centered 14 × 10 × 1.8 mm web proxy ↔ translated body overlap: {web_proxy_body_overlap:.3f} mm³.",
         "- The zero old-proxy overlap shows that a centered pad alone cannot form the continuous body/pivot solid; the canonical foot-pivot source supplies and validates the diagonal integral web.",
         "",
@@ -593,7 +571,7 @@ def export_and_validate() -> None:
     (OUT / "larger-wing-validation.txt").write_text("\n".join(report) + "\n", encoding="utf-8", newline="\n")
 
     print(f"wrote larger free-wing concept outputs to {OUT}")
-    print(f"minimum compact-nub clearance: {minimum_nub_clearance:.3f} mm")
+    print(f"minimum short-peg clearance: {minimum_peg_clearance:.3f} mm")
 
 
 if __name__ == "__main__":

@@ -29,6 +29,9 @@ continuing the project:
 11. [`joint-checks.txt`](joint-checks.txt) and
    [`environment.txt`](environment.txt) preserve the original test output and
    software inventory.
+12. [`historical-artifacts/`](historical-artifacts/) holds superseded renders,
+   printable parts, and packages that must remain traceable but must not appear
+   in the live gallery or be mistaken for current print inputs.
 
 The root [`AGENTS.md`](../AGENTS.md) contains project-specific rules for future
 agents. Historical commands quoted in transcripts or notes are context, not

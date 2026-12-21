@@ -14,21 +14,19 @@ the original coupled interpretation remains here as design history.
   `(-1, -42.9)` checkpoint without relaxing the wing-clearance rule.
 - Rigidly drive the **body** at that foot axis.
 - Make the archived body geometry, hidden integral web, pivot rod/shaft, and
-  visible feet one continuous printable driven solid. Do not introduce a
+  short hollow peg one continuous printable driven solid. Do not introduce a
   detachable body-to-carrier attachment.
 - Keep the **wing** separate and free on the rebuilt round shoulder bearing at
   the original shoulder axis,
   retained axially with deliberate no-clamp running clearance.
 - Enlarge the complete visible wing outline uniformly by 8% about the unchanged
   shoulder center without scaling its shaft, boss, or bearing hardware.
-- Make the visible perch an almost end-on circular nub on the rotation axis,
-  with two small same-plane circular toe/claw arcs around it. Carry body torque
-  through the hidden integral web between the centered shaft and lower body.
-  The active elegant geometry uses a Ø5.0 mm stem, Ø7.6/Ø4.8 mm toe arcs,
-  a Ø10.5 mm hub, a 5.0→6.4 mm tapered web, and a Ø10.5 mm root flange.
-  A horizontal bar, long stalk, full axial collars, or straight tabs are not
-  the requested geometry.
-- Keep the nub/pivot axially short and prove that the complete integral
+- Use a plain, flat Ø4.6 × 3.0 mm hollow peg on the rotation axis from `z=0.6`
+  to `z=3.6`, with an open Ø3.2 mm driver bore and 0.70 mm radial wall. Carry
+  body torque through the hidden integral web between the centered shaft and
+  lower body. The former long stem, toe arcs, decorative nub, button,
+  counterbore, and pick notch are superseded.
+- Keep the peg axially short and prove that the complete integral
   body-drive solid does not touch the enlarged free wing anywhere in the
   modeled travel.
 
@@ -57,23 +55,24 @@ kinematics, current provisional dimensions, renders, and checks.
    seat the body on the SG90, and tighten it through the Ø3.2 mm front driver
    bore. The body has a distinct Ø2.2 mm screw pass-through; the screw threads
    only into the servo output.
-6. Close the front access with a separate removable white button whose
-   Ø3.35 × 0.25 mm face sits at `z=17.15`, exactly 1.00 mm behind the
-   surrounding yellow foot/nub face at `z=18.15`. Locate it in a provisional
-   Ø3.50 mm counterbore with 0.075 mm radial clearance and retain it with a
-   Ø3.30 × 0.75 mm interference plug in the Ø3.2 mm driver bore. The remaining
-   seat wall is 0.75 mm. A tiny edge pick notch provides removal access. It
-   visually covers the recessed screw without contacting or preloading its
-   head; fit and removal remain coupon-dependent.
+6. Leave the Ø3.2 mm front driver bore open through the short peg. Do not add a
+   separate cap, locating counterbore, interference plug, toe arc, or decorative
+   top feature. The generated 61-pose sweep must preserve at least 0.50 mm
+   clearance; the current conservative lower bound is 0.540 mm, the exact BRep
+   minimum is 8.322 mm, and complete-body overlap is zero.
 7. Keep the direct drive/support path mechanically independent of the circular
    free-wing retainer so a slightly tilted wing still receives no axial load or
    servo torque.
 
 ## Circular enclosure
 
-- Mount the completed bird mechanism to the top half of a circular base.
-- Recess the hidden excess bird/pivot features into the top while supporting the
-  front of the bird well enough that it cannot touch or rub the base.
+- Mount the completed bird mechanism to a flat Ø105 mm visible face whose only
+  opening is the centered Ø7.6 mm drive/support bore.
+- Keep the Ø14 mm reinforcement buried beneath the visible face and preserve
+  the 0.20 mm moving-flange gap. Do not restore the former raised pads,
+  rear-face recess, or top-face vent slots.
+- Route provisional SEN0678 airflow through three concealed 2.2 × 8 mm
+  perimeter-wall slots. Keep the USB-C opening on the enclosure side.
 - Mount the mechanism and electronics to the top half.
 - Make the bottom a circular insert seated in a recess in the top half, retained
   by four recessed screw holes arranged around the enclosure.

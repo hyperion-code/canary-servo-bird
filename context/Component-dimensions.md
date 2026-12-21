@@ -29,6 +29,10 @@ The current Ø105 × 40 mm enclosure pass uses the official **32 × 22 × 1.6 mm
 PCB outline plus a visibly provisional populated-height keepout. The actual
 populated height, Gravity connector/cable exit, and clamp geometry still require
 measurement before the carrier or ventilation layout can be finalized.
+The current geometry removes the four top-face vent slots and instead uses
+three provisional **2.2 × 8 mm concealed perimeter-wall slots** near the
+sensor sector so the flat visible face remains unbroken. Their effectiveness
+and clearance still require physical airflow and hardware testing.
 
 **Concept rule:** expose the sensing and thermal-isolation region to airflow,
 provide a removable carrier strategy, and leave a cable-bend volume. Do not
@@ -57,14 +61,12 @@ The active direct-drive visualization uses an explicitly provisional 20-tooth
 Ø4.8/Ø4.2 mm spline envelope and 0.12 mm nominal profile clearance. Its
 included-screw proxy is Ø4.0 mm at the head and Ø2.0 mm at the shank. The
 integral body uses a Ø2.2 mm screw pass-through and Ø3.2 mm front driver bore.
-A separate white button has a Ø3.35 × 0.25 mm visible face at `z=17.15`,
-1.00 mm behind the surrounding yellow face at `z=18.15`. It seats in a
-provisional Ø3.50 mm locating counterbore with 0.075 mm radial clearance and
-uses a Ø3.30 × 0.75 mm interference plug in the driver bore. The seat leaves
-0.75 mm of nominal stem wall and the face has a tiny edge pick notch.
-These are concept values, not TowerPro-sourced dimensions. Measure the exact
-servo output, screw, driver, printed seat, interference, and pick access before
-producing the direct socket or button.
+The active exterior feature is a plain, flat Ø4.6 × 3.0 mm hollow peg from
+`z=0.6` to `z=3.6`. Its Ø3.2 mm driver bore remains open, leaving a 0.70 mm
+radial printed wall. The former long stem, toe arcs, decorative nub, button,
+counterbore, interference plug, and pick notch are absent. These are concept
+values, not TowerPro-sourced dimensions. Measure the exact servo output, screw,
+driver, socket, and printed access wall before production.
 
 ## Teensy 4.0 and header-wire clearance
 

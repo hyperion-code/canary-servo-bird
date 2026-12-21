@@ -25,15 +25,15 @@ DENSE BODY-DRIVE / FREE-WING SWEEP
 - Body angles checked: -15.0° through +15.0° in 0.5° increments (61 poses).
 - Wing absolute angle remains constant; only shoulder translation follows the body.
 - Maximum body ↔ larger-wing intersection: 0.000000 mm³.
-- Maximum compact-nub ↔ larger-wing intersection: 0.000000 mm³.
+- Maximum short-peg ↔ larger-wing intersection: 0.000000 mm³.
 - Minimum body ↔ larger-wing BRep distance: 0.162 mm.
-- Minimum compact-nub ↔ larger-wing BRep distance: 0.559 mm.
+- Minimum short-peg ↔ larger-wing BRep distance: 8.322 mm.
 
-COMPACT INTEGRAL FOOT ENVELOPE USED FOR THE CROSS-CHECK
-- Rod: Ø5.00 × 1.00 mm; front face z=18.15 mm.
-- Two circumferential C-shaped feet share a conservative annular envelope Ø7.60 / Ø4.80 × 1.00 mm at z=17.15 mm.
-- No wing relief is used; the lowered true-foot axis places the complete stem sweep outside the wing outline.
-- This nub is a conservative collision envelope coordinated with the canonical integral body-drive revision, not a second drive-part definition.
+SHORT INTEGRAL PEG ENVELOPE USED FOR THE CROSS-CHECK
+- Plain peg: Ø4.60 × 3.00 mm at z=0.60..3.60 mm.
+- No toe arcs, decorative nub, button cap, counterbore, or top ornament is present.
+- No wing relief is used; the lowered true-foot axis places the complete short-peg sweep outside the wing outline.
+- This peg is a collision envelope coordinated with the canonical integral body-drive revision, not a second drive-part definition.
 - Old centered 14 × 10 × 1.8 mm web proxy ↔ translated body overlap: 0.000 mm³.
 - The zero old-proxy overlap shows that a centered pad alone cannot form the continuous body/pivot solid; the canonical foot-pivot source supplies and validates the diagonal integral web.
 

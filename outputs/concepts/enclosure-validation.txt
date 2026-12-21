@@ -6,7 +6,7 @@ Generator: work/enclosure_concept.py
 
 SOLID / EXPORT CHECKS
 - Top CadQuery shape: valid=True, solids=1
-- Top STL: watertight=True, volume=True, bodies=1, euler=-10
+- Top STL: watertight=True, volume=True, bodies=1, euler=-14
 - Bottom CadQuery shape: valid=True, solids=1
 - Bottom STL: watertight=True, volume=True, bodies=1, euler=-10
 - Assembly STEP re-import: valid=True, solids=20
@@ -55,7 +55,10 @@ PROVISIONAL ENCLOSURE / INTERFACE DIMENSIONS
 - SG90 full-width ear envelope radial extent / inner-wall margin: 22.49 / 26.71 mm
 - four enclosure bosses radial extent / inner-wall margin: 46.20 / 3.00 mm
 - Flush USB-adapter board radial extent / inner-wall margin: 50.25 / -1.05 mm (intentional wall-interface exception)
-- Top shell bounding box with bird supports: 105.06 × 105.07 × 41.24 mm
+- Top shell bounding box: 105.06 × 105.07 × 40.08 mm
+- Visible face top z: 40.041 mm (flat nominal z=40.000 mm)
+- Visible-face proof slice missing/extra material: 0.000000 / 0.000000 mm³
+- Visible circular face has exactly one opening: centered Ø7.60 mm drive bore.
 - Wall / top deck: 3.30 / 3.00 mm
 - Bottom insert bounding box: 97.92 × 97.93 × 2.24 mm
 - Bottom radial clearance: 0.25 mm/side
@@ -77,20 +80,17 @@ PROVISIONAL ENCLOSURE / INTERFACE DIMENSIONS
 - Repacked provisional boss OD: Ø7.40 mm around Ø2.80 mm pilot
 - Repacked Teensy/wire-envelope center: (-24.16, 16.92) mm
 - Command-strip guide center Y shifted inward to -12.00 mm to preserve fastener separation
-- Three bird supports: Ø7.60 × 1.20 mm standoff
-- Repositioned support centers after true-foot correction: (5.0, 14.7), (-8.0, 26.7), (8.0, 26.7) mm
-- Archived-body footprint coverage at support probes: 100.0%, 100.0%, 100.0% (projected digital contact only)
+- Bird coordinate origin height: deck z + 1.20 mm; integral root flange retains the authored 0.20 mm deck gap.
 - Archived bird source bounding box, unscaled: 52.05 × 80.00 × 16.60 mm
 - Bird XY translation only: (1.00, 42.60) mm; archived true foot (-1.00, -42.60) → base center (0.00, 0.00)
 - Bird footprint radial extent / overhang beyond Ø105 base: 82.57 / 30.07 mm
 - True-foot correction increases modeled radial extent versus the superseded (-1.00, -28.50) mapping by 14.09 mm
 - Bird overhang is intentional; enclosure diameter is governed by internal packing, not the silhouette.
-- Hidden rear-feature recess: 36.00 × 24.00 × 1.80 mm
 - Integral direct-shaft support: Ø14.00 outer / Ø7.60 bore × 3.70 mm axial length
 - Direct-support z extent: 34.50 to 38.20 mm; fused into the enclosure top
 - No separate body coupler, drive cup, retention flange, or stem is present.
-- Three pads carry the visible bird face without rubbing; the integral bore carries radial shaft load.
-- Top vent slots: 4 × (2.20 × 12.00 mm)
+- No raised pads, rear-face recess, or top-face vent slots are present.
+- Concealed perimeter airflow: 3 × (2.20 × 8.00 mm) wall slots near the SEN0678 sector; uncut-wall intersection=174.776 mm³; refill=0.000000 mm³
 
 PROVISIONAL COMPONENT / KEEPOUT ENVELOPES
 - SG90 sourced body envelope: 22.70 × 12.20 × 27.00 mm
@@ -118,7 +118,7 @@ PROVISIONAL COMPONENT / KEEPOUT ENVELOPES
 - Servo-power keepout bottom / deck gaps: 2.00 / 22.80 mm
 
 UNRESOLVED INPUTS
-- SEN0678 populated height, Gravity connector/cable exit, clamp locations, and final ventilation clearance.
+- SEN0678 populated height, Gravity connector/cable exit, clamp locations, and final concealed-side ventilation clearance.
 - Detailed SG90 mounting-tab, spline, included screw, and direct body-socket geometry beyond the sourced envelope.
 - Exact short micro-USB-to-USB-C adapter geometry.
 - Exact external servo-power connector, distribution hardware, wire gauges, and cable exits.

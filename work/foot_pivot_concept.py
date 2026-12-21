@@ -1,13 +1,13 @@
-"""Build and render a provisional Canary integral body/foot-pivot concept.
+"""Build and render the provisional Canary direct-servo bird concept.
 
-The archived bird body is fused with the short coaxial pivot rod, hidden drive
-web, circular nub, and two same-plane toe arcs as one continuous printable
-driven solid.  The wing remains a separate free shoulder part.  The enclosure
-top supplies the stationary radial support while the integral body shaft fits
-directly over the SG90 output spline and is retained by the included short
-servo screw.  A removable white front button closes the screwdriver-access
-bore.  All new fit, stop, fastener, and load dimensions are visualization
-assumptions pending hardware measurement and a physical print test.
+The archived bird body, hidden drive web, and short plain hollow drive peg are
+one continuous printable driven solid.  The wing remains a separate free
+shoulder part.  The enclosure top supplies the stationary radial support while
+the integral body shaft fits directly over the SG90 output spline and is
+retained by the included short servo screw.  The former long front stem, toe
+arcs, decorative nub, and separate button cap are intentionally absent.  All
+new fit, stop, fastener, and load dimensions remain provisional pending
+hardware measurement and a physical print test.
 """
 
 from __future__ import annotations
@@ -72,13 +72,9 @@ class Dims:
     # User-directed fastener convention for the unchanged free-wing retainer.
     screw_clearance_diameter: float = 3.4
 
-    # Provisional coaxial foot-stick presentation.  The stick runs front/back
-    # along the rotation axis and therefore appears circular in the front view.
-    # Latest user correction: the visible perch is one ultra-thin front-plane
-    # circle, not a projecting stick.  The nub sits entirely in front of the
-    # active wing's front with at least 0.5 mm axial running clearance.  Its
-    # 1.0 mm thickness, rather than its absolute z position, controls the short
-    # end-on appearance.
+    # Superseded toe/nub dimensions are retained below only for historical
+    # render helpers that are no longer called by main().  The active geometry
+    # is the short plain hollow peg defined by short_peg_*.
     foot_stick_axial_length: float = 1.0
     foot_stick_diameter: float = 5.0
     foot_stick_front_z: float = 18.15
@@ -86,6 +82,9 @@ class Dims:
     foot_stem_back_z: float = 0.6
     foot_stem_front_setback: float = 0.8
     minimum_free_wing_clearance: float = 0.5
+    short_peg_diameter: float = 4.6
+    short_peg_back_z: float = 0.6
+    short_peg_front_z: float = 3.6
     foot_collar_outer_diameter: float = 7.6
     foot_collar_inner_diameter: float = 4.8
     foot_collar_axial_width: float = 1.0
@@ -132,8 +131,8 @@ class Dims:
     direct_servo_screw_back_z: float = -7.15
     direct_support_bore_length: float = 4.00
 
-    # Separate removable front button.  It sits inside the screwdriver-access
-    # bore rather than standing proud of the circular foot/body face.
+    # Superseded button dimensions are retained only for historical render
+    # helpers; the active short peg is intentionally open at the front.
     button_cap_face_diameter: float = 3.35
     button_cap_face_thickness: float = 0.25
     button_cap_face_recess: float = 1.00
@@ -289,7 +288,7 @@ def annular_sector(
 
 
 def make_direct_drive_cuts() -> cq.Workplane:
-    """Socket, screw pass-through, and front screwdriver-access bore."""
+    """Socket, screw pass-through, and open screwdriver-access bore."""
 
     socket = spline_prism(
         D.direct_spline_major_diameter + 2 * D.direct_spline_socket_clearance,
@@ -306,19 +305,9 @@ def make_direct_drive_cuts() -> cq.Workplane:
     access = (
         at_axis(D.direct_screw_seat_z)
         .circle(D.direct_screw_access_diameter / 2)
-        .extrude(D.foot_stick_front_z - D.direct_screw_seat_z + 0.20)
+        .extrude(D.short_peg_front_z - D.direct_screw_seat_z + 0.20)
     )
-    button_seat_back = (
-        D.foot_stick_front_z
-        - D.button_cap_face_recess
-        - D.button_cap_face_thickness
-    )
-    button_seat = (
-        at_axis(button_seat_back)
-        .circle(D.button_cap_counterbore_diameter / 2)
-        .extrude(D.foot_stick_front_z - button_seat_back + 0.20)
-    )
-    return socket.union(screw_pass).union(access).union(button_seat)
+    return socket.union(screw_pass).union(access)
 
 
 def make_integral_drive_core() -> cq.Workplane:
@@ -388,52 +377,13 @@ def make_integral_drive_core() -> cq.Workplane:
     )
     integral_web = bridge_bar.union(axis_end).union(body_end)
 
-    # A hidden round stem carries the body load directly back to the hub while
-    # keeping every foot feature concentric with the drive axis.  It overlaps
-    # both toe arcs radially, making one rigid core before it is fused into the
-    # archived body as the final printable body/pivot solid.
-    stem = (
-        at_axis(D.foot_stem_back_z)
-        .circle(D.foot_stem_diameter / 2)
-        .extrude(
-            D.foot_stick_front_z
-            - D.foot_stem_back_z
-            - D.foot_stem_front_setback
-        )
-    )
-
-    # Two upper-left / upper-right annular-sector toes share the same ultra-thin
-    # front plane as the circular nub.  They read as two little feet hugging a
-    # rod rather than as full rings stacked along the rotation axis.
-    right_foot = annular_sector(
-        D.foot_collar_outer_diameter,
-        D.foot_collar_inner_diameter,
-        D.right_toe_start_degrees,
-        D.right_toe_end_degrees,
-        D.foot_toe_back_z,
-        D.foot_collar_axial_width,
-    )
-    left_foot = annular_sector(
-        D.foot_collar_outer_diameter,
-        D.foot_collar_inner_diameter,
-        D.left_toe_start_degrees,
-        D.left_toe_end_degrees,
-        D.foot_toe_back_z,
-        D.foot_collar_axial_width,
-    )
-    feet = right_foot.union(left_foot)
-
-    # This ultra-thin front nub is coaxial with the Z rotation axis.  Its axial
-    # length is far smaller than its diameter, so it reads as a circle rather
-    # than a perch or stalk in the bird-facing view.
-    foot_stick_back = D.foot_stick_front_z - D.foot_stick_axial_length
-    foot_stick = (
-        at_axis(foot_stick_back)
-        .circle(D.foot_stick_diameter / 2)
-        .extrude(D.foot_stick_axial_length)
-        .faces(">Z")
-        .edges()
-        .chamfer(0.35)
+    # A short, plain hollow peg replaces the former 16.75 mm stem, toe arcs,
+    # decorative front nub, and button seat.  The axial driver bore remains
+    # open, so the supplied SG90 screw is serviceable without a loose cap.
+    short_peg = (
+        at_axis(D.short_peg_back_z)
+        .circle(D.short_peg_diameter / 2)
+        .extrude(D.short_peg_front_z - D.short_peg_back_z)
     )
 
     drive_core = (
@@ -441,53 +391,25 @@ def make_integral_drive_core() -> cq.Workplane:
         .union(flange)
         .union(hub)
         .union(integral_web)
-        .union(stem)
-        .union(feet)
-        .union(foot_stick)
+        .union(short_peg)
     )
     return drive_core.cut(make_direct_drive_cuts())
 
 
 def make_visible_foot_feature_components() -> dict[str, cq.Workplane]:
-    """Return the exact compact rod/feet roles used for clearance and close-up views."""
+    """Return the active short plain peg used for inspection and clearance."""
 
-    rod_back = D.foot_stick_front_z - D.foot_stick_axial_length
-    rod = (
-        at_axis(rod_back)
-        .circle(D.foot_stick_diameter / 2)
-        .extrude(D.foot_stick_axial_length)
-        .faces(">Z")
-        .edges()
-        .chamfer(0.35)
+    peg = (
+        at_axis(D.short_peg_back_z)
+        .circle(D.short_peg_diameter / 2)
+        .extrude(D.short_peg_front_z - D.short_peg_back_z)
+        .cut(
+            at_axis(D.short_peg_back_z - 0.1)
+            .circle(D.direct_screw_access_diameter / 2)
+            .extrude(D.short_peg_front_z - D.short_peg_back_z + 0.2)
+        )
     )
-    stem_front = D.foot_stick_front_z - D.foot_stem_front_setback
-    stem = at_axis(rod_back).circle(D.foot_stem_diameter / 2).extrude(
-        stem_front - rod_back
-    )
-    right_foot = annular_sector(
-        D.foot_collar_outer_diameter,
-        D.foot_collar_inner_diameter,
-        D.right_toe_start_degrees,
-        D.right_toe_end_degrees,
-        D.foot_toe_back_z,
-        D.foot_collar_axial_width,
-    )
-    left_foot = annular_sector(
-        D.foot_collar_outer_diameter,
-        D.foot_collar_inner_diameter,
-        D.left_toe_start_degrees,
-        D.left_toe_end_degrees,
-        D.foot_toe_back_z,
-        D.foot_collar_axial_width,
-    )
-    fused = stem.union(rod).union(right_foot).union(left_foot)
-    return {
-        "fused": fused,
-        "stem": stem,
-        "rod": rod,
-        "right-foot": right_foot,
-        "left-foot": left_foot,
-    }
+    return {"fused": peg, "short-peg": peg}
 
 
 def make_servo_proxy() -> cq.Workplane:
@@ -848,21 +770,17 @@ def sample_drive_core_to_wing_clearance(
     angles = np.linspace(-D.internal_stop_degrees, D.internal_stop_degrees, sample_count)
     drive_core = solid(parts["drive_core"])
     integral_body = solid(parts["integral_body"])
-    # The structural nub/toe envelope and separate recessed button are checked
-    # independently.  The button's hidden interference plug must not make the
-    # exposed-feature clearance look artificially worse.
+    # Check the complete drive core and the active short peg independently.
     visible_features = solid(parts["front_features"])
-    button_cap = solid(parts["button_cap"])
     drive_core_static_box = drive_core.BoundingBox()
     feature_static_box = visible_features.BoundingBox()
     wing_static_box = wing_shape.BoundingBox()
     drive_core_clearances: list[tuple[float, float]] = []
     feature_clearances: list[tuple[float, float]] = []
-    cap_clearances: list[tuple[float, float]] = []
+    feature_exact_clearances: list[tuple[float, float]] = []
     drive_core_overlaps: list[tuple[float, float]] = []
     integral_body_overlaps: list[tuple[float, float]] = []
     feature_overlaps: list[tuple[float, float]] = []
-    cap_overlaps: list[tuple[float, float]] = []
 
     for sample_index, raw_angle in enumerate(angles, start=1):
         angle = float(raw_angle)
@@ -872,10 +790,8 @@ def sample_drive_core_to_wing_clearance(
         drive_core_pose = drive_core.rotate((0, 0, 0), (0, 0, 1), angle)
         integral_body_pose = integral_body.rotate((0, 0, 0), (0, 0, 1), angle)
         feature_pose = visible_features.rotate((0, 0, 0), (0, 0, 1), angle)
-        cap_pose = button_cap.rotate((0, 0, 0), (0, 0, 1), angle)
         drive_core_box = drive_core_pose.BoundingBox()
         feature_box = feature_pose.BoundingBox()
-        cap_box = cap_pose.BoundingBox()
         wing_box = wing_pose.BoundingBox()
 
         def box_separation(first: cq.BoundBox, second: cq.BoundBox) -> float:
@@ -886,7 +802,6 @@ def sample_drive_core_to_wing_clearance(
 
         drive_core_lower_bound = box_separation(drive_core_box, wing_box)
         feature_lower_bound = box_separation(feature_box, wing_box)
-        cap_lower_bound = box_separation(cap_box, wing_box)
         if drive_core_lower_bound > 0:
             drive_core_distance = drive_core_lower_bound
             drive_core_overlap = 0.0
@@ -897,61 +812,44 @@ def sample_drive_core_to_wing_clearance(
                 if drive_core_distance > 1e-6
                 else float(drive_core_pose.intersect(wing_pose).Volume())
             )
-        if feature_lower_bound > 0:
-            # AABB separation is a conservative lower bound.  Here the visible
-            # nub/toes sit in a front z plane, so this invariant proves they
-            # cannot hit the wing at any sampled XY pose.
-            feature_distance = feature_lower_bound
-            feature_overlap = 0.0
-        else:
-            feature_distance = float(feature_pose.distance(wing_pose))
-            feature_overlap = (
-                0.0
-                if feature_distance > 1e-6
-                else float(feature_pose.intersect(wing_pose).Volume())
-            )
-        if cap_lower_bound > 0:
-            cap_distance = cap_lower_bound
-            cap_overlap = 0.0
-        else:
-            cap_distance = float(cap_pose.distance(wing_pose))
-            cap_overlap = (
-                0.0
-                if cap_distance > 1e-6
-                else float(cap_pose.intersect(wing_pose).Volume())
-            )
+        # Retain the inexpensive AABB separation as a fail-closed lower bound,
+        # and also compute the exact BRep distance for an interpretable report.
+        feature_distance = feature_lower_bound
+        feature_exact_distance = float(feature_pose.distance(wing_pose))
+        feature_overlap = (
+            0.0
+            if feature_exact_distance > 1e-6
+            else float(feature_pose.intersect(wing_pose).Volume())
+        )
         drive_core_clearances.append((drive_core_distance, angle))
         feature_clearances.append((feature_distance, angle))
-        cap_clearances.append((cap_distance, angle))
+        feature_exact_clearances.append((feature_exact_distance, angle))
         drive_core_overlaps.append((drive_core_overlap, angle))
         integral_body_overlaps.append(
             (float(integral_body_pose.intersect(wing_pose).Volume()), angle)
         )
         feature_overlaps.append((feature_overlap, angle))
-        cap_overlaps.append((cap_overlap, angle))
         if sample_index == 1 or sample_index % 10 == 0 or sample_index == sample_count:
             print(
                 f"clearance sweep {sample_index:02d}/{sample_count}: body={angle:+.1f}° "
-                f"integral-core={drive_core_distance:.3f} mm visible={feature_distance:.3f} mm "
-                f"cap={cap_distance:.3f} mm",
+                f"integral-core={drive_core_distance:.3f} mm "
+                f"short-peg-bound/exact={feature_distance:.3f}/{feature_exact_distance:.3f} mm",
                 flush=True,
             )
 
     drive_core_minimum, drive_core_minimum_angle = min(drive_core_clearances)
     feature_minimum, feature_minimum_angle = min(feature_clearances)
-    cap_minimum, cap_minimum_angle = min(cap_clearances)
+    feature_exact_minimum, feature_exact_minimum_angle = min(feature_exact_clearances)
     drive_core_maximum_overlap, drive_core_overlap_angle = max(drive_core_overlaps)
     integral_body_maximum_overlap, integral_body_overlap_angle = max(
         integral_body_overlaps
     )
     feature_maximum_overlap, feature_overlap_angle = max(feature_overlaps)
-    cap_maximum_overlap, cap_overlap_angle = max(cap_overlaps)
     tolerance = 1e-6
     if (
         drive_core_maximum_overlap > tolerance
         or integral_body_maximum_overlap > tolerance
         or feature_maximum_overlap > tolerance
-        or cap_maximum_overlap > tolerance
     ):
         raise AssertionError(
             (
@@ -962,11 +860,9 @@ def sample_drive_core_to_wing_clearance(
                 integral_body_overlap_angle,
                 feature_maximum_overlap,
                 feature_overlap_angle,
-                cap_maximum_overlap,
-                cap_overlap_angle,
             )
         )
-    if drive_core_minimum <= tolerance or feature_minimum <= tolerance or cap_minimum <= tolerance:
+    if drive_core_minimum <= tolerance or feature_minimum <= tolerance:
         raise AssertionError(
             (
                 "non-positive free-wing clearance",
@@ -974,8 +870,6 @@ def sample_drive_core_to_wing_clearance(
                 drive_core_minimum_angle,
                 feature_minimum,
                 feature_minimum_angle,
-                cap_minimum,
-                cap_minimum_angle,
             )
         )
     return {
@@ -987,13 +881,12 @@ def sample_drive_core_to_wing_clearance(
         "drive-core-minimum-angle": drive_core_minimum_angle,
         "features-minimum": feature_minimum,
         "features-minimum-angle": feature_minimum_angle,
-        "cap-minimum": cap_minimum,
-        "cap-minimum-angle": cap_minimum_angle,
+        "features-exact-minimum": feature_exact_minimum,
+        "features-exact-minimum-angle": feature_exact_minimum_angle,
         "drive-core-maximum-overlap": drive_core_maximum_overlap,
         "integral-body-maximum-overlap": integral_body_maximum_overlap,
         "integral-body-overlap-angle": integral_body_overlap_angle,
         "features-maximum-overlap": feature_maximum_overlap,
-        "cap-maximum-overlap": cap_maximum_overlap,
         "drive-core-zmin": float(drive_core_static_box.zmin),
         "drive-core-zmax": float(drive_core_static_box.zmax),
         "features-zmin": float(feature_static_box.zmin),
@@ -1469,40 +1362,45 @@ def render_motion(
     plt.close(fig)
 
 
-def render_direct_servo_button(
+def render_short_drive_peg(
     parts: dict[str, cq.Workplane | cq.Shape],
     body: tm.Trimesh,
     wing: tm.Trimesh,
     path: Path,
 ) -> None:
-    """Geometry-derived inspection sheet for the simplified direct drive."""
+    """Neutral geometry-derived inspection sheet for the short plain peg."""
 
     fig = plt.figure(figsize=(16, 7.8), dpi=150, facecolor="#F5F3EE")
+    body_color = "#B8B8B3"
+    wing_color = "#8E908F"
+    peg_color = "#5F6365"
+    hardware_color = "#777C80"
+    deck_color = "#D8D8D3"
+    servo_color = "#6E7477"
 
     section = fig.add_subplot(1, 3, 1, projection="3d", facecolor="#F5F3EE")
     section.set_proj_type("ortho")
     section.set_xlim(-12, 12)
     section.set_ylim(0, 15)
-    section.set_zlim(-35, 21)
-    section.set_box_aspect((24, 15, 56))
+    section.set_zlim(-35, 13)
+    section.set_box_aspect((24, 15, 48))
     section.view_init(elev=0, azim=-90)
     section.set_axis_off()
     for name, color, opacity in (
-        ("deck", COLORS["deck"], 0.28),
-        ("integral_body", COLORS["body"], 1.0),
-        ("servo", COLORS["servo"], 0.82),
-        ("direct_servo_screw", COLORS["metal"], 1.0),
-        ("button_cap", COLORS["cap"], 1.0),
+        ("deck", deck_color, 0.28),
+        ("integral_body", body_color, 1.0),
+        ("servo", servo_color, 0.82),
+        ("direct_servo_screw", hardware_color, 1.0),
     ):
         clipped = half_section(solid(parts[name]))
         if clipped.Volume() > 1e-6:
             add_mesh(section, cq_mesh(clipped), color, opacity)
-    section.plot([0, 0], [0, 0], [-34, 20], color=COLORS["axis"], linestyle="--", linewidth=1.2)
+    section.plot([0, 0], [0, 0], [-34, 12], color="#55595C", linestyle="--", linewidth=1.2)
     section.set_title("TRUE AXIAL SECTION", fontsize=12, weight="bold", color="#17333B")
     section.text2D(
         0.5,
         0.02,
-        "direct spline socket · short rear screw\nfront tool bore · removable white plug",
+        "direct spline socket · short rear screw\nopen Ø3.2 tool bore through a 3.0 mm peg",
         transform=section.transAxes,
         ha="center",
         fontsize=8.8,
@@ -1513,21 +1411,21 @@ def render_direct_servo_button(
     exploded.set_proj_type("ortho")
     exploded.set_xlim(-18, 20)
     exploded.set_ylim(-14, 22)
-    exploded.set_zlim(-60, 55)
-    exploded.set_box_aspect((38, 36, 115))
+    exploded.set_zlim(-60, 38)
+    exploded.set_box_aspect((38, 36, 98))
     exploded.view_init(elev=24, azim=-58)
     exploded.set_axis_off()
-    add_mesh(exploded, moved_z(cq_mesh(parts["button_cap"]), 28), COLORS["cap"])
-    add_mesh(exploded, moved_z(body, 15), COLORS["body"], 0.96)
-    add_mesh(exploded, cq_mesh(parts["deck"]), COLORS["deck"], 0.20)
-    add_mesh(exploded, moved_z(cq_mesh(parts["direct_servo_screw"]), -11), COLORS["metal"])
-    add_mesh(exploded, moved_z(cq_mesh(parts["servo"]), -28), COLORS["servo"], 0.82)
-    exploded.plot([0, 0], [0, 0], [-55, 52], color=COLORS["axis"], linestyle="--", linewidth=1.2)
+    add_mesh(exploded, moved_z(body, 15), body_color, 0.96)
+    add_mesh(exploded, moved_z(cq_mesh(parts["short_peg"]), 15), peg_color, 1.0)
+    add_mesh(exploded, cq_mesh(parts["deck"]), deck_color, 0.24)
+    add_mesh(exploded, moved_z(cq_mesh(parts["direct_servo_screw"]), -11), hardware_color)
+    add_mesh(exploded, moved_z(cq_mesh(parts["servo"]), -28), servo_color, 0.82)
+    exploded.plot([0, 0], [0, 0], [-55, 35], color="#55595C", linestyle="--", linewidth=1.2)
     exploded.set_title("SIMPLIFIED EXPLODED PATH", fontsize=12, weight="bold", color="#17333B")
     exploded.text2D(
         0.5,
         0.02,
-        "button · one-piece body shaft\nreinforced top · included screw · SG90",
+        "one-piece body + short hollow peg\nreinforced top · included screw · SG90",
         transform=exploded.transAxes,
         ha="center",
         fontsize=8.8,
@@ -1542,27 +1440,27 @@ def render_direct_servo_button(
     front.set_box_aspect((70, 100, 26))
     front.view_init(elev=90, azim=-90)
     front.set_axis_off()
-    add_mesh(front, body, COLORS["body"], 0.97)
-    add_mesh(front, wing, COLORS["wing"], 0.98)
-    add_mesh(front, cq_mesh(parts["free_wing_retainer"]), COLORS["metal"])
-    add_mesh(front, cq_mesh(parts["free_wing_screw"]), COLORS["metal"])
-    add_mesh(front, cq_mesh(parts["button_cap"]), COLORS["cap"])
+    add_mesh(front, body, body_color, 0.97)
+    add_mesh(front, wing, wing_color, 0.98)
+    add_mesh(front, cq_mesh(parts["short_peg"]), peg_color)
+    add_mesh(front, cq_mesh(parts["free_wing_retainer"]), hardware_color)
+    add_mesh(front, cq_mesh(parts["free_wing_screw"]), hardware_color)
     front.set_title("BIRD-FACING RESULT", fontsize=12, weight="bold", color="#17333B")
     front.text2D(
         0.5,
         0.02,
-        f"small white access button\nrecessed {D.button_cap_face_recess:.1f} mm below the yellow face",
+        f"plain Ø{D.short_peg_diameter:.1f} × {D.short_peg_front_z - D.short_peg_back_z:.1f} mm hollow peg\nflat face; no toes, cap, counterbore, or top ornament",
         transform=front.transAxes,
         ha="center",
         fontsize=8.8,
         color="#6A4037",
     )
 
-    fig.text(0.025, 0.955, "DIRECT SG90 BODY DRIVE — WHITE ACCESS BUTTON", fontsize=20, weight="bold", color="#17333B")
+    fig.text(0.025, 0.955, "DIRECT SG90 BODY DRIVE — SHORT PLAIN PEG", fontsize=20, weight="bold", color="#17333B")
     fig.text(
         0.025,
         0.917,
-        "Actual generated BReps. The former cup/adapter/horn mount stack is removed; the free wing and its countersunk retainer are unchanged.",
+        "Actual generated BReps. The former long stem, toe arcs, decorative nub, and button are removed; the free wing is unchanged.",
         fontsize=10.5,
         color="#52646A",
     )
@@ -1595,11 +1493,10 @@ def render_section(
     ax.set_axis_off()
 
     for name, color, opacity in [
-        ("deck", COLORS["deck"], 0.22),
-        ("integral_body", COLORS["body"], 1.0),
-        ("servo", COLORS["servo"], 0.82),
-        ("direct_servo_screw", COLORS["metal"], 1.0),
-        ("button_cap", COLORS["cap"], 1.0),
+        ("deck", "#D8D8D3", 0.22),
+        ("integral_body", "#B8B8B3", 1.0),
+        ("servo", "#6E7477", 0.82),
+        ("direct_servo_screw", "#777C80", 1.0),
     ]:
         clipped = half_section(solid(parts[name]))
         if clipped.Volume() > 1e-6:
@@ -1625,10 +1522,10 @@ def render_section(
     for name, color, opacity in [
         # Use the actual active exported BReps here.  The earlier concept used
         # clean proxies that could conceal the archived lug/keyway.
-        ("shoulder_body_actual", COLORS["body"], 0.82),
-        ("shoulder_wing_actual", COLORS["wing"], 1.0),
-        ("free_wing_retainer", COLORS["metal"], 1.0),
-        ("free_wing_screw", COLORS["metal"], 1.0),
+        ("shoulder_body_actual", "#B8B8B3", 0.82),
+        ("shoulder_wing_actual", "#8E908F", 1.0),
+        ("free_wing_retainer", "#777C80", 1.0),
+        ("free_wing_screw", "#777C80", 1.0),
     ]:
         clipped = half_section(solid(parts[name]), SHOULDER_NEUTRAL[1])
         if clipped.Volume() > 1e-6:
@@ -1646,17 +1543,17 @@ def render_section(
     fig.text(0.026, 0.95, "BODY DRIVEN / WING FREE — DUAL AXIAL SECTIONS", fontsize=20, weight="bold", color="#17333B")
     fig.text(0.026, 0.914, "Right: base-center body drive. Middle: independent round shoulder bearing and no-clamp retainer.", fontsize=10.5, color="#52646A")
     notes = [
-        "BODY DRIVEN — SIMPLIFIED DIRECT MOUNT",
+        "BODY DRIVEN — SHORT PLAIN PEG",
         "Base center / Ø7 body shaft / enclosure support bore / SG90 spline: 0.000 mm offset",
         (
             f"Integral foot-drive core clears wing by ≥{float(clearance['drive-core-minimum']):.2f} mm; "
-            f"visible nub/toes by ≥{float(clearance['features-minimum']):.2f} mm "
-            f"({int(clearance['samples'])} poses over ±{D.internal_stop_degrees:.0f}°)"
+            f"short-peg conservative bound ≥{float(clearance['features-minimum']):.2f} mm "
+            f"(exact ≥{float(clearance['features-exact-minimum']):.2f} mm; "
+            f"{int(clearance['samples'])} poses over ±{D.internal_stop_degrees:.0f}°)"
         ),
         (
-            f"Visible nub/toes z{D.foot_toe_back_z:.1f}–{D.foot_stick_front_z:.1f}; "
-            f"wing front z{float(clearance['wing-zmax']):.2f}; axial gap "
-            f"{D.foot_toe_back_z - float(clearance['wing-zmax']):.2f} mm"
+            f"Plain hollow peg z{D.short_peg_back_z:.1f}–{D.short_peg_front_z:.1f}; "
+            f"3.0 mm long with a flat annular face"
         ),
         "Provisional SG90 spline socket carries torque directly in the integral body*",
         (
@@ -1664,8 +1561,8 @@ def render_section(
             f"Ø{D.direct_servo_screw_pass_diameter:.1f} body pass; threads only into servo output*"
         ),
         (
-            f"Front Ø{D.direct_screw_access_diameter:.1f} screwdriver bore closes with a separate "
-            f"white Ø{D.button_cap_face_diameter:.1f} button recessed {D.button_cap_face_recess:.1f} mm*"
+            f"Open Ø{D.direct_screw_access_diameter:.1f} screwdriver bore; no cap, toe arcs, "
+            "counterbore, or decorative top feature"
         ),
         "WING FREE",
         "ACTUAL round Ø7 shaft / Ø7.6 body bore; NO KEY AT WING",
@@ -2032,7 +1929,6 @@ def validate_and_export(
         "integral-body-drive": integral_body_shape,
         "free-wing": wing_shape,
         "wing-retainer": parts["free_wing_retainer"],
-        "button-cap": parts["button_cap"],
     }
     for name, part in printed.items():
         shape = solid(part)
@@ -2040,6 +1936,8 @@ def validate_and_export(
             raise AssertionError((name, shape.isValid(), len(shape.Solids())))
         stl_path = OUT / f"foot-pivot-{name}.stl"
         cq.exporters.export(shape, str(stl_path), tolerance=0.02, angularTolerance=0.10)
+        if name in {"integral-body-drive", "free-wing"}:
+            cq.exporters.export(shape, str(OUT / f"foot-pivot-{name}.step"))
         mesh = load_mesh(stl_path)
         if not mesh.is_watertight or not mesh.is_volume or mesh.body_count != 1:
             raise AssertionError((name, mesh.is_watertight, mesh.is_volume, mesh.body_count))
@@ -2054,7 +1952,6 @@ def validate_and_export(
     deck = solid(parts["deck"])
     servo = solid(parts["servo"])
     direct_screw = solid(parts["direct_servo_screw"])
-    button_cap = solid(parts["button_cap"])
     drive_core_box = drive_core.BoundingBox()
     wing_box = wing_shape.BoundingBox()
 
@@ -2064,21 +1961,17 @@ def validate_and_export(
     body_servo_distance = float(integral_body_shape.distance(servo))
     screw_body_overlap = float(direct_screw.intersect(integral_body_shape).Volume())
     screw_servo_engagement = float(direct_screw.intersect(servo).Volume())
-    cap_body_interference = float(button_cap.intersect(integral_body_shape).Volume())
-    cap_wing_overlap = float(button_cap.intersect(wing_shape).Volume())
-    cap_wing_distance = float(button_cap.distance(wing_shape))
     direct_cut_refill = float(integral_body_shape.intersect(solid(make_direct_drive_cuts())).Volume())
     unintended = {
         "integral body/stationary deck": body_deck_overlap,
         "integral body/servo envelope": body_servo_overlap,
         "included screw/body pass and access bores": screw_body_overlap,
-        "button/free wing": cap_wing_overlap,
         "direct socket/access cuts refilled": direct_cut_refill,
     }
     if any(value > 1e-6 for value in unintended.values()):
         raise AssertionError(unintended)
-    if screw_servo_engagement <= 0 or cap_body_interference <= 0:
-        raise AssertionError(("intended engagements", screw_servo_engagement, cap_body_interference))
+    if screw_servo_engagement <= 0:
+        raise AssertionError(("intended screw engagement", screw_servo_engagement))
     if joining_overlap <= 1.0 or len(integral_body_shape.Solids()) != 1:
         raise AssertionError(("integral body continuity", joining_overlap, len(integral_body_shape.Solids())))
 
@@ -2086,11 +1979,7 @@ def validate_and_export(
     socket_major = D.direct_spline_major_diameter + 2 * D.direct_spline_socket_clearance
     socket_minor = D.direct_spline_minor_diameter + 2 * D.direct_spline_socket_clearance
     socket_wall = (D.shaft_diameter - socket_major) / 2
-    access_wall = (D.foot_stem_diameter - D.direct_screw_access_diameter) / 2
-    button_seat_wall = (D.foot_stem_diameter - D.button_cap_counterbore_diameter) / 2
-    button_seat_clearance = (
-        D.button_cap_counterbore_diameter - D.button_cap_face_diameter
-    ) / 2
+    access_wall = (D.short_peg_diameter - D.direct_screw_access_diameter) / 2
     if abs(radial_clearance - 0.30) > 1e-9:
         raise AssertionError(radial_clearance)
     if body_deck_distance + 1e-6 < D.root_flange_deck_gap:
@@ -2101,20 +1990,8 @@ def validate_and_export(
         < socket_minor
     ):
         raise AssertionError("direct screw loading/retention diameters are not ordered")
-    if socket_wall <= 0.8 or access_wall <= 0.7:
+    if socket_wall <= 0.8 or access_wall < 0.65:
         raise AssertionError(("direct-interface wall", socket_wall, access_wall))
-    if D.button_cap_plug_diameter <= D.direct_screw_access_diameter:
-        raise AssertionError("button plug must be modestly oversized")
-    if not (
-        D.direct_screw_access_diameter
-        < D.button_cap_plug_diameter
-        <= D.button_cap_face_diameter
-        < D.button_cap_counterbore_diameter
-        < D.foot_stem_diameter
-    ):
-        raise AssertionError("recessed-button diameters are not ordered")
-    if button_seat_wall < 0.70 or button_seat_clearance < 0.05:
-        raise AssertionError(("recessed-button seat", button_seat_wall, button_seat_clearance))
     if D.screw_clearance_diameter <= WING_PILOT_DIAMETER:
         raise AssertionError("wing pass-through must exceed receiving pilot")
     if D.render_motion_degrees > D.internal_stop_degrees:
@@ -2124,33 +2001,24 @@ def validate_and_export(
         raise AssertionError(("drive-core/free-wing clearance", clearance["drive-core-minimum"]))
     if float(clearance["features-minimum"]) + 1e-6 < D.minimum_free_wing_clearance:
         raise AssertionError(("front feature/free-wing clearance", clearance["features-minimum"]))
-    if float(clearance["cap-minimum"]) + 1e-6 < D.minimum_free_wing_clearance:
-        raise AssertionError(("recessed button/free-wing clearance", clearance["cap-minimum"]))
     if float(clearance["integral-body-maximum-overlap"]) > 1e-6:
         raise AssertionError(("integral body/free-wing overlap", clearance["integral-body-maximum-overlap"]))
 
-    toe_stem_overlap = (D.foot_stem_diameter - D.foot_collar_inner_diameter) / 2
-    right_toe_span = D.right_toe_end_degrees - D.right_toe_start_degrees
-    left_toe_span = D.left_toe_end_degrees - D.left_toe_start_degrees
-    toe_angular_gap = D.left_toe_start_degrees - D.right_toe_end_degrees
-    rod_projection = D.foot_stick_front_z - wing_box.zmax
-    rod_aspect = D.foot_stick_axial_length / D.foot_stick_diameter
-    toe_front = D.foot_toe_back_z + D.foot_collar_axial_width
-    visible_axial_gap = D.foot_toe_back_z - wing_box.zmax
-    if min(toe_stem_overlap, right_toe_span, left_toe_span, toe_angular_gap) <= 0:
-        raise AssertionError("invalid circular-foot overlap/span")
-    if not 0 < rod_projection <= 1.6 + 1e-9 or rod_aspect >= 1.0:
-        raise AssertionError(("end-on nub presentation", rod_projection, rod_aspect))
-    if abs(D.foot_stick_front_z - toe_front) > 1e-9:
-        raise AssertionError(("nub/toe front plane", toe_front))
-    if visible_axial_gap + 1e-9 < D.minimum_free_wing_clearance:
-        raise AssertionError(("visible foot axial gap", visible_axial_gap))
+    short_peg = solid(parts["short_peg"])
+    short_peg_box = short_peg.BoundingBox()
+    short_peg_length = D.short_peg_front_z - D.short_peg_back_z
+    if abs(short_peg_length - 3.0) > 1e-9:
+        raise AssertionError(("short peg length", short_peg_length))
+    if access_wall < 0.65:
+        raise AssertionError(("short peg access wall", access_wall))
+    if abs(short_peg_box.zmin - D.short_peg_back_z) > 1e-6 or abs(short_peg_box.zmax - D.short_peg_front_z) > 1e-6:
+        raise AssertionError(("short peg z extent", short_peg_box.zmin, short_peg_box.zmax))
 
     coaxial_points = {
         "circular-base center": np.asarray((0.0, 0.0)),
         "reinforced enclosure support bore": np.asarray((D.foot_axis_x, D.foot_axis_y)),
         "integral body shaft": np.asarray((D.foot_axis_x, D.foot_axis_y)),
-        "nub / toe arcs / button": np.asarray((D.foot_axis_x, D.foot_axis_y)),
+        "short plain hollow peg": np.asarray((D.foot_axis_x, D.foot_axis_y)),
         "direct SG90 output": np.asarray((D.foot_axis_x, D.foot_axis_y)),
         "translated bird foot": np.asarray((D.bird_foot_axis_local_x + BIRD_SHIFT[0], D.bird_foot_axis_local_y + BIRD_SHIFT[1])),
     }
@@ -2227,7 +2095,6 @@ def validate_and_export(
         (deck, "Reinforced enclosure-top support proxy", cq.Color(0.80, 0.81, 0.78, 0.25)),
         (servo, "SG90 envelope and provisional spline", cq.Color(0.08, 0.43, 0.65)),
         (direct_screw, "Included short SG90 screw envelope", cq.Color(0.66, 0.68, 0.72)),
-        (button_cap, "WHITE removable access button", cq.Color(0.98, 0.98, 0.96)),
     ]
     assembly = cq.Assembly(name="Canary direct-SG90 circular-foot concept")
     for shape, name, color in assembly_items:
@@ -2251,11 +2118,10 @@ def validate_and_export(
         f"- Provisional spline {D.direct_spline_teeth}T Ø{D.direct_spline_major_diameter:.2f}/Ø{D.direct_spline_minor_diameter:.2f}; socket Ø{socket_major:.2f}/Ø{socket_minor:.2f}; minimum wall={socket_wall:.2f} mm",
         f"- Body/SG90 overlap={body_servo_overlap:.6f} mm³; distance={body_servo_distance:.3f} mm",
         f"- Included screw proxy Ø{D.direct_servo_screw_head_diameter:.2f} head / Ø{D.direct_servo_screw_shank_diameter:.2f} shank; body pass Ø{D.direct_servo_screw_pass_diameter:.2f}; access Ø{D.direct_screw_access_diameter:.2f}",
-        f"- Access-bore wall through Ø{D.foot_stem_diameter:.2f} stem={access_wall:.2f} mm; screw/body overlap={screw_body_overlap:.6f} mm³; screw/servo engagement envelope={screw_servo_engagement:.6f} mm³",
+        f"- Plain hollow peg Ø{D.short_peg_diameter:.2f} × {short_peg_length:.2f} mm at z={D.short_peg_back_z:.2f}..{D.short_peg_front_z:.2f}; open access Ø{D.direct_screw_access_diameter:.2f}; radial wall={access_wall:.2f} mm",
+        f"- Screw/body overlap={screw_body_overlap:.6f} mm³; screw/servo engagement envelope={screw_servo_engagement:.6f} mm³",
         "- Screw is preloaded through the larger rear spline socket, the body is seated on the SG90, then the screw is tightened through the front access bore.",
-        f"- White button face Ø{D.button_cap_face_diameter:.2f} × {D.button_cap_face_thickness:.2f}, recessed {D.button_cap_face_recess:.2f} below the surrounding yellow face in a Ø{D.button_cap_counterbore_diameter:.2f} locating seat; radial face clearance={button_seat_clearance:.3f} mm/side; remaining seat wall={button_seat_wall:.2f} mm",
-        f"- Button plug Ø{D.button_cap_plug_diameter:.2f} in Ø{D.direct_screw_access_diameter:.2f} bore; body interference={cap_body_interference:.6f} mm³",
-        f"- Button/wing overlap={cap_wing_overlap:.6f} mm³; distance={cap_wing_distance:.3f} mm. Button is a removable visual/access cover, not a screw preload surface.",
+        "- No front cap, toe arcs, decorative nub, counterbore, or pick notch is present.",
         "",
         "COAXIALITY — BASE CENTER (0, 0)",
         *[f"- {name}: offset={value:.3f} mm" for name, value in coaxial_offsets.items()],
@@ -2266,13 +2132,13 @@ def validate_and_export(
             f"- body={angle:+.1f}°: shoulder=({point[0]:.6f}, {point[1]:.6f}); alignment error={error:.9f} mm; body/wing intersection={intersection:.6f} mm³; relative wing={relative:+.1f}°"
             for angle, point, error, intersection, relative in pose_checks
         ],
-        "- Body, web, shaft, nub, and toes are one driven solid. The separate wing receives translation only and stays gravity referenced.",
+        "- Body, hidden web, rear shaft, and short hollow peg are one driven solid. The separate wing receives translation only and stays gravity referenced.",
         "",
         "61-POSE FREE-WING CLEARANCE",
         f"- Required minimum={D.minimum_free_wing_clearance:.3f} mm; drive core={float(clearance['drive-core-minimum']):.3f} mm at {float(clearance['drive-core-minimum-angle']):+.1f}°; overlap={float(clearance['drive-core-maximum-overlap']):.6f} mm³",
-        f"- Nub/toes={float(clearance['features-minimum']):.3f} mm at {float(clearance['features-minimum-angle']):+.1f}°; overlap={float(clearance['features-maximum-overlap']):.6f} mm³; complete body overlap={float(clearance['integral-body-maximum-overlap']):.6f} mm³",
-        f"- Recessed white button alone={float(clearance['cap-minimum']):.3f} mm at {float(clearance['cap-minimum-angle']):+.1f}°; overlap={float(clearance['cap-maximum-overlap']):.6f} mm³",
-        f"- Core z={drive_core_box.zmin:.3f}..{drive_core_box.zmax:.3f}; wing z={wing_box.zmin:.3f}..{wing_box.zmax:.3f}; visible axial gap={visible_axial_gap:.3f} mm",
+        f"- Short-peg conservative AABB lower bound={float(clearance['features-minimum']):.3f} mm at {float(clearance['features-minimum-angle']):+.1f}°; exact BRep minimum={float(clearance['features-exact-minimum']):.3f} mm at {float(clearance['features-exact-minimum-angle']):+.1f}°",
+        f"- Short-peg overlap={float(clearance['features-maximum-overlap']):.6f} mm³; complete body overlap={float(clearance['integral-body-maximum-overlap']):.6f} mm³",
+        f"- Core z={drive_core_box.zmin:.3f}..{drive_core_box.zmax:.3f}; wing z={wing_box.zmin:.3f}..{wing_box.zmax:.3f}",
         "",
         "FREE WING JOINT — UNCHANGED",
         f"- Round shaft/body bore Ø{WING_SHAFT_DIAMETER:.2f}/Ø{BODY_BORE_DIAMETER:.2f}; no key, lug, flat, or torque feature.",
@@ -2281,12 +2147,12 @@ def validate_and_export(
         f"- Pilot/bore refill={wing_pilot_refill:.6f}/{body_bore_refill:.6f} mm³; former keyway restoration={restored_keyway_volume:.6f} mm³; screw/pilot engagement={screw_wing_thread_interference:.6f} mm³",
         "",
         "PRESENTATION / LOAD CONTEXT",
-        f"- End-on nub Ø{D.foot_stick_diameter:.2f} × {D.foot_stick_axial_length:.2f}; wing projection={rod_projection:.2f} mm; toe arcs Ø{D.foot_collar_outer_diameter:.2f}/Ø{D.foot_collar_inner_diameter:.2f}",
+        f"- Short plain peg Ø{D.short_peg_diameter:.2f} × {short_peg_length:.2f} mm; flat front face and open driver bore",
         f"- Bird COM=({bird_com[0]:.3f}, {bird_com[1]:.3f}, {bird_com[2]:.3f}) mm; in-plane lever={com_lever:.2f} mm; solid-PLA illustration={estimated_solid_pla_mass_kg * 1000:.1f} g / {estimated_wall_moment_nm:.4f} N·m wall-plane moment",
         "",
         "UNVALIDATED / MEASUREMENT GATES",
         "- Actual SG90 spline form/diameters/output height and included screw head/shank/length/driver size.",
-        "- Socket fit/strength, access-bore wall, white-button fit/removal, top support wear, print orientation, stops, balance, servo power, and all physical fits.",
+        "- Socket fit/strength, access-bore wall, top support wear, print orientation, stops, balance, servo power, and all physical fits.",
         "- Free-wing screw standard/countersink/thread formation remain provisional and require a coupon.",
     ])
     (OUT / "foot-pivot-validation.txt").write_text("\n".join(report) + "\n", encoding="utf-8", newline="\n")
@@ -2295,16 +2161,15 @@ def validate_and_export(
 def main() -> None:
     foot_roles = make_visible_foot_feature_components()
     drive_core = make_integral_drive_core()
-    button_cap = make_button_cap()
     front_features = solid(foot_roles["fused"])
     parts = {
         "drive_core": drive_core,
         "foot_features": foot_roles["fused"],
         "front_features": front_features,
+        "short_peg": foot_roles["short-peg"],
         "servo": make_servo_proxy(),
         "deck": make_deck_proxy(),
         "direct_servo_screw": make_included_servo_screw(),
-        "button_cap": button_cap,
         "free_wing_retainer": make_free_wing_retainer(),
         "free_wing_screw": make_free_wing_screw(),
     }
@@ -2331,29 +2196,17 @@ def main() -> None:
     parts["shoulder_wing_actual"] = wing_shape
     clearance = sample_drive_core_to_wing_clearance(parts, wing_shape)
     validate_and_export(parts, archived, clearance)
-    render_assembled(parts, integral_body, wing, OUT / "foot-pivot-assembled.png")
-    render_feet_closeup(parts, clearance, OUT / "foot-pivot-feet-closeup.png")
-    render_feet_on_bird(archived_body, wing, clearance, OUT / "foot-pivot-feet-on-bird.png")
-    render_feet_on_bird(archived_body, wing, clearance, OUT / "foot-pivot-elegant-closer.png")
-    render_motion(parts, integral_body, wing, OUT / "foot-pivot-motion.png")
-    render_section(parts, clearance, OUT / "foot-pivot-section.png")
-    render_direct_servo_button(
+    render_short_drive_peg(
         parts,
         integral_body,
         wing,
-        OUT / "direct-servo-body-button-cap.png",
+        OUT / "direct-servo-short-peg.png",
     )
+    render_section(parts, clearance, OUT / "direct-servo-short-peg-section.png")
     render_wing_pivot_countersunk_retainer(
         parts,
         archived,
         OUT / "wing-pivot-countersunk-retainer.png",
-    )
-    render_exploded(parts, integral_body, wing, OUT / "foot-pivot-exploded.png")
-    render_integral_body_proof(
-        parts,
-        wing,
-        clearance,
-        OUT / "foot-pivot-integral-body.png",
     )
     print("wrote foot-pivot concept outputs to", OUT)
 
