@@ -32,7 +32,7 @@ axially, with deliberate no-clamp/no-preload clearance.
 The active mapping moves local foot point `(-1, -42.6)` onto the Ø105 mm base
 and SG90 center at `(0, 0)`. This places the pivot 0.30 mm closer to the lower
 body than the prior `(-1, -42.9)` checkpoint. The active exterior feature is a
-plain, flat Ø6.0 × 3.0 mm hollow peg from `z=0.6` to `z=3.6`. Its Ø4.3 mm
+plain, flat Ø6.0 × 1.2 mm hollow peg from `z=0.6` to `z=1.8`. Its Ø4.3 mm
 screw-head/driver tunnel remains open, leaving 0.85 mm of radial wall. The
 former 16.75 mm stem, toe arcs, decorative nub, button, front counterbore, interference plug,
 and pick notch are removed. The hidden hub, diagonal web, root flange, rear
@@ -72,7 +72,7 @@ path proof `outputs/concepts/direct-servo-screw-load-path.png`.
 
 The updated `-42.6 mm` geometry passes the exact 61-pose sweep from −15°
 through +15°: maximum drive-core, complete-body, and short-peg overlaps are
-all 0.000000 mm³. The short peg has an exact 8.234 mm BRep minimum; the AABB
+all 0.000000 mm³. The short peg has an exact 10.028 mm BRep minimum; the AABB
 screen reaches zero where its boxes overlap, which is inconclusive rather than
 contact. The fused body/pivot is one valid watertight solid. The body/deck gap
 is 0.200 mm, minimum nominal spline-socket wall is 0.98 mm, and the Ø6.0/Ø4.3

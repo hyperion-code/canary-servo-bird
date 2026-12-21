@@ -230,13 +230,25 @@ def make_sensor_side_vent_cuts() -> cq.Workplane:
             D.sensor_side_vent_width,
             D.sensor_side_vent_height,
             center=center,
-            z=26.0,
+            z=DECK_Z - 1.0 - D.sensor_side_vent_height,
             angle=SENSOR_VENT_ANGLE,
             radius=0.75,
         )
         cuts = cut if cuts is None else cuts.union(cut)
     assert cuts is not None
     return cuts
+
+
+def air_paths():
+    """Check a straight passage from outside each slot over the sensor proxy."""
+    radius = math.hypot(*SENSOR_CENTER)
+    outer = R + 1
+    for offset in (-D.sensor_side_vent_spacing, 0, D.sensor_side_vent_spacing):
+        yield rotated_rounded_box(
+            outer - radius, 1.5, 0.7,
+            center=offset_point(polar((outer + radius)/2, SENSOR_VENT_ANGLE),
+                                offset, SENSOR_VENT_ANGLE + 90),
+            z=DECK_Z - D.comfortable_vertical_margin + 0.15, angle=SENSOR_VENT_ANGLE)
 
 
 def make_top() -> tuple[cq.Workplane, cq.Workplane]:
@@ -776,6 +788,7 @@ def render_top_section(
     )
     top_half = top.intersect(clip)
     body_half = body.intersect(clip)
+    render_flush_and_air(top, body, sensor)
 
     fig = plt.figure(figsize=(14, 7.4), dpi=150, facecolor="#F4F2EC")
     axial = fig.add_subplot(1, 2, 1, projection="3d", facecolor="#F4F2EC")
@@ -833,6 +846,41 @@ def render_top_section(
     fig.text(0.975, 0.955, "PROVISIONAL — NOT FOR PRINT", fontsize=11, color="#A13C32", ha="right")
     fig.subplots_adjust(left=0.01, right=0.99, top=0.86, bottom=0.07, wspace=0.02)
     fig.savefig(path, dpi=150, facecolor=fig.get_facecolor())
+    plt.close(fig)
+
+
+def render_flush_and_air(top, body, sensor):
+    """Plot only the planar cut faces, so the passage remains visible."""
+    from matplotlib.collections import PolyCollection
+    fig, (leg, air) = plt.subplots(1, 2, figsize=(13, 5), facecolor="#faf9f5")
+    clip = cq.Workplane("XY").box(140, 80, 100, centered=(True, False, False))
+    def section(ax, part, angle, color):
+        half = part.rotate((0,0,0), (0,0,1), -angle).intersect(clip)
+        tri = cq_triangles(half, 0.025)
+        faces = tri[np.max(np.abs(tri[:,:,1]), axis=1) < 1e-6]
+        assert len(faces)
+        ax.add_collection(PolyCollection(faces[:,:,[0,2]], facecolor=color, edgecolor=color, linewidth=.15))
+    for ax in (leg, air):
+        ax.set_aspect("equal")
+        ax.axis("off")
+    section(leg, body, math.degrees(math.atan2(7.5,5.5)), "#bd832c")
+    section(leg, top, 0, "#526876")
+    leg.set(xlim=(-7,10), ylim=(34,45.5))
+    leg.axhline(43, color="#20746c", ls="--")
+    leg.text(-6.8,43.45,"Flush with leg", color="#175e58", weight="bold")
+    leg.set_title("Perch   /   0 mm projection", loc="left", weight="bold")
+    section(air, top, SENSOR_VENT_ANGLE, "#526876")
+    section(air, sensor, SENSOR_VENT_ANGLE, "#bd832c")
+    section(air, list(air_paths())[1], SENSOR_VENT_ANGLE, "#63c6bb")
+    air.set(xlim=(20,59), ylim=(20,44))
+    air.text(32,31,"Sensor envelope",ha="center",fontsize=9)
+    air.text(55.5,30,"Room\nair",ha="center")
+    air.annotate("", (32,35.5), (56,35.5), arrowprops=dict(arrowstyle="->",color="#125b55",lw=2))
+    air.text(21,41,"2 mm above the modeled sensor face",color="#175e58")
+    air.set_title("CO₂ access   /   middle side slot", loc="left", weight="bold")
+    fig.text(.05,.045,"CAD sections  •  Three 2.2 × 8 mm slots  •  Sensor height and membrane location remain provisional")
+    fig.tight_layout(rect=(.035,.1,.98,.96))
+    fig.savefig(OUT / "flush-perch-sensor-air.png", dpi=115)
     plt.close(fig)
 
 
@@ -1139,6 +1187,9 @@ def write_validation_report(
     uncut_wall = annulus(R, INNER_R, DECK_Z)
     side_vent_wall_volume = overlap_volume(uncut_wall, side_vent_cuts)
     side_vent_refill = overlap_volume(top, side_vent_cuts)
+    obstacles = (top, bottom, sensor, sg90, teensy, rails, wire_volume, usb, usb_cradle, power_keepout)
+    blocked = [sum(overlap_volume(item, path) for item in obstacles) for path in air_paths()]
+    assert len(blocked) == 3 and max(blocked) < 1e-7, blocked
     wire_box = wire_volume.val().BoundingBox()
     teensy_box = teensy.val().BoundingBox()
     sg90_box = sg90.val().BoundingBox()
@@ -1455,6 +1506,8 @@ def write_validation_report(
             f"uncut-wall intersection={side_vent_wall_volume:.3f} mm³; refill={side_vent_refill:.6f} mm³"
         ),
         "",
+        f"- Outside to sensing face, three 1.5 × 0.7 mm passage probes, obstruction (mm³) {blocked}",
+        "- Keep wiring, glue and mounts clear of the sensing region. Verify response on assembled hardware.",
         "PROVISIONAL COMPONENT / KEEPOUT ENVELOPES",
         f"- SG90 sourced body envelope: {D.sg90_x:.2f} × {D.sg90_y:.2f} × {D.sg90_z:.2f} mm",
         f"- SG90 sourced width across ears: {D.sg90_ears_x:.2f} mm",

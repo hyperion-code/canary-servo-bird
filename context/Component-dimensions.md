@@ -65,7 +65,7 @@ its underside bears at `z=-2.60` on a 0.80 mm printed land, 0.90 mm ahead of
 the provisional spline tip. The integral body uses a distinct Ø2.2 mm shank
 clearance bore, and only the shank enters the servo. The modeled screw-tip to
 pilot-floor clearance is 0.30 mm. The active exterior feature is a plain, flat
-Ø6.0 × 3.0 mm hollow peg from `z=0.6` to `z=3.6`; the tunnel remains open and
+Ø6.0 × 1.2 mm hollow peg from `z=0.6` to `z=1.8`; the tunnel remains open and
 leaves a 0.85 mm radial printed wall. The former long stem, toe arcs,
 decorative nub, button, counterbore, interference plug, and pick notch are absent. These are concept
 values, not TowerPro-sourced dimensions. Measure the exact servo output, screw,

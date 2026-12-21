@@ -34,7 +34,7 @@
   detachable body-to-carrier interface. Keep the wing as a separate
   free-floating shoulder part retained axially with running clearance. Never
   carry servo torque through or clamp the wing bearing. The active exterior
-  feature is a plain, flat Ø6.0 × 3.0 mm hollow peg from `z=0.6` to `z=3.6`,
+  feature is a plain, flat Ø6.0 × 1.2 mm hollow peg from `z=0.6` to `z=1.8`,
   centered on the drive axis, with an open Ø4.3 mm screw-head/driver tunnel and
   0.85 mm radial wall. The earlier 16.75 mm stem, toe arcs, decorative nub,
   front counterbore, button, and pick notch are superseded and must not return. The
@@ -76,7 +76,7 @@
   access button, locating counterbore, interference plug, toe arc, or decorative top
   feature. Keep this drive and support path mechanically independent of the
   free-wing bearing. Across the current 61-pose sweep, the exact peg-to-wing
-  BRep distance stays at or above 8.234 mm and complete-body overlap is zero.
+  BRep distance stays at or above 10.028 mm and complete-body overlap is zero.
   The axis-aligned-box screen can reach zero because its boxes overlap; that is
   inconclusive and is not a contact result.
 - Keep all unmeasured fit, press-fit, counterbore, fastener, board, and enclosure

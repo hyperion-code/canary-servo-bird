@@ -20,7 +20,7 @@ the next servo-driven revision.
   hidden integral web, pivot rod/shaft, and short hollow peg are fused rather than joined by
   a detachable carrier. This places the pivot 0.30 mm closer to the lower body
   than the prior `(-1, -42.9)` checkpoint. The active exterior feature is a
-  plain, flat Ø6.0 × 3.0 mm peg at `z=0.6..3.6` with an open Ø4.3 mm screw-head
+  plain, flat Ø6.0 × 1.2 mm peg at `z=0.6..1.8` with an open Ø4.3 mm screw-head
   and driver tunnel and 0.85 mm radial wall. The former long stem, toe arcs,
   decorative nub, button, counterbore, and pick notch are removed. The separate
   wing remains free on a keyless Ø7 shaft in a circular Ø7.6 bore; its visible
@@ -37,7 +37,7 @@ the next servo-driven revision.
   Ø4.0 mm head passes through the Ø4.3 mm tunnel and bears on a deep local seat
   just 0.90 mm ahead of the spline tip, while only its Ø2.0 mm shank continues
   through the Ø2.2 mm body clearance bore into the servo. Across 61 modeled
-  poses, the exact peg/wing BRep distance is at least 8.234 mm and all checked
+  poses, the exact peg/wing BRep distance is at least 10.028 mm and all checked
   overlaps are zero. All fits remain measurement- and coupon-dependent.
 - **Clean base face:** the flat Ø105 mm visible face has only its centered
   Ø7.6 mm drive opening. The Ø14 support is buried below the face, the moving

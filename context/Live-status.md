@@ -1,11 +1,11 @@
 # Live collaboration status
 
-Last updated: **2026-12-20 — local servo-screw seat checkpoint**
+Last updated: **2026-12-20 — flush perch and side vent checkpoint**
 
 ## Git state
 
 - Shared branch: `main`
-- Parent of this checkpoint: `487e46a822dc7af63d054ee379c08250481d33dd`
+- Parent of this checkpoint: `6daa9237569cb26f11160ff45df90efe541122c8`
 - Remote: `hyperion-code/canary-servo-bird`
 - Verified concept checkpoints are integrated directly to `main`; draft pull
   requests are not part of the requested workflow.
@@ -29,8 +29,8 @@ Last updated: **2026-12-20 — local servo-screw seat checkpoint**
   it uses a circular Ø7 shaft in a circular Ø7.6 bore. Its retainer must leave
   axial running clearance and must not key, clamp, or transmit servo torque to
   the wing.
-- The active exterior feature is a plain, flat Ø6.0 × 3.0 mm hollow peg from
-  `z=0.6` to `z=3.6` with an open Ø4.3 mm screw-head/driver tunnel and 0.85 mm
+- The active exterior feature is a plain, flat Ø6.0 × 1.2 mm hollow peg from
+  `z=0.6` to `z=1.8` with an open Ø4.3 mm screw-head/driver tunnel and 0.85 mm
   radial wall.
   The former 16.75 mm stem, toe arcs, decorative nub, front counterbore,
   button, and pick notch are superseded.
@@ -60,7 +60,7 @@ Last updated: **2026-12-20 — local servo-screw seat checkpoint**
 - The active free-wing outline is uniformly 8% larger about the unchanged
   shoulder center. Mid-face planar area increases 16.64%; the active pivot is
   rebuilt as an unscaled round Ø7 shaft in a circular Ø7.6 body bore.
-- The visible feature is a flat Ø6.0 × 3.0 mm hollow peg with an open Ø4.3 mm
+- The visible feature is a flat Ø6.0 × 1.2 mm hollow peg with an open Ø4.3 mm
   access bore. Body, hidden web, rear shaft, and peg remain one
   continuous printable driven solid.
 - The integral body-drive solid rotates with the servo; the free wing receives
@@ -72,7 +72,7 @@ Last updated: **2026-12-20 — local servo-screw seat checkpoint**
   actual round replacement and an axial section of the Ø2.9/Ø3.4 mm screw
   stack.
 - The exact 61-pose sweep from −15° through +15° reports zero drive-core,
-  complete-body, and short-peg overlap. The short peg has an exact 8.234 mm
+  complete-body, and short-peg overlap. The short peg has an exact 10.028 mm
   BRep minimum. Its AABB screen can reach zero where boxes overlap; exact
   geometry proves that is not contact. The fused body/pivot is one valid
   watertight body.

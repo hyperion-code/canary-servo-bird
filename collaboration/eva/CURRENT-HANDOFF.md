@@ -25,16 +25,20 @@
 
 ## Current checkpoint
 
+- Ian requested a perch flush with the leg and room air access for the CO₂ sensor.
+- Trimmed 1.8 mm from the perch and raised all three slots 2 mm. Keep wiring and glue away from the sensor face.
+- [Inspect both CAD sections](../../outputs/concepts/flush-perch-sensor-air.png). All three modeled passages are clear. Check response after assembly.
+
 - The long 16.75 mm stem, toe arcs, decorative nub, white button, locating
   counterbore, and pick notch are removed from the active body drive.
-- The replacement is a flat, open Ø6.0 × 3.0 mm hollow peg from `z=0.6` to
-  `z=3.6`, concentric with the drive axis. Its Ø4.3 screw-head/driver tunnel
+- The replacement is a flat, open Ø6.0 × 1.2 mm hollow peg from `z=0.6` to
+  `z=1.8`, concentric with the drive axis. Its Ø4.3 screw-head/driver tunnel
   remains open and leaves 0.85 mm radial wall.
 - Ian flagged that the servo screw was bearing too far from the motor shaft.
   The screw now loads from the bird/front side: its Ø4.0 head bears at
   `z=-2.60` on a 0.80 mm printed land, 0.90 mm ahead of the spline tip; only
   its Ø2.0 shank continues through the Ø2.2 body clearance into the SG90.
-- The 61-pose sweep from −15° through +15° reports an exact 8.234 mm
+- The 61-pose sweep from −15° through +15° reports an exact 10.028 mm
   short-peg/free-wing BRep minimum and 0.000000 mm³
   complete-body/free-wing overlap.
 - The free wing remains unchanged: round Ø7 shaft in a circular Ø7.6 body

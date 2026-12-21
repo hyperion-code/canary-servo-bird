@@ -86,7 +86,7 @@ class Dims:
     # from the visible/front side with a printable annular wall.
     short_peg_diameter: float = 6.0
     short_peg_back_z: float = 0.6
-    short_peg_front_z: float = 3.6
+    short_peg_front_z: float = 1.8
     foot_collar_outer_diameter: float = 7.6
     foot_collar_inner_diameter: float = 4.8
     foot_collar_axial_width: float = 1.0
@@ -1425,7 +1425,7 @@ def render_short_drive_peg(
         0.02,
         (
             f"deep head seat {D.direct_screw_seat_z:.2f} mm · front-loaded short screw\n"
-            f"open Ø{D.direct_screw_access_diameter:.1f} head tunnel through a 3.0 mm peg"
+            f"open Ø{D.direct_screw_access_diameter:.1f} head tunnel flush with leg"
         ),
         transform=section.transAxes,
         ha="center",
@@ -1579,7 +1579,7 @@ def render_section(
         ),
         (
             f"Plain hollow peg z{D.short_peg_back_z:.1f}–{D.short_peg_front_z:.1f}; "
-            f"Ø{D.short_peg_diameter:.1f} × 3.0 mm with one circular opening"
+            f"Ø{D.short_peg_diameter:.1f} flush with leg"
         ),
         "Provisional SG90 spline socket carries torque directly in the integral body*",
         (
@@ -2195,8 +2195,10 @@ def validate_and_export(
     short_peg = solid(parts["short_peg"])
     short_peg_box = short_peg.BoundingBox()
     short_peg_length = D.short_peg_front_z - D.short_peg_back_z
-    if abs(short_peg_length - 3.0) > 1e-9:
-        raise AssertionError(("short peg length", short_peg_length))
+    projection = short_peg_box.zmax - (D.integral_web_z + D.integral_web_thickness)
+    if abs(projection) > 1e-6:
+        raise AssertionError(("peg projection beyond leg", projection))
+    report.append(f"- Perch projection beyond leg={projection:.3f} mm")
     if access_wall < 0.65:
         raise AssertionError(("short peg access wall", access_wall))
     if abs(short_peg_box.zmin - D.short_peg_back_z) > 1e-6 or abs(short_peg_box.zmax - D.short_peg_front_z) > 1e-6:

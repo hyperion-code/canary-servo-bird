@@ -38,7 +38,7 @@ This is a starting point for visualization, not approved CAD:
    Ø105 mm circular base and map the bird's active local foot point
    `(-1, -42.6)` onto it. This is 0.30 mm closer to the lower body than the
    prior `(-1, -42.9)` checkpoint.
-6. Use a plain, flat Ø6.0 × 3.0 mm hollow peg from `z=0.6` to `z=3.6`, with an
+6. Use a plain, flat Ø6.0 × 1.2 mm hollow peg from `z=0.6` to `z=1.8`, with an
    open Ø4.3 mm screw-head/driver tunnel and 0.85 mm radial wall. The archived
    body geometry, hidden diagonal integral web, pivot rod/shaft, and peg form one continuous
    printable driven solid. The former long stem, toe arcs, decorative nub,

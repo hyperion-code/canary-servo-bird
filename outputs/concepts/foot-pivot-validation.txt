@@ -8,8 +8,9 @@ PRINTED SOLID / MESH EXPORT CHECKS
 - integral-body-drive: valid single solid; STL watertight=True, volume=True, bodies=1; bbox=52.058 × 87.801 × 17.291 mm
 - free-wing: valid single solid; STL watertight=True, volume=True, bodies=1; bbox=27.630 × 56.582 × 17.172 mm
 - wing-retainer: valid single solid; STL watertight=True, volume=True, bodies=1; bbox=14.006 × 14.002 × 2.413 mm
+- Perch projection beyond leg=0.000 mm
 - STEP re-import: valid=True, solids=8
-- Integral body/pivot: watertight=True, bodies=1; pre-union seam overlap=47.028245 mm³
+- Integral body/pivot: watertight=True, bodies=1; pre-union seam overlap=47.028244 mm³
 - approved +8% full-profile free-wing concept (no relief): watertight=True, bodies=1
 - Old cup, printed adapter, separate horn proxy, and separate bearing block are absent.
 
@@ -19,7 +20,7 @@ DIRECT SG90 / ENCLOSURE SUPPORT
 - Provisional spline 20T Ø4.80/Ø4.20; socket Ø5.04/Ø4.44; minimum wall=0.98 mm
 - Body/SG90 overlap=0.000000 mm³; distance=0.087 mm
 - Included screw proxy Ø4.00 head / Ø2.00 shank; body pass Ø2.20; front head tunnel Ø4.30
-- Plain hollow peg Ø6.00 × 3.00 mm at z=0.60..3.60; head-tunnel radial wall=0.85 mm
+- Plain hollow peg Ø6.00 × 1.20 mm at z=0.60..1.80; head-tunnel radial wall=0.85 mm
 - Front-loaded head radial insertion clearance=0.15 mm; head/body distance=0.000000 mm; screw/body overlap=0.000000 mm³
 - Local bearing plane z=-2.60; printed load land=0.80 mm; spline-tip-to-seat=0.90 mm; bearing annulus≈8.77 mm²
 - Head/servo overlap=0.000000 mm³; shank/thread engagement envelope=3.007682 mm³; screw-tip bottom clearance=0.30 mm
@@ -42,10 +43,10 @@ BODY DRIVEN / WING FREE
 - Body, hidden web, rear shaft, and short hollow peg are one driven solid. The separate wing receives translation only and stays gravity referenced.
 
 61-POSE FREE-WING CLEARANCE
-- Required minimum=0.500 mm; drive core=8.234 mm at +15.0°; overlap=0.000000 mm³
-- Short-peg exact BRep minimum=8.234 mm at +15.0°; AABB screening minimum=0.000 mm at -15.0° (zero is inconclusive, not contact)
+- Required minimum=0.500 mm; drive core=10.000 mm at +5.0°; overlap=0.000000 mm³
+- Short-peg exact BRep minimum=10.028 mm at +15.0°; AABB screening minimum=0.000 mm at -15.0° (zero is inconclusive, not contact)
 - Short-peg overlap=0.000000 mm³; complete body overlap=0.000000 mm³
-- Core z=-6.051..3.601; wing z=-0.553..16.620
+- Core z=-6.051..1.801; wing z=-0.553..16.620
 
 FREE WING JOINT — UNCHANGED
 - Round shaft/body bore Ø7.00/Ø7.60; no key, lug, flat, or torque feature.
@@ -54,8 +55,8 @@ FREE WING JOINT — UNCHANGED
 - Pilot/bore refill=0.000000/0.000000 mm³; former keyway restoration=313.955954 mm³; screw/pilot engagement=4.100957 mm³
 
 PRESENTATION / LOAD CONTEXT
-- Short plain peg Ø6.00 × 3.00 mm; flat front face and open driver bore
-- Bird COM=(0.247, 42.380, 6.968) mm; in-plane lever=42.38 mm; solid-PLA illustration=39.6 g / 0.0165 N·m wall-plane moment
+- Short plain peg Ø6.00 × 1.20 mm; flat front face and open driver bore
+- Bird COM=(0.247, 42.413, 6.971) mm; in-plane lever=42.41 mm; solid-PLA illustration=39.6 g / 0.0165 N·m wall-plane moment
 
 UNVALIDATED / MEASUREMENT GATES
 - Actual SG90 spline form/diameters/output height and included screw head/shank/under-head length/driver size/tapped depth.

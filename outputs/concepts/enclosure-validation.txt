@@ -92,6 +92,8 @@ PROVISIONAL ENCLOSURE / INTERFACE DIMENSIONS
 - No raised pads, rear-face recess, or top-face vent slots are present.
 - Concealed perimeter airflow: 3 × (2.20 × 8.00 mm) wall slots near the SEN0678 sector; uncut-wall intersection=174.776 mm³; refill=0.000000 mm³
 
+- Outside to sensing face, three 1.5 × 0.7 mm passage probes, obstruction (mm³) [0.0, 0.0, 0.0]
+- Keep wiring, glue and mounts clear of the sensing region. Verify response on assembled hardware.
 PROVISIONAL COMPONENT / KEEPOUT ENVELOPES
 - SG90 sourced body envelope: 22.70 × 12.20 × 27.00 mm
 - SG90 sourced width across ears: 32.30 mm
