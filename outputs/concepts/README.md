@@ -4,6 +4,14 @@ These are geometry-derived provisional concepts, not print-ready production
 CAD. Physical SG90, fastener, printer-fit, SEN0678, USB-adapter, wiring, and
 material checks are still required.
 
+## Housing-only prototype
+
+[Inside view](Canary-91-BaseOnly.png) · [STL](Canary-91-BaseOnly.stl) · [STEP](Canary-91-BaseOnly.step)
+
+Run work/mg996r_base91.py and Blender studio --base91. The Ø91 × 56.3 mm top prints front down. The rear seat accepts a future 2.2 mm cover with a matching port relief. The four cover, four servo and two sensor pilots are Ø2.85 for nominal M3 screws. The housing has an open rear USB notch with 1.5 mm nominal adapter relief. Verify the physical cover, connector, wiring and motor fit. Preserve the 0.10 mm per-side grip beads.
+
+One valid solid and one watertight mesh. Checked clearances against the compact electronics, sensor vent paths, fastener engagement, motor and moving flange. This prototype supersedes the closed volume for printing. The plate, bird and other parts are excluded.
+
 ## Straight wall and flush bridge
 
 [Assembly](mg996r-compact.png) · [Bridge comparison](mg996r-bridge.png) · [Depth section](mg996r-z.png) · [Body STEP](mg996r-flush.step) · [Face-down STL](mg996r-flush.stl)

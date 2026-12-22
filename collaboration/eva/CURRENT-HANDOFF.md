@@ -2,6 +2,9 @@
 
 ## Active MG996R revision
 
+- Ian requested a P1S prototype of the 91 mm housing alone. [Open housing](../../outputs/concepts/Canary-91-BaseOnly.png) includes motor retention, sensor posts, vents and an open USB-C notch. No bottom plate.
+- Hardware fit pending. Keep four header positions per row in this layout. No firmware changes.
+
 - Ian prefers straight walls. Current concept is [91 × 56.3 mm](../../outputs/concepts/mg996r-compact.png). The servo leaves 12.2 mm for the rear stack including cover.
 - [Bridge](../../outputs/concepts/mg996r-bridge.png) corrected per Ian. Reinforce toward the servo only, flush with the rear flange. Use the updated mg996r-flush body, superseding e76bfd4. The cap and free wing are unchanged.
 
