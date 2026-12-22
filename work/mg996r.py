@@ -13,8 +13,8 @@ from matplotlib.collections import PolyCollection
 
 out = f.OUT
 # Bird coordinates. Front skin -3.4 clears the moving rear wing retainer.
-R, floor, deck = 58., -54.2, -6.4
-e.D = replace(e.D, enclosure_od=116, bottom_bolt_circle=49, diagonal_posts=True)
+R, floor, deck = 74., -54.2, -6.4
+e.D = replace(e.D, enclosure_od=2*R, bottom_bolt_circle=R-9, diagonal_posts=True)
 e.BOTTOM_R = R - e.D.wall - .25
 f.D = replace(f.D, shaft_diameter=10, bearing_bore_diameter=10.6,
     short_peg_diameter=10, hidden_hub_diameter=10, integral_web_axis_width=10, integral_web_body_width=9,
@@ -50,8 +50,8 @@ def contact(a,b,label):
     assert shape(a).distance(shape(b)) < 1e-6, label
 
 # 40.7 x 19.7 x 42.9 family envelope. Ear and output datums provisional.
-top = pin(0,0,deck,116,3).union(e.annulus(R,54.7,deck-floor,floor))
-top = top.union(e.annulus(54.7,51.5,2,floor+2.4)).union(pin(0,0,-7.7,16,4))
+top = pin(0,0,deck,2*R,3).union(e.annulus(R,R-3.3,deck-floor,floor))
+top = top.union(e.annulus(R-3.3,R-6.5,2,floor+2.4)).union(pin(0,0,-7.7,16,4))
 major = 3.0
 pilot = major - 0.15
 top = top.cut(pin(0,0,-8,D.bearing_bore_diameter,8))
@@ -111,19 +111,17 @@ arch = f.with_integral_body_drive(arch,core)
 body = arch['integral_body_shape'].cut(shape(trim)).clean()
 wing = arch['wing_shape']
 ret = f.make_free_wing_retainer()
-# Radial port. Only the 7 mm high band is chord-cut.
+# Measured installed length and casing. Allow 1.5 mm per side for centering and bonding.
 angle = -90
 def radial(part,deg=angle):
     return part.rotate((0,0,0),(0,0,1),deg)
-face = math.sqrt(R**2-7**2)
-pad = box(face-4,0,-22,4,14,8)
-top = top.union(radial(pad)).cut(radial(box(face+2,0,-21.5,4,16,7)))
-def nose(start,length,width,height):
-    return cq.Workplane('YZ',origin=(start,0,-18)).slot2D(width,height).extrude(length)
-top = top.cut(radial(nose(face-7,9,9.6,4)))
-# Both receptacles share x=0, z=-18. Measure installed reach from PCB
-# edge to USB-C face with the Micro-B male fully seated.
-reach = 8.50
+reach,width,thick,buffer = 24.,11.,6.,1.5
+face = math.sqrt(R**2-8**2)
+top = top.cut(radial(box(face+2,0,-23.5,4,18,11)))
+pad = radial(box(face-5,0,-24.5,5,18,13))
+# Clip the reinforcement to the round wall and keep it entirely inside the flat.
+top = top.union(pad.intersect(pin(0,0,-25,2*R,15)))
+top = top.cut(radial(box(face-3,0,-22.5,10,width+2*buffer,thick+2*buffer)))
 edge = face - reach
 mid = edge - 35.56/2
 board_z = -18 - 2.5/2 - 1.57
@@ -135,22 +133,20 @@ for sign in (-1,1):
     ledge = box(mid,sign*9.5,board_z+1.57,31,3,2)
     guide = radial(rail.union(ledge))
     top = top.union(guide)
-# Neck is the installed plug envelope outside the Micro-B jack.
-socket = radial(nose(face-6,6,9,3.4).union(box(face-6.75,0,-21,1.5,12,6)))
-micro = radial(box(edge+(reach-7.5)/2,0,-19.25,reach-7.5,8,2.5))
-usb = socket.union(micro)
+# Conservative full-size housing to the PCB edge, with jack engagement internal.
+usb = radial(box(face-reach/2,0,-18-thick/2,reach,width,thick))
 plug = radial(box(face+7,0,-21.25,14,13,6.5))
-contact(top,plug,'cable head flat')
-contact(socket,plug,'flush port')
-contact(micro,jack,'Micro-B mating plane')
-for item in (jack,micro,socket,plug):
+clear(top,plug,'external head')
+contact(usb,plug,'flush face')
+contact(usb,jack,'micro mating plane')
+for item in (jack,usb,plug):
     center = shape(item).BoundingBox().center
     assert abs(center.x)<1e-6 and abs(center.z+18)<1e-6
-assert abs(shape(socket).BoundingBox().ymin+face)<1e-6
+assert abs(shape(usb).BoundingBox().ymin+face)<1e-6
 assert edge-35.56-12.15>1
 # SEN0678 V1.0 drawing: 32 x 22 x 1.6, two holes at 15 pitch.
 # Inset scaled from artwork. M3 hole, connector and chip envelopes provisional.
-sx,sy = -36.,5.
+sx,sy = 22.-R,5.
 pcb_z = -29.
 pcb = e.rounded_box(32,22,1.6,center=(sx,sy),z=pcb_z,radius=3.5)
 sensor_bolts = []
@@ -162,13 +158,13 @@ for y in (sy-7.5,sy+7.5):
     sensor_bolts.append(pin(sensor_x,y,pcb_z-2,5.5,2).union(pin(sensor_x,y,pcb_z,major,8)))
 chip = box(sx-1.7,sy,pcb_z-1.17,4,3,1.17)
 sht = box(sensor_x,sy,pcb_z-1,1.5,1.5,1)
-gravity = box(-22,sy,pcb_z-7,12,13,7)
+gravity = box(sx+14,sy,pcb_z-7,12,13,7)
 sensor = pcb.union(chip).union(sht).union(gravity)
 power = box(0,31,-28,18,20,10)
 paths = []
 for y in (sy-4,sy,sy+4):
-    top = top.cut(box(-56,y,-37,12,2.2,8))
-    paths.append(box(-48,y,-34.5,24,1.5,2))
+    top = top.cut(box(2-R,y,-37,12,2.2,8))
+    paths.append(box(10-R,y,-34.5,24,1.5,2))
 contact(sensor,top,'PCB rests on posts')
 for bolt in sensor_bolts:
     contact(bolt,sensor,'head bears on PCB')
@@ -198,7 +194,7 @@ contact(body,screw,'bearing')
 contact(body,motor,'spline end')
 contact(top,motor,'posts')
 contact(board,usb,'adapter')
-contact(top,usb,'glue pad')
+assert abs(shape(top).distance(shape(usb))-buffer)<1e-5
 clear(cap,screw,'cap to screw')
 clear(f.make_included_servo_screw_head(),motor,'head')
 assert overlap(screw,motor)>0
@@ -216,7 +212,7 @@ print('Fit checks passed',flush=True)
 
 printed = dict(top=top,bottom=bottom,body=body,wing=wing,retainer=ret,cap=cap)
 plate.PARTS = tuple(plate.Part('mg996r-'+k+'.stl',k,c) for k,c in
-    zip(printed,[(65,65),(190,65),(43,185),(105,180),(143,180),(165,180)]))
+    zip(printed,[(77,179),(182,74),(46,53),(91,53),(178,195),(201,195)]))
 plate.OUTPUT = out/'mg996r-inspection.3mf'
 for name,p in printed.items():
     assert shape(p).isValid() and len(shape(p).Solids())==1,name
@@ -250,7 +246,7 @@ def panel(rect,title,x,y):
     ax.axis('off')
     ax.set_title(title,loc='left',weight='bold',color=ink)
     return ax
-ax=panel([.02,.1,.46,.8],'01   Rear access  /  cover removed',(-60,60),(-60,60))
+ax=panel([.02,.1,.46,.8],'01   Rear access  /  cover removed',(-77,77),(-77,77))
 for p,col in [(top,'#d3dce0'),(motor,blue),(board,green),(usb,gold),(sensor,green),(power,'#ada5bb')]:
     plot(ax,p,col)
 for bolt in fasteners+sensor_bolts:
@@ -269,7 +265,7 @@ ax=panel([.49,.12,.49,.32],'04   Radial USB-C  /  common connector axis',(9,79),
 for p,col in [(top,ink),(board,green),(usb,gold),(plug,blue)]:
     plot(ax,radial(p,-angle),col,0)
 ax.axhline(-18,color=red,ls='--',lw=1)
-ax.text(39,-27,'8.5 mm installed reach',fontsize=9)
+ax.text(39,-27,'24 mm installed reach',fontsize=9)
 fig.text(.5,.49,'Four M3 mounts                 0.8 mm seat above spline',color=ink)
 fig.text(.04,.04,'MG996R   /   Provisional hardware envelopes     •     Verify ear spacing, spline, screws and adapter before printing',color=ink)
 fig.savefig(out/'mg996r-fit.png',dpi=110)
@@ -290,9 +286,9 @@ assert abs(shape(ret).distance(shape(top))-.45)<1e-5
     'Cap nominal line fit, 0.30 radial overhang. Flange gap 0.20, rear retainer gap 0.45.\n'
     'SEN0678 on two posts at 15 pitch. M3 x 8, 2.85 pilot and assumed 3.4 PCB clearance.\n'
     'Left vents to sensor face. USB-C at six oclock. Diagonal cover pattern.\n'
-    'Three side vent paths clear. Adapter shoulder contacts pad. 20 mm wire allowance.\n'
+    'Three side vent paths clear. USB bonding gap 1.50 per side. 20 mm wire allowance.\n'
     'Four spring beads with 0.10 nominal interference per side. No other motor overlap.\n'
-    'Flush radial USB-C. 14 x 7 chord, 13 x 6.5 plug envelope clears. Rigid 8.5 mm installed reach.\n'
+    'Flush radial USB-C. 16 x 11 chord, 13 x 6.5 plug envelope clears. 24 x 11 x 6 measured adapter in 14 x 9 opening.\n'
     f'USB axes x=0 z=-18. PCB edge y={-edge:.3f}. Clearance to cradle envelope {edge-35.56-12.15:.3f}. OD {2*R:.1f}.\n'
     f'61 poses +/-15 degrees. Drive clearance >= {gap:.3f} mm. Body/wing overlap {sweep["integral-body-maximum-overlap"]:.6f} mm3.\n'
     'Measure actual hardware and test thread fit, printed spline strength, cap retention, sensor placement and response.\n',

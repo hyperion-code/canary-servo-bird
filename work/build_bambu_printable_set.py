@@ -94,6 +94,13 @@ def assert_xy_separation(meshes: list[trimesh.Trimesh]) -> None:
                 first.bounds[0, 1], second.bounds[0, 1]
             )
             if overlap_x > 0 and overlap_y > 0:
+                # Round shells nested diagonally can have overlapping boxes.
+                # Prove separation by projecting every vertex onto the line of centers.
+                direction = second.bounds[:,:2].mean(axis=0)-first.bounds[:,:2].mean(axis=0)
+                if np.linalg.norm(direction)>0:
+                    axis = direction / np.linalg.norm(direction)
+                    if (second.vertices[:,:2] @ axis).min() - (first.vertices[:,:2] @ axis).max() >= 3:
+                        continue
                 raise AssertionError(
                     (
                         "plate XY overlap",

@@ -21,8 +21,6 @@ def panel(i,title,limits,note):
     return ax
 def section(ax,index,color,z,turn=0,vertical=False):
     p=parts[index].rotate((0,0,0),(0,0,1),turn)
-    if index==4:
-        p=p.intersect(cq.Solid.makeBox(24,18,20,(-12,44 if turn else -62,-28)))
     if vertical:
         p=p.rotate((0,0,0),(1,0,0),-90)
     p=p.intersect(cq.Solid.makeBox(180,180,100,(-90,-90,z)))
@@ -33,10 +31,10 @@ def section(ax,index,color,z,turn=0,vertical=False):
             if not t: continue
             tri=np.array([a.toTuple() for a in v])[np.array(t)]
             ax.add_collection(PolyCollection(tri[:,:,:2],facecolors=color,edgecolors=color,lw=.25,antialiaseds=False))
-ax=panel(0,'01   Flush USB-C',(-12,12,46,62),'14 × 7 flat   /   0.42 maximum cut\nDashed line shows the original wall.')
+ax=panel(0,'01   Flush USB-C',(-12,12,61,77),'16 × 11 flat   /   0.43 maximum cut\nDashed line shows the original wall.')
 for n,c in [(0,ink),(4,gold)]: section(ax,n,c,-18,180)
 x=np.linspace(-10,10,201)
-ax.plot(x,np.sqrt(58**2-x**2),'--',color=red,lw=1.2)
+ax.plot(x,np.sqrt(74**2-x**2),'--',color=red,lw=1.2)
 ax=panel(1,'02   Servo cradle',(-12,33,-16,16),'Four flexible ribs grip the case.\nFixed center lands take adhesive.')
 for n,c in [(2,blue),(0,ink)]: section(ax,n,c,-28)
 ax.text(10.35,0,'19.7 mm case',ha='center',va='center',color=ink)
@@ -53,27 +51,27 @@ def detail(rect,title,bounds):
     ax.axis('off')
     ax.set_title(title,weight='bold',color=ink,loc='left',pad=10)
     return ax
-ax=detail([.03,.13,.36,.68],'01   Installed orientation   /   front datum',(-65,65,-65,65))
+ax=detail([.03,.13,.36,.68],'01   Installed orientation   /   front datum',(-83,83,-83,83))
 for n,c,z in [(0,ink,-33),(2,blue,-33),(3,green,-20),(4,gold,-18),(5,green,-28),(18,red,-30),(19,red,-30)]:
     section(ax,n,c,z)
 ax.text(10,0,'Servo',ha='center',va='center',color=ink)
 ax.text(0,-31,'Teensy',rotation=90,ha='center',va='center',color='white')
-ax.text(-35,5,'CO₂',ha='center',va='center',color='white')
-ax.text(0,-64,'USB-C',ha='center',color=ink,weight='bold')
-ax=detail([.405,.24,.345,.49],'02   Side vents and board',(-63,-13,-12,22))
+ax.text(-51,5,'CO₂',ha='center',va='center',color='white')
+ax.text(0,-81,'USB-C',ha='center',color=ink,weight='bold')
+ax=detail([.405,.24,.345,.49],'02   Side vents and board',(-79,-29,-12,22))
 for n,c,z in [(0,ink,-33),(5,green,-28),(5,gold,-29.5),(18,red,-30),(19,red,-30)]:
     section(ax,n,c,z)
 for y in (1,5,9):
-    ax.annotate('',(-41,y),(-62,y),arrowprops=dict(arrowstyle='->',lw=1.7,color='#1687c2'))
-ax.text(-38,-2,'STCC4',ha='center',color='white',size=9,weight='bold')
-ax.text(-22,5,'I²C',ha='center',va='center',color=ink,weight='bold')
-ax.annotate('',(-43,12.5),(-43,-2.5),arrowprops=dict(arrowstyle='<->',color='white'))
-ax.text(-42,11,'15 mm',color='white',size=9)
-ax=detail([.765,.18,.2,.60],'03   Screw and post',(-59,-36,-35,-1))
+    ax.annotate('',(-57,y),(-78,y),arrowprops=dict(arrowstyle='->',lw=1.7,color='#1687c2'))
+ax.text(-54,-2,'STCC4',ha='center',color='white',size=9,weight='bold')
+ax.text(-38,5,'I²C',ha='center',va='center',color=ink,weight='bold')
+ax.annotate('',(-59,12.5),(-59,-2.5),arrowprops=dict(arrowstyle='<->',color='white'))
+ax.text(-58,11,'15 mm',color='white',size=9)
+ax=detail([.765,.18,.2,.60],'03   Screw and post',(-75,-52,-35,-1))
 for n,c in [(0,ink),(5,green),(18,red)]:
     section(ax,n,c,2.5,vertical=True)
-ax.text(-44,-16,'Ø2.85\npilot',color=ink,size=10)
-ax.text(-44,-32,'M3 × 8',color=ink,size=10)
+ax.text(-60,-16,'Ø2.85\npilot',color=ink,size=10)
+ax.text(-60,-32,'M3 × 8',color=ink,size=10)
 fig.text(.04,.055,'Left wall vents   /   bottom cable exit',color=ink,weight='bold')
 fig.text(.405,.055,'Blue arrows show clear paths. Check screw fit and connector clearance on hardware.',color=ink,size=9)
 fig.savefig(out/'mg996r-sensor.png',dpi=125)

@@ -2,9 +2,9 @@
 
 ## Active MG996R revision
 
-- Ian wants inline USB ports and a way to reuse the previously printed base.
-- Rotated the Teensy 90° in the Ø116 shell. The [separate carrier](../../outputs/concepts/mg996r-teensy-retrofit.png) locates on two 3 mm rail stubs from 33bc853.
-- Measure the seated adapter before trimming. Assumed 8.5 mm installed reach leaves 1.37 mm to the cradle. The longer flexible layout is superseded.
+- Ian measured the installed USB adapter at 24 × 11 × 6 mm. Keep the Teensy inline and allow 1.5 mm clearance per side in a 14 × 9 opening.
+- [Existing Ø116 shell](../../outputs/concepts/mg996r-teensy-retrofit.png) uses a slotted carrier on 3 mm stubs and a 16 mm external collar. Enlarge the original opening through the pad.
+- [Flush option](../../outputs/concepts/mg996r-fit.png) needs the matching Ø148 top and back. Discard the earlier 8.5 mm reach assumption. Check physical jack height and glue fit.
 
 - Ian reported a rough tail and tight screw pilots. He wants a thinner body and a stronger foot.
 - [Print comparison](../../outputs/concepts/mg996r-print.png) shows the face-down tail, 9.6 mm body and Ø10 foot. Use the matched wing, cap and new top.

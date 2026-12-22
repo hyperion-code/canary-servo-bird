@@ -19,6 +19,19 @@ parts=cq.importers.importStep(str(out/'mg996r-assembly.step')).solids().vals()
 new,back,motor,board,usb=parts[:5]
 def box(x,y,z,w,l,h):
     return cq.Solid.makeBox(w,l,h,(x-w/2,y-l/2,z))
+# Open the previous port through the pad to clear the measured casing.
+# Register the collar to the original cylinder and print on its outer face.
+face = -usb.BoundingBox().ymin
+assert abs(usb.BoundingBox().ylen-24)<1e-6
+opening=box(0,-63,-22.5,14,32,9)
+old=old.cut(opening)
+outer=cq.Workplane("XZ",origin=(0,-55,-18)).rect(20,15).extrude(face-55).edges("|Y").fillet(2.5).val()
+collar=outer.cut(cq.Solid.makeCylinder(58,40,(0,0,-40))).cut(opening).clean()
+assert collar.isValid() and len(collar.Solids())==1
+assert collar.distance(old)<1e-6 and collar.intersect(old).Volume()<1e-6
+for obj in (old,collar):
+    assert abs(obj.distance(usb)-1.5)<1e-5
+assert abs(collar.BoundingBox().ymin+face)<1e-5
 # Dimensions in installed coordinates. The old rails were offset 1 mm left.
 ys=(-36.4,-15.6)
 base=box(-1,-26,-11.4,34.6,26.6,5)
@@ -46,7 +59,12 @@ name='mg996r-teensy-retrofit'
 cq.exporters.export(carrier,str(out/(name+'.step')))
 assert cq.importers.importStep(str(out/(name+'.step'))).val().isValid()
 cq.exporters.export(carrier.rotate((0,0,0),(0,1,0),180),str(out/(name+'.stl')))
-plate.PARTS=(plate.Part(name+'.stl','Teensy slotted retrofit',(128,128)),)
+ext='mg996r-usb-collar'
+cq.exporters.export(collar,str(out/(ext+'.step')))
+assert cq.importers.importStep(str(out/(ext+'.step'))).val().isValid()
+cq.exporters.export(collar.rotate((0,0,0),(1,0,0),90),str(out/(ext+'.stl')))
+plate.PARTS=(plate.Part(name+'.stl','Teensy slotted retrofit',(108,128)),
+             plate.Part(ext+'.stl','USB adapter collar',(151,128)))
 plate.OUTPUT=out/(name+'.3mf')
 plate.main()
 
@@ -69,8 +87,9 @@ def draw(ax,obj,color,cut=None):
         if t:
             tri=np.array([a.toTuple() for a in v])[np.array(t)]
             ax.add_collection(PolyCollection(tri[:,:,:2],facecolors=color,edgecolors=color,lw=.2,antialiaseds=False))
-ax=panel(.04,.24,'01   Connector alignment',(-24,24),(-61,-6))
+ax=panel(.04,.24,'01   Connector alignment',(-30,30),(-77,-6))
 draw(ax,old,ink,-18)
+draw(ax,collar,teal,-18)
 draw(ax,carrier,teal,-18)
 draw(ax,board,'#92c9c1')
 draw(ax,board,ink,-18)
@@ -82,13 +101,13 @@ draw(ax,carrier,teal,-8)
 for y in ys:
     draw(ax,box(-1,y,-9.4,31,2.6,3),gold)
 ax.text(-1,-26,'20.8 pitch',ha='center',va='center',rotation=90,color=ink)
-ax=panel(.62,.345,'03   Section through the stubs',(-59,-10),(-25,5))
-for obj,col in [(old,ink),(carrier,teal),(board,'#92c9c1'),(usb,gold)]:
+ax=panel(.62,.345,'03   Section through the stubs',(-76,-10),(-27,6))
+for obj,col in [(old,ink),(collar,teal),(carrier,teal),(board,'#92c9c1'),(usb,gold)]:
     draw(ax,obj.rotate((0,0,0),(0,0,1),-90).rotate((0,0,0),(1,0,0),-90),col,0)
 for y in ys:
     ax.fill_between([y-1.3,y+1.3],-9.4,-6.4,color=gold)
     ax.annotate('3.0',xy=(y,-8),xytext=(y,0),ha='center',color=ink,arrowprops={'arrowstyle':'->','color':red})
 ax.axhline(-18,color=red,ls='--',lw=1)
-for x,note in [(.04,'Shared axis at x = 0, z = −18.\nAssumed installed reach 8.5 mm.'),(.32,'Gold shows the remaining rails.\nEach slot is 31.6 × 3.2 × 3.6 deep.'),(.62,'Trim to 3 mm above the inner face.\nDry-fit the adapter before modifying the shell.')]:
+for x,note in [(.04,'Shared axis at x = 0, z = −18.\n24 mm reach   /   14 × 9 opening.'),(.32,'Gold shows the remaining rails.\nEach slot is 31.6 × 3.2 × 3.6 deep.'),(.62,'Trim to 3 mm above the inner face.\nCollar extends 16 mm beyond the old flat.')]:
     fig.text(x,.105,note,color=ink,size=10,linespacing=1.55)
 fig.savefig(out/(name+'.png'),dpi=120)

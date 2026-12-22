@@ -18,7 +18,7 @@ shaft and its existing Ø2.90 pilot. Use the revised top with the Ø10.6 bore
 for the Ø10 drive shaft. The previous top will not fit. All ten printed
 post pilots are Ø2.85 for M3. Cover and retainer clearance remains Ø3.4.
 
-The Ø116 × 50.8 mm housing keeps the motor axis centered. Four M3 × 10 screws
+The Ø148 × 50.8 mm housing keeps the motor axis centered. Four M3 × 10 screws
 enter from the rear through the ears into integral top posts. Remove the back
 to service them. The bird installs from the front with the drive screw and then
 the Ø10.6 cap. Its rounded lip replaces the final 1 mm of the foot and extends
@@ -38,30 +38,36 @@ Use a separately regulated servo supply with common ground and verify peak curre
 
 ### Inline USB and retrofit for the existing shell
 
-The Ø116 shell now has lengthwise guides facing six o’clock. The modeled
-Micro-B jack and flush USB-C opening share x = 0 and z = −18. The new top
-already includes the guides. Do not install the retrofit on it.
+Ian measured 24 mm from PCB edge to USB-C face and an 11 × 6 mm adapter.
+The 14 × 9 mm passage leaves 1.5 mm per side to center and bond the housing.
+The assumed jack axis is centered at x = 0, z = −18. Verify it on hardware.
 
-For the previous 33bc853 shell only, use the [retrofit plate](mg996r-teensy-retrofit.3mf),
-[STL](mg996r-teensy-retrofit.stl), [STEP](mg996r-teensy-retrofit.step)
-and [underside and section views](mg996r-teensy-retrofit.png).
+**New print** — Use the Ø148 shell and its matching back together. The
+adapter sits flush at six o’clock. The PCB ends 1.86 mm from the servo
+cradle envelope. Insert the adapter from outside, align it to the seated
+Teensy, test a cable and shim the bonding gap before gluing. Inspect plate
+edge clearances and brim settings before slicing. No retrofit parts required.
+
+**Reuse the Ø116 shell from 33bc853** — Print the [two-part retrofit](mg996r-teensy-retrofit.3mf).
+See [installed sections](mg996r-teensy-retrofit.png), [carrier STL](mg996r-teensy-retrofit.stl),
+[collar STL](mg996r-usb-collar.stl), [carrier STEP](mg996r-teensy-retrofit.step)
+and [collar STEP](mg996r-usb-collar.step). The curved collar extends 15.99 mm
+past the original USB flat. The adapter sits flush with its outer end.
 Run `work/mg996r_retrofit.py` after the main generator with Git history available.
 
-1. **Before cutting**, measure from the PCB edge to the USB-C face with the
-   adapter seated. The 8.50 mm installed reach is an assumption. The 35.56 mm
-   board leaves 1.37 mm to the servo cradle at this reach. At 9.87 mm that
-   margin disappears. The former 18 mm adapter and flexible lead do not fit
-   inline. Check the nose fits the 9.6 × 4 opening and passes the 6 mm wall
-   pad, the jack height matches and the assembly can be inserted.
-2. Remove electronics. Trim the old guides evenly to 3 mm above the inner
-   face. Avoid levering against the thin front skin. Remove burrs.
-3. Fit the two underside slots over the remnants with the extended rails
-   toward USB-C. Each slot is 31.6 × 3.2 × 3.6 on 20.8 centers. Test the
-   connection, then bond the carrier to the deck and the socket to its pad.
-   The stubs locate the part and do not lock it down.
-4. CAD checks against the previous STEP confirm 0.3 mm side and 0.6 mm
-   depth clearance for nominal stubs, board contact, no interference and a
-   watertight single part. Printed fit, insertion and cabling remain untested.
+1. Before cutting, check the adapter slides through the printed collar. Confirm
+   the old rails are 31 × 2.6 mm on 20.8 mm centers. Remove the electronics.
+2. Use the curved saddle as a template centered on the original port.
+   Enlarge the opening through the inner pad to 14 × 9 mm. Trim the old guides
+   evenly to 3 mm above the inner face. Avoid levering on the front skin.
+3. Dry-fit the carrier with the longer rails toward USB-C. Its underside slots
+   are 31.6 × 3.2 × 3.6 deep. Confirm the board seats and the plug fully engages.
+   The stubs locate the carrier. Bond the carrier to the deck and the saddle to
+   the outside wall. Center and shim the adapter before bonding it in the collar.
+4. The previous STEP with simulated cuts clears the carrier, PCB, wire volume
+   and measured adapter envelope. Nominal stubs have 0.3 mm side and 0.6 mm
+   depth clearance. Both retrofit solids passed STEP reimport and watertight
+   mesh checks. Printed fit, connector engagement and adhesive strength need testing.
 
 ### Sensor and back plate
 
