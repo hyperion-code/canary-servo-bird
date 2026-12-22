@@ -30,14 +30,18 @@ constexpr uint8_t kStcc4AlternateAddress = 0x65;
 constexpr uint8_t kStcc4WakeCommand = 0x00;
 constexpr uint16_t kStcc4StartContinuousCommand = 0x218B;
 constexpr uint16_t kStcc4StopContinuousCommand = 0x3F86;
+constexpr uint16_t kStcc4ConditionCommand = 0x29BC;
 constexpr uint16_t kStcc4ReadMeasurementCommand = 0xEC05;
 constexpr uint32_t kWakeIntervalMs = 10;
-constexpr uint32_t kMeasurementReadyIntervalMs = 1;
+constexpr uint32_t kMeasurementReadyIntervalMs = 2;
 constexpr uint32_t kMeasurementNackRetryMs = 150;
-constexpr uint32_t kStopIntervalMs = 1200;
+constexpr uint32_t kStopIntervalMs = 1300;
+constexpr uint32_t kConditionIntervalMs = 22500;
 constexpr uint32_t kSampleIntervalMs = 2000;
 constexpr uint32_t kSensorRetryIntervalMs = 5000;
 constexpr uint32_t kWarmupIntervalMs = 20000;
+constexpr uint32_t kStartupRecoveryMs = 30000;
+constexpr int16_t kStartupBypassPpm = 390;
 constexpr uint32_t kTelemetryIntervalMs = 200;
 constexpr size_t kCommandMaxLength = 32;
 
@@ -61,6 +65,7 @@ bool commandOverflow = false;
 enum class SensorState : uint8_t {
   kSearching,
   kWaitingAfterWake,
+  kWaitingAfterConditioning,
   kActive,
   kWaitingForMeasurementRead,
   kStoppingForRecovery,
@@ -80,6 +85,9 @@ uint32_t nextTelemetryMs = 0;
 uint32_t sensorStartedMs = 0;
 const char *lastSensorError = "not_found";
 bool sensorSampleOk = false;
+bool awaitingLiveCo2 = true;
+bool conditionAfterStop = false;
+bool conditioningAttempted = false;
 int16_t latestCo2Ppm = 0;
 float latestTemperatureC = 0.0f;
 float latestHumidityPercent = 0.0f;
@@ -235,7 +243,7 @@ void ensureServoAttached() {
 }
 
 void applyCo2ServoPosition() {
-  if (servoMode != ServoMode::kCo2 || !sensorSampleOk) {
+  if (servoMode != ServoMode::kCo2 || !sensorSampleOk || awaitingLiveCo2) {
     return;
   }
 
@@ -384,10 +392,8 @@ void serviceSensor(uint32_t now) {
         break;
       }
 
-      if (!sendCommand8(sensorAddress, kStcc4WakeCommand)) {
-        returnToSearch(now, "wake_failed");
-        break;
-      }
+      // A sleeping STCC4 can NACK the wake byte. Check the next command.
+      (void)sendCommand8(sensorAddress, kStcc4WakeCommand);
 
       sensorState = SensorState::kWaitingAfterWake;
       nextSensorActionMs = now + kWakeIntervalMs;
@@ -395,6 +401,7 @@ void serviceSensor(uint32_t now) {
     }
 
     case SensorState::kWaitingAfterWake:
+    case SensorState::kWaitingAfterConditioning:
       if (!due(now, nextSensorActionMs)) {
         break;
       }
@@ -404,7 +411,8 @@ void serviceSensor(uint32_t now) {
       }
 
       sensorState = SensorState::kActive;
-      sensorStartedMs = now;
+      sensorStartedMs = millis();
+      awaitingLiveCo2 = true;
       nextSensorActionMs = now + kSampleIntervalMs;
       sensorSampleOk = false;
       lastSensorError = "no_sample";
@@ -454,6 +462,27 @@ void serviceSensor(uint32_t now) {
         break;
       }
 
+      if (awaitingLiveCo2) {
+        const uint32_t elapsed = now - sensorStartedMs;
+        // The sensor can report exactly 390 ppm during its initial bypass.
+        // 390 with 0x0100 persisted for minutes on the bench. Treat this
+        // combination only at startup, not as a general status-bit meaning.
+        if (co2Ppm == kStartupBypassPpm && status == 0x0100 &&
+            elapsed >= kWarmupIntervalMs) {
+          sensorSampleOk = false;
+          lastSensorError = "no_sample";
+          sensorState = SensorState::kActive;
+          nextSensorActionMs = now + kSampleIntervalMs;
+          if (elapsed >= kStartupRecoveryMs && !conditioningAttempted) {
+            conditionAfterStop = true;
+            beginSensorRecovery(now, "no_sample");
+          }
+          break;
+        }
+        awaitingLiveCo2 = co2Ppm == kStartupBypassPpm &&
+                          elapsed < kWarmupIntervalMs;
+      }
+
       latestCo2Ppm = co2Ppm;
       latestTemperatureC = temperatureC;
       latestHumidityPercent = humidityPercent;
@@ -484,6 +513,18 @@ void serviceSensor(uint32_t now) {
       if (!due(now, nextSensorActionMs)) {
         break;
       }
+      if (conditionAfterStop) {
+        conditionAfterStop = false;
+        // One attempt per boot. Repeated restarts reset the bypass timer.
+        conditioningAttempted = true;
+        if (!sendCommand16(sensorAddress, kStcc4ConditionCommand)) {
+          returnToSearch(now, "start_failed");
+          break;
+        }
+        sensorState = SensorState::kWaitingAfterConditioning;
+        nextSensorActionMs = millis() + kConditionIntervalMs;
+        break;
+      }
       sensorState = SensorState::kSearching;
       sensorAddress = 0;
       nextSensorActionMs = now;
@@ -500,8 +541,7 @@ void setup() {
 
   // Signal only. The SG90 must use a separate regulated 4.8-5 V supply,
   // with its ground tied to the Teensy ground. Never power it from 3.3 V.
-  // No boot sweep or initial position pulse. In CO2 mode the first valid
-  // CRC-checked sample selects the target before attaching the servo.
+  // Keep the servo quiet until a CRC-checked CO2 sample clears startup bypass.
   pinMode(kServoPin, OUTPUT);
   digitalWrite(kServoPin, LOW);
 
