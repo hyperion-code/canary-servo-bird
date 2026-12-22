@@ -4,6 +4,36 @@ These are geometry-derived provisional concepts, not print-ready production
 CAD. Physical SG90, fastener, printer-fit, SEN0678, USB-adapter, wiring, and
 material checks are still required.
 
+## Pins-down option for the original Ø116 shell
+
+[Section and header positions](mg996r-pins-down.png) · [Retrofit](mg996r-pins-down.3mf) · [With notched top](mg996r-pins-down-with-shell.3mf) · [Assembly STEP](mg996r-pins-down.step)
+
+Build with `work/mg996r_stack.py --pins-down` and the original 33bc853 STEP in Git history.
+The 7.5 mm ring brings the housing to 58.3 mm. Use four provisional M3 × 16
+low-head screws through Ø3.4 sleeves into the original Ø2.85 pilots. Reuse
+the lid, rails and rotated sensor mount described below. Use the pins-down
+notch geometry only. Center the 14 mm wide notch on the rear rim behind the
+original opening. Cut 4.88 mm toward the front through the lip. The 16 mm
+wide local flat extends 5.88 mm in from that rim. USB axis z = −53.82 mm.
+
+The populated side faces the lid. First dry-fit with the USB adapter seated.
+The 10 × 10 × 3.2 mm insulating spacer sits between the header rows on
+the servo rear, centered at x = 0, y = −4. Allow 0.15 mm adhesive each side.
+Verify the actual underside pads, components and case shape before bonding.
+Keep adhesive off contacts. Anchor USB to the wall to relieve plugging loads.
+Check cable bends and operation before any irreversible change.
+
+- Counting from USB on both rows, the first seven positions leave 5.82 mm
+  between the 16 mm jumper envelope and servo. This retains pin 23 but loses
+  header access to pins 18 and 19. Test software I²C on other accessible pins
+  before trimming. The existing firmware still uses Wire.
+- Retaining nine positions leaves 0.74 mm and preserves both I²C pins.
+  See the [PJRC pinout](https://www.pjrc.com/teensy/card10a_rev2_web.pdf).
+- Short ends are modeled at 3 mm maximum from PCB including plastic, giving
+  0.5 mm to the case. Component envelope clears the lid by 3.43 mm.
+  Both layouts passed the modeled jumper clearance tests. The new printed
+  parts passed mesh and plate checks. Adhesive retention and fits are untested.
+
 ## Pins-up option for the original Ø116 shell
 
 [Rear view and section](mg996r-stack.png) · [Ring and sensor mount](mg996r-stack.3mf) · [Also print the notched shell](mg996r-stack-with-shell.3mf) · [Complete assembly](mg996r-stack.step)

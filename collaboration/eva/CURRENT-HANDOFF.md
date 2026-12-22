@@ -2,6 +2,10 @@
 
 ## Active MG996R revision
 
+- Ian proposed pins toward the servo and bonding the Teensy to the motor. [Pins-down layout](../../outputs/concepts/mg996r-pins-down.png) reduces total depth to 58.3 mm with a 7.5 mm ring and 3.2 mm insulating spacer.
+- Seven positions per row leave 5.82 mm jumper clearance and require alternate I²C. Nine leave 0.74 mm and preserve Wire. Firmware unchanged. Verify wiring and bond area first.
+- This version has its own USB notch and provisional M3 × 16 lid screws. The pins-up option below remains available.
+
 - Ian proposed a pins-up Teensy behind the motor and a rotated CO₂ board. He requested 16 mm of lead space and less servo clearance.
 - [Stacked retrofit](../../outputs/concepts/mg996r-stack.png) keeps the Ø116 footprint, rails and lid. Notch the rear rim or print the included replacement. Assumes the old USB opening becomes the sensor vent. USB-C crosses the 20 mm extension seam.
 - The modeled component-to-servo gap is 1.5 mm. Check M3 × 30 hardware, header bends, wall mounting and CO₂ response. The wider inline option below is separate.
