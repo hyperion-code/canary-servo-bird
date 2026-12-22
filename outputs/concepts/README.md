@@ -4,6 +4,34 @@ These are geometry-derived provisional concepts, not print-ready production
 CAD. Physical SG90, fastener, printer-fit, SEN0678, USB-adapter, wiring, and
 material checks are still required.
 
+## Pins-up option for the original Ø116 shell
+
+[Rear view and section](mg996r-stack.png) · [Two new prints](mg996r-stack.3mf) · [Complete assembly](mg996r-stack.step)
+
+This alternative reuses the Ø116 shell and back from 33bc853. Keep the old
+Teensy rails intact. Skip the external collar and slotted carrier. Overall
+depth rises from 50.8 to 83.8 mm. Check wall mounting leverage before hanging.
+
+- Remove the sensor from its old posts. Turn the mounting-hole end toward
+  six o’clock and face the membrane toward the original front skin. The new
+  two-post mount bonds to the inner skin between the lower guide and the
+  perimeter. Post centers are x = ±7.5, y = −48.5 mm from the servo axis.
+  Dry-fit the M3 × 8 screws through the board into Ø2.85 pilots first.
+  The old USB opening now feeds air between the posts. Keep the old vents open.
+- Fit the extension ring with USB-C behind that opening. Insert the Teensy
+  with both rows of pins facing the removable lid. Test the 24 mm adapter
+  from outside through the 14 × 9 passage. Center and shim it before bonding.
+  Verify the 11 × 6 housing, header solder joints, 3.5 mm component envelope
+  and 20 mm jumper space. Use small adhesive dots at the board edges if needed.
+- Pass four provisional M3 × 40 low-head screws through the old back and new
+  Ø3.4 sleeves into the original Ø2.85 pilots. Verify head depth, length and
+  actual thread engagement. Use the existing back in its upright orientation.
+- Rebuild with `work/mg996r_stack.py` using Git history. Both prints passed
+  single-solid, manifold, package and STEP import checks. The modeled wire
+  envelope has 1.18 mm to the lid. A sequence of clear volumes connects the
+  vent to the sensing area. Test actual response, connector fit, wire routing,
+  mount strength and insertion by hand. The motion geometry is unchanged.
+
 ## Active MG996R inspection
 
 [Tail and bed contact](mg996r-print.png) · [Sensor mount](mg996r-sensor.png) · [Port, cradle and cap](mg996r-details.png) · [Section views](mg996r-fit.png) · [Assembly STEP](mg996r-assembly.step) · [Neutral 3MF](mg996r-inspection.3mf) · [Checks](mg996r-validation.txt)

@@ -2,6 +2,10 @@
 
 ## Active MG996R revision
 
+- Ian proposed a pins-up Teensy behind the motor and a rotated CO₂ board.
+- [Stacked retrofit](../../outputs/concepts/mg996r-stack.png) keeps the original Ø116 shell, rails and lid. Assumes the old USB opening becomes the sensor vent. USB-C moves to the 33 mm extension.
+- Two prints only. Check M3 × 40 hardware, header bends, wall mounting and CO₂ response. The wider inline option below is separate.
+
 - Ian measured the installed USB adapter at 24 × 11 × 6 mm. Keep the Teensy inline and allow 1.5 mm clearance per side in a 14 × 9 opening.
 - [Existing Ø116 shell](../../outputs/concepts/mg996r-teensy-retrofit.png) uses a slotted carrier on 3 mm stubs and a 16 mm external collar. Enlarge the original opening through the pad.
 - [Flush option](../../outputs/concepts/mg996r-fit.png) needs the matching Ø148 top and back. Discard the earlier 8.5 mm reach assumption. Check physical jack height and glue fit.
