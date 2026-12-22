@@ -2,8 +2,10 @@
 
 ## Active MG996R revision
 
+- Ian moved the sensor leads and requested automatic CO₂ control at boot. The [Teensy sketch](../../work/Teensy_STCC4_Servo/Teensy_STCC4_Servo.ino) uses bit-banged SDA 21 and SCL 22. Servo signal stays on 23.
+- Flashed and confirmed CO₂ mode at reset. The first CRC-checked sample enables servo output, commanding 0° below 1,000 ppm or 179° at and above it. The sensor did not acknowledge either address during the initial check. Verify power and the Gravity connection.
 - Ian proposed pins toward the servo and bonding the Teensy to the motor. [Pins-down layout](../../outputs/concepts/mg996r-pins-down.png) reduces total depth to 58.3 mm with a 7.5 mm ring and 3.2 mm insulating spacer.
-- Seven positions per row leave 5.82 mm jumper clearance and require alternate I²C. Nine leave 0.74 mm and preserve Wire. Firmware unchanged. Verify wiring and bond area first.
+- Seven positions per row leave 5.82 mm jumper clearance and fit the new wiring. Nine leave 0.74 mm and retain access to hardware I²C. Verify wiring and bond area first.
 - This version has its own USB notch and provisional M3 × 16 lid screws. The pins-up option below remains available.
 
 - Ian proposed a pins-up Teensy behind the motor and a rotated CO₂ board. He requested 16 mm of lead space and less servo clearance.

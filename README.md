@@ -67,7 +67,7 @@ digital concept checkpoint, not as print-ready production CAD.
 | Live branch handoff | [Live status](context/Live-status.md) |
 | Ian/Eva collaboration lanes | [Collaboration index](collaboration/README.md) |
 | Foot/perch pivot direction | [Foot-pivot revision](context/Foot-pivot-revision.md) |
-| Teensy/STCC4/servo firmware handoff | [Firmware handoff context](context/Firmware-handoff.md) |
+| Teensy 4.0 firmware | [CO₂ mode at boot, SDA 21 and SCL 22](work/Teensy_STCC4_Servo/Teensy_STCC4_Servo.ino) · [Original handoff](context/Firmware-handoff.md) |
 | Servo/enclosure concept renders | [Concept gallery](outputs/concepts/README.md) |
 | Current redesign requirements | [Current redesign brief](context/Current-redesign-brief.md) |
 | Original request, verbatim | [Current request](context/Current-request-verbatim.md) |

@@ -25,8 +25,9 @@ Check cable bends and operation before any irreversible change.
 
 - Counting from USB on both rows, the first seven positions leave 5.82 mm
   between the 16 mm jumper envelope and servo. This retains pin 23 but loses
-  header access to pins 18 and 19. Test software I²C on other accessible pins
-  before trimming. The existing firmware still uses Wire.
+  header access to pins 18 and 19. The [active firmware](../../work/Teensy_STCC4_Servo/Teensy_STCC4_Servo.ino)
+  uses software I²C with SDA on 21 and SCL on 22. Confirm live sensor
+  readings before trimming.
 - Retaining nine positions leaves 0.74 mm and preserves both I²C pins.
   See the [PJRC pinout](https://www.pjrc.com/teensy/card10a_rev2_web.pdf).
 - Short ends are modeled at 3 mm maximum from PCB including plastic, giving
