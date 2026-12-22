@@ -12,7 +12,7 @@ out=root/'outputs/concepts'
 old=tm.load_mesh(io.BytesIO(subprocess.check_output(['git','show','10ce28c:outputs/concepts/mg996r-body.stl'],cwd=root)),file_type='stl')
 new=tm.load_mesh(out/'mg996r-body.stl')
 parts=cq.importers.importStep(str(out/'mg996r-assembly.step')).solids().vals()
-shell,body,wing,ret=map(parts.__getitem__,[0,8,9,11])
+shell,body,wing,ret=map(parts.__getitem__,[0,7,8,10])
 def cylinders(part,d):
     return [f for f in part.Faces() if f.geomType()=='CYLINDER' and abs(f._geomAdaptor().Radius()*2-d)<1e-5]
 assert len(cylinders(shell,2.85))==10

@@ -2,6 +2,10 @@
 
 ## Active MG996R revision
 
+- Ian wants smaller-diameter renders and confirmed there is no power module. Removed that placeholder from MG996R assemblies.
+- [Front comparison](../../outputs/concepts/mg996r-studio-front.png) and [open backs](../../outputs/concepts/mg996r-studio-inside.png) explore a top sensor. Ø104 retains SDA 21 and SCL 22. Ø96 needs SDA moved, Ø92 both lines moved.
+- Concepts only. Confirm header selection, sensor cable bend and hardware fit before detailing a new enclosure.
+
 - Ian asked about shrinking the pins-down base. [Diameter study](../../outputs/concepts/mg996r-diameter.png) shows Ø108 with seven full positions per row or Ø104 with six. Ø100 leaves only 0.85 mm at the wall.
 - Study only. Existing prints unchanged. Check cable exit by the lower post before committing to a smaller shell.
 

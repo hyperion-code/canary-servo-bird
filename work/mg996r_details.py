@@ -7,7 +7,7 @@ from matplotlib.collections import PolyCollection
 
 out=Path(__file__).resolve().parents[1]/'outputs'/'concepts'
 parts=cq.importers.importStep(str(out/'mg996r-assembly.step')).solids().vals()
-assert len(parts)==20 and abs(parts[10].BoundingBox().xlen-10.6)<.001
+assert len(parts)==19 and abs(parts[9].BoundingBox().xlen-10.6)<.001
 ink,blue,gold,green,red='#243e51','#91bfce','#efb440','#38a78d','#c96060'
 fig=plt.figure(figsize=(12,5),facecolor='#faf9f5')
 fig.text(.04,.89,'Canary   /   Fit details',size=19,weight='bold',color=ink)
@@ -39,7 +39,7 @@ ax=panel(1,'02   Servo cradle',(-12,33,-16,16),'Four flexible ribs grip the case
 for n,c in [(2,blue),(0,ink)]: section(ax,n,c,-28)
 ax.text(10.35,0,'19.7 mm case',ha='center',va='center',color=ink)
 ax=panel(2,'03   Foot cap',(-7,7,-5,3),'The cap covers the last 1 mm.\nIts lip extends 0.30 past each side.')
-for n,c in [(8,gold),(12,red),(10,green)]: section(ax,n,c,0,vertical=True)
+for n,c in [(7,gold),(11,red),(9,green)]: section(ax,n,c,0,vertical=True)
 fig.savefig(out/'mg996r-details.png',dpi=125)
 
 plt.close(fig)
@@ -52,14 +52,14 @@ def detail(rect,title,bounds):
     ax.set_title(title,weight='bold',color=ink,loc='left',pad=10)
     return ax
 ax=detail([.03,.13,.36,.68],'01   Installed orientation   /   front datum',(-83,83,-83,83))
-for n,c,z in [(0,ink,-33),(2,blue,-33),(3,green,-20),(4,gold,-18),(5,green,-28),(18,red,-30),(19,red,-30)]:
+for n,c,z in [(0,ink,-33),(2,blue,-33),(3,green,-20),(4,gold,-18),(5,green,-28),(17,red,-30),(18,red,-30)]:
     section(ax,n,c,z)
 ax.text(10,0,'Servo',ha='center',va='center',color=ink)
 ax.text(0,-31,'Teensy',rotation=90,ha='center',va='center',color='white')
 ax.text(-51,5,'CO₂',ha='center',va='center',color='white')
 ax.text(0,-81,'USB-C',ha='center',color=ink,weight='bold')
 ax=detail([.405,.24,.345,.49],'02   Side vents and board',(-79,-29,-12,22))
-for n,c,z in [(0,ink,-33),(5,green,-28),(5,gold,-29.5),(18,red,-30),(19,red,-30)]:
+for n,c,z in [(0,ink,-33),(5,green,-28),(5,gold,-29.5),(17,red,-30),(18,red,-30)]:
     section(ax,n,c,z)
 for y in (1,5,9):
     ax.annotate('',(-57,y),(-78,y),arrowprops=dict(arrowstyle='->',lw=1.7,color='#1687c2'))
@@ -68,7 +68,7 @@ ax.text(-38,5,'I²C',ha='center',va='center',color=ink,weight='bold')
 ax.annotate('',(-59,12.5),(-59,-2.5),arrowprops=dict(arrowstyle='<->',color='white'))
 ax.text(-58,11,'15 mm',color='white',size=9)
 ax=detail([.765,.18,.2,.60],'03   Screw and post',(-75,-52,-35,-1))
-for n,c in [(0,ink),(5,green),(18,red)]:
+for n,c in [(0,ink),(5,green),(17,red)]:
     section(ax,n,c,2.5,vertical=True)
 ax.text(-60,-16,'Ø2.85\npilot',color=ink,size=10)
 ax.text(-60,-32,'M3 × 8',color=ink,size=10)

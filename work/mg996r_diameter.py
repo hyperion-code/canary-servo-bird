@@ -10,7 +10,7 @@ import matplotlib.pyplot as plt
 from matplotlib.collections import PolyCollection
 out=Path(__file__).resolve().parents[1]/'outputs'/'concepts'
 parts=cq.importers.importStep(str(out/'mg996r-pins-down.step')).solids().vals()
-assert len(parts)==55
+assert len(parts)==54
 def box(x,y,z,w,l,h):
     return cq.Solid.makeBox(w,l,h,(x-w/2,y-l/2,z))
 def turn(p):
@@ -31,15 +31,14 @@ for i,(diam,n) in enumerate([(108,7),(104,6),(100,5)]):
     board,usb,chip=[q.translate((0,d,0)) for q in parts[4:7]]
     motor=parts[3]
     sensor,mount=map(turn,parts[7:9])
-    power=parts[9].translate((0,-3,0))
     leads=box(0,-edge+n*1.27,-51,18,n*2.54,16)
     margin=leads.distance(motor)
     assert margin>=1.5
     wall=cq.Solid.makeCylinder(65,60,(0,0,-62)).cut(cq.Solid.makeCylinder(r-3.3,62,(0,0,-63)))
     posts=[cq.Solid.makeCylinder(4,53,(x,y,-59)) for x,y in product([-(r-9)/math.sqrt(2),(r-9)/math.sqrt(2)],repeat=2)]
-    screws=[turn(q) for q in parts[49:51]]
+    screws=[turn(q) for q in parts[48:50]]
     assert all(q.distance(sensor)<1e-5 for q in screws)
-    inside=[board,chip,motor,sensor,mount,power,leads,*parts[17:21],*screws]
+    inside=[board,chip,motor,sensor,mount,leads,*parts[16:20],*screws]
     for a,b in combinations(inside+[usb]+posts,2):
         if a in screws and b==mount or a==mount and b in screws: continue
         assert a.intersect(b).Volume()<1e-5,(diam,a.Center(),b.Center())
@@ -56,11 +55,11 @@ for i,(diam,n) in enumerate([(108,7),(104,6),(100,5)]):
         x,y,_=q.Center().toTuple()
         ax.add_patch(plt.Circle((x,y),4,color=ink))
         ax.add_patch(plt.Circle((x,y),1.7,color='white'))
-    for q,c in [(motor,'#87b7d0'),(power,'#d4d9df'),(sensor,'#b7dac8'),(board,'#197e73'),(usb,'#efbc51')]:
+    for q,c in [(motor,'#87b7d0'),(sensor,'#b7dac8'),(board,'#197e73'),(usb,'#efbc51')]:
         draw(ax,q,c)
     for x,j in product([-7.62,7.62],range(14)):
         ax.add_patch(plt.Circle((x,-edge+(j+.5)*2.54),.86,color='#ffc651' if j<n else '#c3d6d6',zorder=4))
-    for x,y,label in [(20,0,'Servo'),(0,28,'Power'),(13,-31,'CO₂')]:
+    for x,y,label in [(20,0,'Servo'),(13,-31,'CO₂')]:
         ax.text(x,y,label,ha='center',va='center',color=ink,size=8)
     ax.text(0,-edge+17.78,'Teensy',rotation=90,ha='center',va='center',color='white',size=8)
     fig.text(.18+i*.322,.167,f'{margin:.2f} mm jumper clearance',color=ink,ha='center',weight='bold',size=11)

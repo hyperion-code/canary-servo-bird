@@ -160,7 +160,6 @@ chip = box(sx-1.7,sy,pcb_z-1.17,4,3,1.17)
 sht = box(sensor_x,sy,pcb_z-1,1.5,1.5,1)
 gravity = box(sx+14,sy,pcb_z-7,12,13,7)
 sensor = pcb.union(chip).union(sht).union(gravity)
-power = box(0,31,-28,18,20,10)
 paths = []
 for y in (sy-4,sy,sy+4):
     top = top.cut(box(2-R,y,-37,12,2.2,8))
@@ -173,7 +172,7 @@ for bolt in sensor_bolts:
         clear(path,bolt,'air to STCC4')
 
 components = dict(shell=top,back=bottom,servo=motor,board=board,USB=usb,
-                  sensor=sensor,power=power,leads=wires,bird=body,wing=wing,cap=cap,retainer=ret)
+                  sensor=sensor,leads=wires,bird=body,wing=wing,cap=cap,retainer=ret)
 for (a,p),(b,q) in combinations(components.items(),2):
     clear(p,q,(a,b))
 for path in paths:
@@ -247,11 +246,11 @@ def panel(rect,title,x,y):
     ax.set_title(title,loc='left',weight='bold',color=ink)
     return ax
 ax=panel([.02,.1,.46,.8],'01   Rear access  /  cover removed',(-77,77),(-77,77))
-for p,col in [(top,'#d3dce0'),(motor,blue),(board,green),(usb,gold),(sensor,green),(power,'#ada5bb')]:
+for p,col in [(top,'#d3dce0'),(motor,blue),(board,green),(usb,gold),(sensor,green)]:
     plot(ax,p,col)
 for bolt in fasteners+sensor_bolts:
     plot(ax,bolt,red)
-for x,y,label in [(10,0,'MG996R'),(0,-mid,'Teensy'),(sx,sy,'CO₂'),(0,31,'Power')]:
+for x,y,label in [(10,0,'MG996R'),(0,-mid,'Teensy'),(sx,sy,'CO₂')]:
     ax.text(x,y,label,ha='center',va='center',fontsize=9,rotation=90 if label=="Teensy" else 0)
 for x,y in e.bolt_points():
     ax.add_patch(plt.Circle((x,y),1.4,color=ink))

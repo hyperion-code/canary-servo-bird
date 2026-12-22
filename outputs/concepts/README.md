@@ -4,7 +4,33 @@ These are geometry-derived provisional concepts, not print-ready production
 CAD. Physical SG90, fastener, printer-fit, SEN0678, USB-adapter, wiring, and
 material checks are still required.
 
-## Diameter study for pins-down mounting
+## Compact diameter renders
+
+[Same-scale fronts](mg996r-studio-front.png) · [Ø92 oblique](mg996r-studio-92.png) · [Open backs](mg996r-studio-inside.png)
+
+These are render-only CAD envelopes. The bird, servo, flush 24 mm adapter and
+58.3 mm depth are unchanged. The sensor is above the servo with three upper
+vents and repositioned screw posts. No separate power module is modeled.
+The views omit wiring and fine support features. Colors are illustrative.
+
+| Diameter | Full positions per row | Lead gap to motor | Closest wall gap |
+| --- | --- | --- | --- |
+| 116 | 7 | 5.82 | 12.85 |
+| 104 | 6 | 2.29 | 6.85 |
+| 96 | 5 | 0.78 | 2.85 |
+| 92 | 4 | 1.29 | 0.85 |
+
+All dimensions in mm. Wall checks exclude the through-wall adapter and posts.
+The sensor cable bend, support ribs, mounting pattern and physical tolerances
+need review. Bit-banged SDA 21 needs the sixth position and SCL 22 the fifth
+from USB. Retain servo 23 on the fourth. Move SDA for Ø96 and both I²C lines
+for Ø92 if shortening headers as depicted. No smaller plates released.
+
+Rebuild with `work/mg996r_render_mesh.py` in CadQuery, set CANARY_TMP to the
+canary_diam_studio directory under the system temp folder, run Blender 5.3
+in background with `work/mg996r_studio.py`, then use `work/mg996r_captions.py`.
+
+## Earlier bottom-sensor diameter study for pins-down mounting
 
 [Compare 108, 104 and 100 mm](mg996r-diameter.png). Run `work/mg996r_diameter.py`
 on the pins-down STEP. This is a packaging study only. All prints below
@@ -17,12 +43,10 @@ remain at their original diameters. Keep the 24 mm adapter, centered motor,
 | 104 | 6 | 2.29 | 2.85 |
 | 100 | 5 | 2.81 | 0.85 |
 
-Units are mm. The comparison turns the sensor sideways, moves the power
-placeholder and shifts four closing posts. The component and post envelopes
+Units are mm. The comparison turns the sensor sideways and shifts four closing posts. The component and post envelopes
 clear in CAD. The wall gap excludes the through-wall adapter and posts.
 Confirm Gravity cable exit near the lower post, wire bends, sensor vents,
-mounts and back plate geometry before building. All options need alternate
-I²C wiring if the unused header ends are cut.
+mounts and back plate geometry before building. The five-position layout needs an alternate SDA pin.
 
 ## Pins-down option for the original Ø116 shell
 
@@ -167,7 +191,7 @@ Check actual holes before fitting the provisional M3 × 8 screws from the rear
 through assumed Ø3.4 clearances into Ø2.85 pilots in the two Ø6 posts.
 Check the Gravity plug and cable bend beside the servo before assembly.
 Keep the membrane, isolation cuts and air paths clear. Verify response on hardware.
-The power block is a placeholder.
+
 Check supports and print orientation before slicing.
 
 ## Previous SG90 inspection views

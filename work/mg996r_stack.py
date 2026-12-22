@@ -131,7 +131,7 @@ for screw in sensor_screws:
     clear(screw,shell)
 for item in [sensor,mount,*sensor_screws]:
     if down: clear(item,nine)
-    for p in [motor,board,leads,chip_space,ring,usb,original[6],*original[14:18]]:
+    for p in [motor,board,leads,chip_space,ring,usb,*original[14:18]]:
         clear(item,p)
 # Air path through old hole, between screw posts, around side of existing guide.
 paths=[box(0,-52,-19,6,16,2),box(0,-43,-27,6,3,10),box(0,-40,-28,6,7,2)]
@@ -141,7 +141,7 @@ for q in paths:
 name='mg996r-pins-down' if down else 'mg996r-stack'
 assembly=cq.Assembly()
 items=dict(shell=shell,extension=ring,back=back,motor=motor,board=board,usb=usb,
-           component_space=chip_space,sensor=sensor,sensor_mount=mount,power=original[6],**extras)
+           component_space=chip_space,sensor=sensor,sensor_mount=mount,**extras)
 for key,p in items.items():
     assembly.add(p,name=key)
 for i,p in enumerate([*original[8:18],*pins,*sensor_screws,*bolts]):

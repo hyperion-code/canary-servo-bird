@@ -47,7 +47,7 @@ carrier=base.fuse(*guides.Solids()).clean()
 assert carrier.isValid() and len(carrier.Solids())==1
 for item in [old,*parts[1:]]:
     assert carrier.intersect(item).Volume()<1e-6
-for item in (board,usb,parts[7]):
+for item in (board,usb,parts[6]):
     assert old.intersect(item).Volume()<1e-6
 assert carrier.distance(old)<1e-6 and carrier.distance(board)<1e-6
 for y in ys:
