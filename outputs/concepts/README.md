@@ -6,6 +6,12 @@ material checks are still required.
 
 ## Compact diameter renders
 
+[91 mm depth comparison](mg996r-depth.png) and [rounded detail](mg996r-slim.png) keep the same bird and drive. The 7.1 mm rim overhangs an 85.6 mm housing with a 12 mm rear radius. A local USB surround preserves the straight adapter length.
+
+Both envelopes passed single-solid, watertight mesh, volume, modeled component interference and vent probe checks. The rounded study leaves 1.43 mm behind the chip envelope and 0.78 mm from leads to motor. The imported sensor screws faced backwards. This study puts the heads outside the PCB and checks engagement in the 2.85 mm pilots. Earlier STEP files remain unchanged.
+
+Render study only. The rear plate is represented by the closed back, with posts checked separately. Plate attachment, servo supports, sensor wiring and physical fits still need detailing. Four full header positions per side require remapping both I2C lines. Run work/mg996r_slim.py with CadQuery and trimesh, then run mg996r_studio.py in Blender with CANARY_TMP set to the temporary mesh directory and -- --slim, then mg996r_captions.py --slim.
+
 [Same-scale fronts](mg996r-studio-front.png) · [Ø92 oblique](mg996r-studio-92.png) · [Open backs](mg996r-studio-inside.png)
 
 These are render-only CAD envelopes. The bird, servo, flush 24 mm adapter and

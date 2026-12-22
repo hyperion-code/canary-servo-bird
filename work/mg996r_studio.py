@@ -73,13 +73,24 @@ def reset():
 def bird(d,x):
     for k,m in [('body',yellow),('wing',wing),('cap',white),('retainer',white),(str(d)+'_shell',white),(str(d)+'_lid',white),(str(d)+'_usb',black)]:
         obj(k,m,x)
-for d,x in zip([116,104,96,92],[-207,-69,69,207]): bird(d,x)
-view('front',(0,11,0),(0,0,1),568,2272,720)
-reset()
-bird(92,0)
-view('hero',(0,14,-18),(.76,-.28,1),205,1440,1152)
-reset()
-for d,x in [(104,-69),(92,69)]:
-    for k,m in [('shell',white),('posts',white),('board',green),('chip',black),('pins',gold),('usb',black)]: obj(str(d)+'_'+k,m,x,True)
-    for k,m in [('motor',black),('sensor',green),('bracket',white),('screw0',silver),('screw1',silver),('spacer',white),*[(f'ear{i}',silver) for i in range(4)]]:obj(k,m,x,True)
-view('inside',(0,0,-25),(.095,-.15,1),277,1662,800)
+import sys
+if '--slim' in sys.argv:
+    for name,depth in [('straight',58.3),('slim',56.3)]:
+        reset()
+        ground.location.z=-3.48-depth
+        for key,m in [('body',yellow),('wing',wing),('cap',white),('retainer',white),(name,white),('91_usb',black)]:
+            obj(key,m)
+        view(name+'-compare',(0,16,-23),(1.28,-.19,1),164,1000,1120)
+        if name=='slim':
+            view('slim-hero',(0,14,-18),(.71,-.44,1),185,1360,1200)
+else:
+    for d,x in zip([116,104,96,92],[-207,-69,69,207]): bird(d,x)
+    view('front',(0,11,0),(0,0,1),568,2272,720)
+    reset()
+    bird(92,0)
+    view('hero',(0,14,-18),(.76,-.28,1),205,1440,1152)
+    reset()
+    for d,x in [(104,-69),(92,69)]:
+        for k,m in [('shell',white),('posts',white),('board',green),('chip',black),('pins',gold),('usb',black)]: obj(str(d)+'_'+k,m,x,True)
+        for k,m in [('motor',black),('sensor',green),('bracket',white),('screw0',silver),('screw1',silver),('spacer',white),*[(f'ear{i}',silver) for i in range(4)]]:obj(k,m,x,True)
+    view('inside',(0,0,-25),(.095,-.15,1),277,1662,800)

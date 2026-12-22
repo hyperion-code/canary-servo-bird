@@ -2,6 +2,9 @@
 
 ## Active MG996R revision
 
+- Ian likes the 91 mm face and wants less depth. [Compare profiles](../../outputs/concepts/mg996r-depth.png).
+- Testing a 56.3 mm rounded enclosure with four full header positions per row. Both I2C lines need remapping. Sensor screws flipped in this study only. No print or firmware changes.
+
 - Ian wants smaller-diameter renders and confirmed there is no power module. Removed that placeholder from MG996R assemblies.
 - [Front comparison](../../outputs/concepts/mg996r-studio-front.png) and [open backs](../../outputs/concepts/mg996r-studio-inside.png) explore a top sensor. Ø104 retains SDA 21 and SCL 22. Ø96 needs SDA moved, Ø92 both lines moved.
 - Concepts only. Confirm header selection, sensor cable bend and hardware fit before detailing a new enclosure.
