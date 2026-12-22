@@ -8,12 +8,12 @@ from matplotlib.patches import Rectangle
 ink='#173d45'
 bg='#faf9f4'
 fig,axes=plt.subplots(1,2,figsize=(12,6.65),facecolor=bg)
-for ax,key,title in zip(axes,['body','flush'],['Original    /    1.8 mm','Flush bridge    /    9.6 mm']):
-    ax.imshow(plt.imread(tmp/(key+'-detail.png')))
+for ax,key,title in zip(axes,['body','flush'],['Original rear    /    1.8 mm','Reinforced rear    /    5.0 mm']):
+    ax.imshow(plt.imread(tmp/(key+'-rear.png')))
     ax.set_title(title,color=ink,weight='bold',fontsize=16,pad=14)
     ax.axis('off')
 fig.subplots_adjust(left=.025,right=.975,wspace=.025,top=.89,bottom=.12)
-fig.text(.5,.053,'Wing hidden for comparison. The white cap stays recessed and removable.',ha='center',color=ink,fontsize=13)
+fig.text(.5,.053,'Servo side shown. The rib meets the back of the flange and clears the base by 0.20 mm.',ha='center',color=ink,fontsize=13)
 fig.savefig(out/'mg996r-bridge.png',dpi=140)
 shutil.copyfile(tmp/'compact-hero.png',out/'mg996r-compact.png')
 fig=plt.figure(figsize=(12,7),facecolor=bg)

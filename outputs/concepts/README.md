@@ -8,7 +8,7 @@ material checks are still required.
 
 [Assembly](mg996r-compact.png) · [Bridge comparison](mg996r-bridge.png) · [Depth section](mg996r-z.png) · [Body STEP](mg996r-flush.step) · [Face-down STL](mg996r-flush.stl)
 
-The 91 × 56.3 mm straight enclosure is the preferred envelope study. The two sides of the bridge now meet the body planes at Z 0 and 9.6. The cap stays in its recess. The hub still needs support when printed face down. Added volume is 223 mm³. Strength and cap fit need a physical test.
+The 91 × 56.3 mm straight enclosure is the preferred envelope study. The 1.8 mm bridge now extends 3.2 mm toward the servo to meet the rear flange at Z −3.2. The main body back is at Z 0. The original front profile and cap recess are preserved. The hub and bridge still need support when printed face down. Added volume is 229 mm³. Strength, dynamic clearance and cap fit need a physical test. This replaces the wing-side extension in e76bfd4.
 
 The new body is one valid solid and one watertight STL, with 0.55 mm retainer gap and 0.20 mm flange gap. No static overlap with the cap, motor, wing, retainer or deck. The added material stops below the free wing outside its shoulder. The straight housing passed the same envelope checks as the rounded version. Neither is a detailed print assembly. Existing 3MF packages still contain the earlier body.
 

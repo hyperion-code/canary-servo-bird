@@ -78,9 +78,13 @@ if '--flush' in sys.argv:
     ground.location.z=-59.78
     for key in ['body','flush']:
         reset()
+        part=obj(key,yellow)
+        part.rotation_euler.y=math.pi
+        view(key+'-rear',(-3,5,0),(-.82,-.65,1),38,1000,900)
+        reset()
         for k,m in [(key,yellow),('cap',white),('compact',white),('91_usb',black)]:
             obj(k,m)
-        view(key+'-detail',(3,5,3),(.84,-.68,1),38,1000,900)
+
         if key=='flush':
             obj('wing',wing)
             obj('retainer',white)
