@@ -74,7 +74,18 @@ def bird(d,x):
     for k,m in [('body',yellow),('wing',wing),('cap',white),('retainer',white),(str(d)+'_shell',white),(str(d)+'_lid',white),(str(d)+'_usb',black)]:
         obj(k,m,x)
 import sys
-if '--slim' in sys.argv:
+if '--flush' in sys.argv:
+    ground.location.z=-59.78
+    for key in ['body','flush']:
+        reset()
+        for k,m in [(key,yellow),('cap',white),('compact',white),('91_usb',black)]:
+            obj(k,m)
+        view(key+'-detail',(3,5,3),(.84,-.68,1),38,1000,900)
+        if key=='flush':
+            obj('wing',wing)
+            obj('retainer',white)
+            view('compact-hero',(0,14,-18),(.78,-.29,1),180,1220,1120)
+elif '--slim' in sys.argv:
     for name,depth in [('straight',58.3),('slim',56.3)]:
         reset()
         ground.location.z=-3.48-depth

@@ -2,6 +2,9 @@
 
 ## Active MG996R revision
 
+- Ian prefers straight walls. Current concept is [91 × 56.3 mm](../../outputs/concepts/mg996r-compact.png). The servo leaves 12.2 mm for the rear stack including cover.
+- [Bridge](../../outputs/concepts/mg996r-bridge.png) now reaches the print bed. Use the separate mg996r-flush body for inspection. Cap and free wing unchanged. No firmware changes.
+
 - Ian likes the 91 mm face and wants less depth. [Compare profiles](../../outputs/concepts/mg996r-depth.png).
 - Testing a 56.3 mm rounded enclosure with four full header positions per row. Both I2C lines need remapping. Sensor screws flipped in this study only. No print or firmware changes.
 

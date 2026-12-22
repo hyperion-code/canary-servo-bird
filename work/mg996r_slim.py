@@ -23,9 +23,10 @@ print('lead gap',leads.distance(p[3]))
 
 def drum(r,bottom,top,rounding):
     return cq.Workplane('XY',origin=(0,0,bottom)).circle(r).extrude(top-bottom).edges('<Z').fillet(rounding)
-for slim in (False,True):
+for slim,depth in [(False,58.3),(True,56.3),(False,56.3)]:
     name='slim' if slim else 'straight'
-    rear=-59.7 if slim else -61.7
+    if not slim and depth==56.3: name='compact'
+    rear=-3.4-depth
     radius=42.8 if slim else 45.5
     outer=drum(radius,rear,-9 if slim else -3.4,12 if slim else 1).edges('>Z').fillet(1).val()
     if slim:

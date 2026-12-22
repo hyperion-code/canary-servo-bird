@@ -4,6 +4,16 @@ These are geometry-derived provisional concepts, not print-ready production
 CAD. Physical SG90, fastener, printer-fit, SEN0678, USB-adapter, wiring, and
 material checks are still required.
 
+## Straight wall and flush bridge
+
+[Assembly](mg996r-compact.png) · [Bridge comparison](mg996r-bridge.png) · [Depth section](mg996r-z.png) · [Body STEP](mg996r-flush.step) · [Face-down STL](mg996r-flush.stl)
+
+The 91 × 56.3 mm straight enclosure is the preferred envelope study. The two sides of the bridge now meet the body planes at Z 0 and 9.6. The cap stays in its recess. The hub still needs support when printed face down. Added volume is 223 mm³. Strength and cap fit need a physical test.
+
+The new body is one valid solid and one watertight STL, with 0.55 mm retainer gap and 0.20 mm flange gap. No static overlap with the cap, motor, wing, retainer or deck. The added material stops below the free wing outside its shoulder. The straight housing passed the same envelope checks as the rounded version. Neither is a detailed print assembly. Existing 3MF packages still contain the earlier body.
+
+Run work/mg996r_slim.py and work/mg996r_flush.py, then work/mg996r_studio.py in Blender with CANARY_TMP pointing to the temporary canary_diam_studio folder and -- --flush. Run work/mg996r_sections.py last.
+
 ## Compact diameter renders
 
 [91 mm depth comparison](mg996r-depth.png) and [rounded detail](mg996r-slim.png) keep the same bird and drive. The 7.1 mm rim overhangs an 85.6 mm housing with a 12 mm rear radius. A local USB surround preserves the straight adapter length.
