@@ -121,27 +121,33 @@ top = top.union(radial(pad)).cut(radial(box(face+2,0,-21.5,4,16,7)))
 def nose(start,length,width,height):
     return cq.Workplane('YZ',origin=(start,0,-18)).slot2D(width,height).extrude(length)
 top = top.cut(radial(nose(face-7,9,9.6,4)))
-socket = radial(nose(face-6,6,9,3.4).union(box(face-9.5,0,-21,7,12,6)))
+# Both receptacles share x=0, z=-18. Measure installed reach from PCB
+# edge to USB-C face with the Micro-B male fully seated.
+reach = 8.50
+edge = face - reach
+mid = edge - 35.56/2
+board_z = -18 - 2.5/2 - 1.57
+jack = radial(box(edge-2.5,0,-19.25,5,8,2.5))
+board = radial(box(mid,0,board_z,35.56,17.78,1.57)).union(jack)
+wires = radial(box(mid,0,board_z-20,35.56,21,20))
+for sign in (-1,1):
+    rail = box(mid,sign*10.4,board_z,31,2.6,-5-board_z)
+    ledge = box(mid,sign*9.5,board_z+1.57,31,3,2)
+    guide = radial(rail.union(ledge))
+    top = top.union(guide)
+# Neck is the installed plug envelope outside the Micro-B jack.
+socket = radial(nose(face-6,6,9,3.4).union(box(face-6.75,0,-21,1.5,12,6)))
+micro = radial(box(edge+(reach-7.5)/2,0,-19.25,reach-7.5,8,2.5))
+usb = socket.union(micro)
 plug = radial(box(face+7,0,-21.25,14,13,6.5))
 contact(top,plug,'cable head flat')
 contact(socket,plug,'flush port')
-board = box(.22,-26,-20.5,35.56,17.78,1.57)
-jack = box(15.5,-26,-18.93,5,8,2.5)
-board = board.union(jack)
-wires = box(.22,-26,-40.5,35.56,21,20)
-for y in (-36.4,-15.6):
-    top = top.union(box(-1,y,-20.5,31,2.6,17))
-    top = top.union(box(-1,y+(.9 if y<-26 else -.9),-18.75,31,3,2))
-micro = box(21.5,-26,-21,7,9,6)
-a=math.radians(angle)
-end = ((face-13)*math.cos(a),(face-13)*math.sin(a))
-path2 = cq.Workplane('XY',origin=(0,0,-18)).spline(
-    [(25,-26),(28,-30),(26,-38),(19,-42),(10,-41),(4,-40.58),(1.17,-41.75),end],
-    tangents=[(1,0),(math.cos(a),math.sin(a))])
-lead = cq.Workplane('YZ',origin=(25,-26,-18)).circle(1.5).sweep(path2)
-contact(lead,micro,'micro cable')
-contact(lead,socket,'socket cable')
-usb = socket.union(lead).union(micro)
+contact(micro,jack,'Micro-B mating plane')
+for item in (jack,micro,socket,plug):
+    center = shape(item).BoundingBox().center
+    assert abs(center.x)<1e-6 and abs(center.z+18)<1e-6
+assert abs(shape(socket).BoundingBox().ymin+face)<1e-6
+assert edge-35.56-12.15>1
 # SEN0678 V1.0 drawing: 32 x 22 x 1.6, two holes at 15 pitch.
 # Inset scaled from artwork. M3 hole, connector and chip envelopes provisional.
 sx,sy = -36.,5.
@@ -249,8 +255,8 @@ for p,col in [(top,'#d3dce0'),(motor,blue),(board,green),(usb,gold),(sensor,gree
     plot(ax,p,col)
 for bolt in fasteners+sensor_bolts:
     plot(ax,bolt,red)
-for x,y,label in [(10,0,'MG996R'),(0,-26,'Teensy'),(sx,sy,'CO₂'),(0,31,'Power')]:
-    ax.text(x,y,label,ha='center',va='center',fontsize=9)
+for x,y,label in [(10,0,'MG996R'),(0,-mid,'Teensy'),(sx,sy,'CO₂'),(0,31,'Power')]:
+    ax.text(x,y,label,ha='center',va='center',fontsize=9,rotation=90 if label=="Teensy" else 0)
 for x,y in e.bolt_points():
     ax.add_patch(plt.Circle((x,y),1.4,color=ink))
 ax=panel([.49,.52,.22,.37],'02   Ear screws',(-20,40),(-49,0))
@@ -259,10 +265,11 @@ for p,col in [(top,ink),(motor,blue),*( (b,red) for b in fasteners[1::2])]:
 ax=panel([.73,.52,.25,.37],'03   Overlapping cap',(-9,9),(-12,3))
 for p,col in [(top,ink),(motor,blue),(body,gold),(screw,red),(cap,green)]:
     plot(ax,p,col,0)
-ax=panel([.49,.12,.49,.32],'04   Radial USB-C  /  section through cable head',(42,70),(-23,-13))
-for p,col in [(top,ink),(socket,gold),(plug,blue)]:
+ax=panel([.49,.12,.49,.32],'04   Radial USB-C  /  common connector axis',(9,79),(-33,-7))
+for p,col in [(top,ink),(board,green),(usb,gold),(plug,blue)]:
     plot(ax,radial(p,-angle),col,0)
-ax.text(58,-22.6,'13 × 6.5 mm plug',fontsize=9)
+ax.axhline(-18,color=red,ls='--',lw=1)
+ax.text(39,-27,'8.5 mm installed reach',fontsize=9)
 fig.text(.5,.49,'Four M3 mounts                 0.8 mm seat above spline',color=ink)
 fig.text(.04,.04,'MG996R   /   Provisional hardware envelopes     •     Verify ear spacing, spline, screws and adapter before printing',color=ink)
 fig.savefig(out/'mg996r-fit.png',dpi=110)
@@ -285,7 +292,8 @@ assert abs(shape(ret).distance(shape(top))-.45)<1e-5
     'Left vents to sensor face. USB-C at six oclock. Diagonal cover pattern.\n'
     'Three side vent paths clear. Adapter shoulder contacts pad. 20 mm wire allowance.\n'
     'Four spring beads with 0.10 nominal interference per side. No other motor overlap.\n'
-    'Flush radial USB-C. 14 x 7 chord, 13 x 6.5 plug envelope clears. Flexible lead assumed.\n'
+    'Flush radial USB-C. 14 x 7 chord, 13 x 6.5 plug envelope clears. Rigid 8.5 mm installed reach.\n'
+    f'USB axes x=0 z=-18. PCB edge y={-edge:.3f}. Clearance to cradle envelope {edge-35.56-12.15:.3f}. OD {2*R:.1f}.\n'
     f'61 poses +/-15 degrees. Drive clearance >= {gap:.3f} mm. Body/wing overlap {sweep["integral-body-maximum-overlap"]:.6f} mm3.\n'
     'Measure actual hardware and test thread fit, printed spline strength, cap retention, sensor placement and response.\n',
     encoding='utf8', newline='\n')

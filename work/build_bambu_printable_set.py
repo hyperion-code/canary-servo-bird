@@ -113,7 +113,7 @@ def model_xml(meshes: list[trimesh.Trimesh]) -> bytes:
         f'xmlns={quoteattr(CORE_NS)}>\n'
     )
     stream.write('  <metadata name="Title">Canary direct-servo printable set</metadata>\n')
-    stream.write('  <metadata name="Description">Five active printable parts with no color or material assignments; all hardware and electronics omitted.</metadata>\n')
+    stream.write(f'  <metadata name="Description">{len(meshes)} active printable parts with no color or material assignments; all hardware and electronics omitted.</metadata>\n')
     stream.write("  <resources>\n")
 
     for object_id, (part, mesh) in enumerate(zip(PARTS, meshes, strict=True), start=1):

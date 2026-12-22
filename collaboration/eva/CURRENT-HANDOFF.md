@@ -2,6 +2,10 @@
 
 ## Active MG996R revision
 
+- Ian wants inline USB ports and a way to reuse the previously printed base.
+- Rotated the Teensy 90° in the Ø116 shell. The [separate carrier](../../outputs/concepts/mg996r-teensy-retrofit.png) locates on two 3 mm rail stubs from 33bc853.
+- Measure the seated adapter before trimming. Assumed 8.5 mm installed reach leaves 1.37 mm to the cradle. The longer flexible layout is superseded.
+
 - Ian reported a rough tail and tight screw pilots. He wants a thinner body and a stronger foot.
 - [Print comparison](../../outputs/concepts/mg996r-print.png) shows the face-down tail, 9.6 mm body and Ø10 foot. Use the matched wing, cap and new top.
 - Verified ten Ø2.85 M3 pilots, unchanged Ø2.90 wing pilot and 8.4 mm drive clearance across 61 poses. Check bed finish and foot supports on a test print.
@@ -11,7 +15,7 @@
 - Three air paths and cable envelope clear in CAD. Verify board hole diameter, M3 fit, Gravity connector bend and CO₂ response.
 
 - Ian wants a flush port, optional glued servo retention and an overlapping foot cap.
-- [Inspect the STEP sections](../../outputs/concepts/mg996r-details.png). A flexible lead replaces the rigid adapter. Only a 14 × 7 mm wall patch is flat.
+- [Inspect the STEP sections](../../outputs/concepts/mg996r-details.png). Only a 14 × 7 mm wall patch is flat.
 - Four flex ribs grip the case beside glue lands. M3 pilots are Ø2.85. The cap now owns the last millimetre of the foot.
 - All six meshes and the 61-pose sweep passed. Verify cable routing, printed fit and servo retention on hardware.
 

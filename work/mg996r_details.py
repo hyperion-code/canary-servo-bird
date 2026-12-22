@@ -57,7 +57,7 @@ ax=detail([.03,.13,.36,.68],'01   Installed orientation   /   front datum',(-65,
 for n,c,z in [(0,ink,-33),(2,blue,-33),(3,green,-20),(4,gold,-18),(5,green,-28),(18,red,-30),(19,red,-30)]:
     section(ax,n,c,z)
 ax.text(10,0,'Servo',ha='center',va='center',color=ink)
-ax.text(0,-26,'Teensy',ha='center',va='center',color='white')
+ax.text(0,-31,'Teensy',rotation=90,ha='center',va='center',color='white')
 ax.text(-35,5,'CO₂',ha='center',va='center',color='white')
 ax.text(0,-64,'USB-C',ha='center',color=ink,weight='bold')
 ax=detail([.405,.24,.345,.49],'02   Side vents and board',(-63,-13,-12,22))

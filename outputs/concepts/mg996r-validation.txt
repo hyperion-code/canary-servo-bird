@@ -9,6 +9,7 @@ SEN0678 on two posts at 15 pitch. M3 x 8, 2.85 pilot and assumed 3.4 PCB clearan
 Left vents to sensor face. USB-C at six oclock. Diagonal cover pattern.
 Three side vent paths clear. Adapter shoulder contacts pad. 20 mm wire allowance.
 Four spring beads with 0.10 nominal interference per side. No other motor overlap.
-Flush radial USB-C. 14 x 7 chord, 13 x 6.5 plug envelope clears. Flexible lead assumed.
+Flush radial USB-C. 14 x 7 chord, 13 x 6.5 plug envelope clears. Rigid 8.5 mm installed reach.
+USB axes x=0 z=-18. PCB edge y=-49.076. Clearance to cradle envelope 1.366. OD 116.0.
 61 poses +/-15 degrees. Drive clearance >= 8.400 mm. Body/wing overlap 0.000000 mm3.
 Measure actual hardware and test thread fit, printed spline strength, cap retention, sensor placement and response.

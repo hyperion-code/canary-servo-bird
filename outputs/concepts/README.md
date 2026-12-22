@@ -36,11 +36,35 @@ ear height, 25T Ø6 spline, M3 × 7 center screw, usable thread depth and case
 clearance on the actual unit. Test a socket coupon before loading the bird.
 Use a separately regulated servo supply with common ground and verify peak current.
 
-Use a short flexible micro-USB to USB-C lead. The Ø116 wall is chord-cut
-only over 14 × 7 mm, removing at most 0.424 mm. Glue the socket shoulder inside
-with the nose flush in the 9.6 × 4 opening. Dry-fit the 9 × 3.4 nose and check
-the actual cable head against the assumed 13 × 6.5 envelope. The Ø3 cable
-path illustrates routing only. Verify length, bend radius and strain relief.
+### Inline USB and retrofit for the existing shell
+
+The Ø116 shell now has lengthwise guides facing six o’clock. The modeled
+Micro-B jack and flush USB-C opening share x = 0 and z = −18. The new top
+already includes the guides. Do not install the retrofit on it.
+
+For the previous 33bc853 shell only, use the [retrofit plate](mg996r-teensy-retrofit.3mf),
+[STL](mg996r-teensy-retrofit.stl), [STEP](mg996r-teensy-retrofit.step)
+and [underside and section views](mg996r-teensy-retrofit.png).
+Run `work/mg996r_retrofit.py` after the main generator with Git history available.
+
+1. **Before cutting**, measure from the PCB edge to the USB-C face with the
+   adapter seated. The 8.50 mm installed reach is an assumption. The 35.56 mm
+   board leaves 1.37 mm to the servo cradle at this reach. At 9.87 mm that
+   margin disappears. The former 18 mm adapter and flexible lead do not fit
+   inline. Check the nose fits the 9.6 × 4 opening and passes the 6 mm wall
+   pad, the jack height matches and the assembly can be inserted.
+2. Remove electronics. Trim the old guides evenly to 3 mm above the inner
+   face. Avoid levering against the thin front skin. Remove burrs.
+3. Fit the two underside slots over the remnants with the extended rails
+   toward USB-C. Each slot is 31.6 × 3.2 × 3.6 on 20.8 centers. Test the
+   connection, then bond the carrier to the deck and the socket to its pad.
+   The stubs locate the part and do not lock it down.
+4. CAD checks against the previous STEP confirm 0.3 mm side and 0.6 mm
+   depth clearance for nominal stubs, board contact, no interference and a
+   watertight single part. Printed fit, insertion and cabling remain untested.
+
+### Sensor and back plate
+
 USB-C exits at six o’clock. Use the matching top and back with diagonal posts.
 The left wall has three 2.2 × 8 slots opening over the sensor face. The PCB
 left edge is 2.7 mm inboard of the inner wall along the horizontal axis.
