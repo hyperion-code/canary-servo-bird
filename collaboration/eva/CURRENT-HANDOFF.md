@@ -17,7 +17,8 @@
 
 - Ian moved the sensor leads and requested automatic CO₂ control at boot. The [Teensy sketch](../../work/Teensy_STCC4_Servo/Teensy_STCC4_Servo.ino) uses bit-banged SDA 21 and SCL 22. Servo signal stays on 23.
 - Ian reported CO₂ stuck at 390 ppm. Sensor 0x64 passed self-test. Conditioning and restarting measurement restored changing, CRC-checked CO₂ readings on pins 21/22.
-- The flashed sketch holds off automatic servo output during the 390 ppm startup bypass. If startup stays at 390 with status 0x0100 for 30 seconds, it tries conditioning once per boot. Live readings command 0° below 1,000 ppm and 179° at or above it.
+- Ian requested unattended recovery. The [flashed firmware](../../work/Teensy_STCC4_Servo/README.md) retries sensor faults throughout operation, with bounded delays. A hardware watchdog reset was verified at 8.03 seconds.
+- Automatic mode ignores the 390 ppm startup placeholder. Valid readings command 0° below 1,000 ppm and 179° at or above it. Pins remain 21/22/23 for the existing bench build.
 - Ian proposed pins toward the servo and bonding the Teensy to the motor. [Pins-down layout](../../outputs/concepts/mg996r-pins-down.png) reduces total depth to 58.3 mm with a 7.5 mm ring and 3.2 mm insulating spacer.
 - Seven positions per row leave 5.82 mm jumper clearance and fit the new wiring. Nine leave 0.74 mm and retain access to hardware I²C. Verify wiring and bond area first.
 - This version has its own USB notch and provisional M3 × 16 lid screws. The pins-up option below remains available.

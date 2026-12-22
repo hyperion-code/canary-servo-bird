@@ -11,6 +11,13 @@ constexpr uint8_t kScl = 22;
 constexpr uint32_t kHalfPeriodUs = 5;
 constexpr uint32_t kStretchTimeoutUs = 2000;
 
+// Avoid feeding an unpowered carrier through the Teensy's pull-ups during
+// disconnects. The SEN0678 has external pull-ups when powered.
+inline void release() {
+  pinMode(kSda, INPUT);
+  pinMode(kScl, INPUT);
+}
+
 inline void begin() {
   // Leave the output latches low. Release each line by switching to input
   // with a weak pull-up, so the sensor can always pull it low.
