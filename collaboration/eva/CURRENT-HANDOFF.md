@@ -2,9 +2,9 @@
 
 ## Active MG996R revision
 
-- Ian proposed a pins-up Teensy behind the motor and a rotated CO₂ board.
-- [Stacked retrofit](../../outputs/concepts/mg996r-stack.png) keeps the original Ø116 shell, rails and lid. Assumes the old USB opening becomes the sensor vent. USB-C moves to the 33 mm extension.
-- Two prints only. Check M3 × 40 hardware, header bends, wall mounting and CO₂ response. The wider inline option below is separate.
+- Ian proposed a pins-up Teensy behind the motor and a rotated CO₂ board. He requested 16 mm of lead space and less servo clearance.
+- [Stacked retrofit](../../outputs/concepts/mg996r-stack.png) keeps the Ø116 footprint, rails and lid. Notch the rear rim or print the included replacement. Assumes the old USB opening becomes the sensor vent. USB-C crosses the 20 mm extension seam.
+- The modeled component-to-servo gap is 1.5 mm. Check M3 × 30 hardware, header bends, wall mounting and CO₂ response. The wider inline option below is separate.
 
 - Ian measured the installed USB adapter at 24 × 11 × 6 mm. Keep the Teensy inline and allow 1.5 mm clearance per side in a 14 × 9 opening.
 - [Existing Ø116 shell](../../outputs/concepts/mg996r-teensy-retrofit.png) uses a slotted carrier on 3 mm stubs and a 16 mm external collar. Enlarge the original opening through the pad.

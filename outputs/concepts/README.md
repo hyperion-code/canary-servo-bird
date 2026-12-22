@@ -6,11 +6,11 @@ material checks are still required.
 
 ## Pins-up option for the original Ø116 shell
 
-[Rear view and section](mg996r-stack.png) · [Two new prints](mg996r-stack.3mf) · [Complete assembly](mg996r-stack.step)
+[Rear view and section](mg996r-stack.png) · [Ring and sensor mount](mg996r-stack.3mf) · [Also print the notched shell](mg996r-stack-with-shell.3mf) · [Complete assembly](mg996r-stack.step)
 
 This alternative reuses the Ø116 shell and back from 33bc853. Keep the old
 Teensy rails intact. Skip the external collar and slotted carrier. Overall
-depth rises from 50.8 to 83.8 mm. Check wall mounting leverage before hanging.
+depth rises from 50.8 to 70.8 mm with a 20 mm extension. Check wall mounting leverage before hanging.
 
 - Remove the sensor from its old posts. Turn the mounting-hole end toward
   six o’clock and face the membrane toward the original front skin. The new
@@ -18,17 +18,25 @@ depth rises from 50.8 to 83.8 mm. Check wall mounting leverage before hanging.
   perimeter. Post centers are x = ±7.5, y = −48.5 mm from the servo axis.
   Dry-fit the M3 × 8 screws through the board into Ø2.85 pilots first.
   The old USB opening now feeds air between the posts. Keep the old vents open.
+- The USB passage now straddles the seam. Use the pre-notched top or
+  remove electronics and notch the original rear rim in line with the old
+  USB opening. Center a 14 mm wide cut extending 7.45 mm from the rim toward
+  the front, through the lip. The ring supplies the other 1.55 mm of height.
+  The local 16 mm wide chord extends 8.45 mm from the rim, removing at most
+  0.55 mm of curvature. Leave the original opening intact as a vent.
+  Inspect slicer supports under the two inward arms before printing.
 - Fit the extension ring with USB-C behind that opening. Insert the Teensy
   with both rows of pins facing the removable lid. Test the 24 mm adapter
   from outside through the 14 × 9 passage. Center and shim it before bonding.
   Verify the 11 × 6 housing, header solder joints, 3.5 mm component envelope
-  and 20 mm jumper space. Use small adhesive dots at the board edges if needed.
-- Pass four provisional M3 × 40 low-head screws through the old back and new
+  and 16 mm jumper space. Use small adhesive dots at the board edges if needed.
+- Pass four provisional M3 × 30 low-head screws through the old back and new
   Ø3.4 sleeves into the original Ø2.85 pilots. Verify head depth, length and
   actual thread engagement. Use the existing back in its upright orientation.
-- Rebuild with `work/mg996r_stack.py` using Git history. Both prints passed
+- Rebuild with `work/mg996r_stack.py` using Git history. All three prints passed
   single-solid, manifold, package and STEP import checks. The modeled wire
-  envelope has 1.18 mm to the lid. A sequence of clear volumes connects the
+  envelope has 1.93 mm to the lid. The PCB is 5 mm off the motor,
+  leaving 1.5 mm below the assumed 3.5 mm components. A sequence of clear volumes connects the
   vent to the sensing area. Test actual response, connector fit, wire routing,
   mount strength and insertion by hand. The motion geometry is unchanged.
 
