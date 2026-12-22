@@ -4,6 +4,26 @@ These are geometry-derived provisional concepts, not print-ready production
 CAD. Physical SG90, fastener, printer-fit, SEN0678, USB-adapter, wiring, and
 material checks are still required.
 
+## Diameter study for pins-down mounting
+
+[Compare 108, 104 and 100 mm](mg996r-diameter.png). Run `work/mg996r_diameter.py`
+on the pins-down STEP. This is a packaging study only. All prints below
+remain at their original diameters. Keep the 24 mm adapter, centered motor,
+58.3 mm housing depth, 3.3 mm wall, 16 mm lead space and existing bird.
+
+| Diameter | Full positions per row from USB | Lead gap to motor | Minimum component gap to wall |
+| --- | --- | --- | --- |
+| 108 | 7 | 1.77 | 4.85 |
+| 104 | 6 | 2.29 | 2.85 |
+| 100 | 5 | 2.81 | 0.85 |
+
+Units are mm. The comparison turns the sensor sideways, moves the power
+placeholder and shifts four closing posts. The component and post envelopes
+clear in CAD. The wall gap excludes the through-wall adapter and posts.
+Confirm Gravity cable exit near the lower post, wire bends, sensor vents,
+mounts and back plate geometry before building. All options need alternate
+I²C wiring if the unused header ends are cut.
+
 ## Pins-down option for the original Ø116 shell
 
 [Section and header positions](mg996r-pins-down.png) · [Retrofit](mg996r-pins-down.3mf) · [With notched top](mg996r-pins-down-with-shell.3mf) · [Assembly STEP](mg996r-pins-down.step)

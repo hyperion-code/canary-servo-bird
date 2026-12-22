@@ -2,6 +2,9 @@
 
 ## Active MG996R revision
 
+- Ian asked about shrinking the pins-down base. [Diameter study](../../outputs/concepts/mg996r-diameter.png) shows Ø108 with seven full positions per row or Ø104 with six. Ø100 leaves only 0.85 mm at the wall.
+- Study only. Existing prints unchanged. Check cable exit by the lower post before committing to a smaller shell.
+
 - Ian moved the sensor leads and requested automatic CO₂ control at boot. The [Teensy sketch](../../work/Teensy_STCC4_Servo/Teensy_STCC4_Servo.ino) uses bit-banged SDA 21 and SCL 22. Servo signal stays on 23.
 - Flashed and confirmed CO₂ mode at reset. The first CRC-checked sample enables servo output, commanding 0° below 1,000 ppm or 179° at and above it. The sensor did not acknowledge either address during the initial check. Verify power and the Gravity connection.
 - Ian proposed pins toward the servo and bonding the Teensy to the motor. [Pins-down layout](../../outputs/concepts/mg996r-pins-down.png) reduces total depth to 58.3 mm with a 7.5 mm ring and 3.2 mm insulating spacer.
