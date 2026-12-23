@@ -2,6 +2,9 @@
 
 ## Active MG996R revision
 
+- Ian reported an oversized USB slot on the first housing. [USB2](../../outputs/concepts/Canary-91-USB2.png) closes the rim around an 11.8 × 6.8 mm opening. Same motor and board locations.
+- Base only for the second P1S fit test. Check adapter insertion and glue clearance after printing.
+
 - Ian requested a P1S prototype of the 91 mm housing alone. [Open housing](../../outputs/concepts/Canary-91-BaseOnly.png) includes motor retention, sensor posts, vents and an open USB-C notch. No bottom plate.
 - Hardware fit pending. Keep four header positions per row in this layout. No firmware changes.
 

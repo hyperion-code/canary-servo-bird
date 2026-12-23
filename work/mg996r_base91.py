@@ -6,7 +6,14 @@ top=top.cut(cyl(0,0,-61,43.2,54.6))
 top=top.fuse(cyl(0,0,-7.7,8,1.5)).cut(cyl(0,0,-9,5.3,7))
 seat=cyl(0,0,-57.5,43.3,2).cut(cyl(0,0,-58,41,4))
 top=top.fuse(seat,*posts,parts[11])
-top=top.cut(box(0,-face-2,-61,18,4,12.68)).cut(box(0,12-face,-61,14,26,11.68))
+# Closed port at the existing adapter datum. Preserve the rear rim.
+z=usb.Center().z
+def window(w,h,cy,length,r):
+    return cq.Workplane(obj=box(0,cy,z-h/2,w,length,h)).edges('|Y').fillet(r).val()
+top=top.cut(window(16,8.2,-face-2,4,1)).cut(window(11.8,6.8,12-face,26,.4))
+assert z+3.4 < -50 and abs(z+53.82)<.001
+assert abs(z-3.4+59.7-2.48)<.001
+assert top.intersect(usb.translate((0,-3,0))).Volume()<1e-6
 for x in (-6,-1,4):
     top=top.cut(box(x,42,-29,2.2,12,8))
     assert top.intersect(box(x,38,-26,1.5,24,2)).Volume()<1e-5
@@ -35,9 +42,12 @@ assert abs(top.intersect(p[3]).Volume()-sum(b.intersect(p[3]).Volume() for b in 
 assert len(top.Solids())==1 and top.isValid()
 bird=cq.importers.importStep(str(out/'mg996r-flush.step')).val()
 assert abs(bird.distance(top)-.2)<1e-5
-assert abs(usb.distance(top)-1.5)<1e-4
-export('base91',top)
-name='Canary-91-BaseOnly'
+assert abs(usb.distance(top)-.4)<1e-4
+export('base91usb',top)
+old=cq.importers.importStep(str(out/'Canary-91-BaseOnly.step')).val()
+assert old.cut(top).Volume()<1e-5
+export('base91',old)
+name='Canary-91-USB2'
 cq.exporters.export(top,str(out/(name+'.step')))
 stl=out/(name+'.stl')
 bed=top.rotate((0,0,0),(0,1,0),180).translate((0,0,-3.4))

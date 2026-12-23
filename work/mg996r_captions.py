@@ -5,6 +5,13 @@ from PIL import Image,ImageFont,ImageDraw
 tmp=Path(tempfile.gettempdir())/'canary_diam_studio'
 out=Path(__file__).resolve().parents[1]/'outputs'/'concepts'
 import sys
+if '--usb2' in sys.argv:
+    sheet=Image.new('RGB',(1920,750),'#faf9f4')
+    for i,(key,label) in enumerate([('base91','Original    /    14 mm open notch'),('base91usb','Revised    /    11.8 × 6.8 mm')]):
+        sheet.paste(Image.open(tmp/(key+'-port.png')),(960*i,0))
+        ImageDraw.Draw(sheet).text((480+960*i,693),label,font=ImageFont.truetype('segoeuib.ttf',38),fill='#20434a',anchor='mm')
+    sheet.save(out/'Canary-91-USB2.png')
+    sys.exit()
 if '--slim' in sys.argv:
     sheet=Image.new('RGB',(2000,1260),'#f7f6f1')
     draw=ImageDraw.Draw(sheet)

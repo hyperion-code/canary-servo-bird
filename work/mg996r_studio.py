@@ -74,7 +74,15 @@ def bird(d,x):
     for k,m in [('body',yellow),('wing',wing),('cap',white),('retainer',white),(str(d)+'_shell',white),(str(d)+'_lid',white),(str(d)+'_usb',black)]:
         obj(k,m,x)
 import sys
-if '--base91' in sys.argv:
+if '--usb2' in sys.argv:
+    ground.location.z=-3.47
+    for k in ['base91','base91usb']:
+        reset()
+        o=obj(k,white)
+        o.rotation_euler.y=math.pi
+        o.location.z=-6.8
+        view(k+'-port',(0,-44,45),(.23,-1,.34),45,960,640)
+elif '--base91' in sys.argv:
     ground.location.z=-3.47
     o=obj('base91',white)
     o.rotation_euler.y=math.pi

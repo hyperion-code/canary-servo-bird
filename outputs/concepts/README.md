@@ -4,7 +4,13 @@ These are geometry-derived provisional concepts, not print-ready production
 CAD. Physical SG90, fastener, printer-fit, SEN0678, USB-adapter, wiring, and
 material checks are still required.
 
-## Housing-only prototype
+## Current housing with closed port
+
+[Port comparison](Canary-91-USB2.png) · [STL](Canary-91-USB2.stl) · [STEP](Canary-91-USB2.step)
+
+USB2 keeps the adapter center and 24 mm reach. The 11.8 × 6.8 mm opening with R0.4 corners gives 0.4 mm nominal clearance around the measured 11 × 6 mm housing. The rear rim is 2.48 mm deep at the opening. Insert the adapter from outside before bonding the board. Physical fit and bridge sag need testing. Single solid, watertight mesh, old solid contained, straight insertion and component checks passed. Run mg996r_base91.py then Blender studio and captions with --usb2.
+
+## Housing-only prototype (original open notch)
 
 [Inside view](Canary-91-BaseOnly.png) · [STL](Canary-91-BaseOnly.stl) · [STEP](Canary-91-BaseOnly.step)
 
