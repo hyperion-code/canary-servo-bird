@@ -8,7 +8,9 @@ import bpy
 from mathutils import Vector
 
 sleeve = "--sleeve" in sys.argv
-tmp = Path(tempfile.gettempdir()) / ("canary-91-usb-sleeve" if sleeve else "canary-91-usb-insert")
+face = "--face" in sys.argv
+folder = "canary-91-usb-sleeve" if sleeve else "canary-91-usb-insert"
+tmp = Path(tempfile.gettempdir()) / ("canary-usb-face" if face else folder)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
 scene.render.engine = "CYCLES"
@@ -69,6 +71,29 @@ for loc, energy, size in [((-18, -24, 35), 2200, 23), ((22, -20, 12), 800, 17),
 bpy.ops.object.camera_add()
 camera = scene.camera = bpy.context.object
 camera.data.type = "ORTHO"
+if face:
+    part = mesh("part", (1, .46, .014))
+    part.rotation_euler.x = -math.pi/2
+    part.location.z = 18
+    bpy.ops.mesh.primitive_plane_add(size=500)
+    ground = surface(bpy.context.object, (.58,.66,.65))
+    render("loose", (0,1.5,10), (.56,-1,1.35), 35, 1440, 1080)
+    ground.hide_render = True
+    part.rotation_euler.x = part.location.z = 0
+    scene.view_settings.exposure = 2.85
+    old = mesh("old", (1, .46, .014))
+    mesh("shell", (.82, .82, .77))
+    mesh("cover", (.78, .78, .73))
+    adapter = [mesh("body", (.035,.046,.058)), mesh("liner", (.7,.74,.75),.74),
+               mesh("tongue", (.10,.12,.14))]
+    for key in ("before","after"):
+        old.hide_render = key == "after"
+        part.hide_render = not old.hide_render
+        for obj in adapter:
+            obj.location.y = .4 if key == "after" else 0
+        render(key, (0,0,0), (.10,-1,.07), 19.5, 1200, 600)
+    sys.exit(0)
+
 if sleeve:
     gold, teal = (1, .46, .014), (.012, .29, .26)
     for name, area, x, y, h in [("short","old_area",-16.4,.95,5.92),

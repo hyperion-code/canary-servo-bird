@@ -4,7 +4,23 @@ These are geometry-derived provisional concepts, not print-ready production
 CAD. Physical SG90, fastener, printer-fit, SEN0678, USB-adapter, wiring, and
 material checks are still required.
 
-## Flanged USB-C sleeve for the 91 mm housing
+## Flush USB-C cover for the 91 mm housing
+
+[Before and after with sliced wall detail](Canary-91-USB-Face.png) · [P1S project](Canary-91-USB-Face.3mf) · [Printable STL](Canary-91-USB-Face.stl) · [Installed STEP](Canary-91-USB-Face.step)
+
+The 18 mm sleeve keeps the 28 mm curved glue flange and adds a flush 0.40 mm face with a provisional 9.0 × 3.4 mm rounded opening. Four 0.14 mm walls connect the corner pegs. The nominal 0.40 mm available along each flat leaves 0.13 mm on either side of each wall in CAD. The sliced lines are wider, so printed clearance will be smaller.
+
+1. Use the 3MF with its saved process settings. Print face up. Remove the internal support through the wide open end before assembly. Handle the part by the flange.
+2. With the rear cover off, seat the sleeve against the inner wall as before. Slide the adapter **from inside the housing** until it touches the back of the face. The adapter and board connection move 0.40 mm inward. Check that the cable plugs in fully and the board and cover fit before gluing.
+3. Bond the curved flange to the housing, keeping glue away from the bore and socket. The assumed R3 adapter ends, socket position, cable engagement and Teensy 4.1 layout need a physical check.
+
+The reimported STEP is one valid solid. The STL and 3MF each contain one watertight mesh. Checked insertion, housing, bottom plate, the face stop and an 8.65 × 3.05 mm provisional plug gauge. The 13 × 6.5 mm cable shoulder reaches the face. The gauge dimensions come from the earlier illustration and need verification on the actual connector.
+
+In Bambu Studio 2.5.0.66, a 0.13 mm test wall left breaks. The 0.14 mm walls gave a closed loop on every checked layer in the saved P1S project. The four narrow spans each use one approximately 0.20 mm pass. The face uses four 0.10 mm layers over removable snug support. Use the included Arachne settings for this test. Other profiles may omit thin spans. No physical print has been verified.
+
+Rebuild with Node 24 and the two dependencies listed in `work/mg996r_usb_face.cjs`. Run that script, then Blender with `--python work/mg996r_usb_insert_view.py -- --face`. Slice the centered single-part 3MF without rearranging and run `work/mg996r_usb_face_check.py <plate_1.gcode> --sheet` with trimesh, Shapely and Matplotlib.
+
+## Previous open flanged USB-C sleeve for the 91 mm housing
 
 [Installed view, glue area and section](Canary-91-USB-Sleeve.png) · [Print-oriented STL](Canary-91-USB-Sleeve.stl) · [Installed STEP](Canary-91-USB-Sleeve.step)
 

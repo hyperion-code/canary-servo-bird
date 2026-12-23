@@ -2,6 +2,9 @@
 
 ## Active MG996R revision
 
+- Ian requested a 0.40 mm cover that exposes only USB-C and the thinnest continuous walls between pegs. The [flush sleeve](../../outputs/concepts/Canary-91-USB-Face.png) keeps the curved flange. Load the adapter from inside and allow for the 0.40 mm inward shift.
+- Use the [P1S project](../../outputs/concepts/Canary-91-USB-Face.3mf) for the single-line walls. Remove support from inside. Check cable seating and Teensy 4.1 fit before bonding.
+
 - Ian requested a longer USB-C sleeve with more glue area on the inner wall. The [flanged sleeve](../../outputs/concepts/Canary-91-USB-Sleeve.png) reaches 18 mm and increases nominal contact from 33 to 232 mm² in the existing USB2 shell.
 - Use the [new STL](../../outputs/concepts/Canary-91-USB-Sleeve.stl) in place of the short insert. CAD and test slicing passed. Dry-fit before gluing. Ian switched to Teensy 4.1, so the bottom plate is unchanged and board fit remains open.
 
