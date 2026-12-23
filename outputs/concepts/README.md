@@ -4,6 +4,20 @@ These are geometry-derived provisional concepts, not print-ready production
 CAD. Physical SG90, fastener, printer-fit, SEN0678, USB-adapter, wiring, and
 material checks are still required.
 
+## USB-C corner insert for the closed 91 mm housing
+
+[Before and after](Canary-91-USB-Insert.png) · [Print-oriented STL](Canary-91-USB-Insert.stl) · [Installed STEP](Canary-91-USB-Insert.step)
+
+The ring fits the existing [USB2 housing](Canary-91-USB2.step). Four tabs fill the corners of the 11.8 × 6.8 mm slot. The internal ring backs the narrow gaps along the flats. The adapter body measures 11 × 6 mm. Semicircular R3 ends are assumed. The socket details in the illustration are schematic.
+
+1. Print one insert as oriented, flat side down and tabs up. The 0.42 mm edge is one extrusion wide. Handle it by the thicker edge.
+2. Before fitting the adapter, place the ring inside through the open back. Point the thin edge toward the rear cover and slide the tabs into the opening until the curved shoulder seats.
+3. Slide the adapter in from outside. Check that the face stays flush, the cable seats fully and the cover closes. Confirm alignment with the Teensy before bonding. Keep adhesive out of the socket.
+
+CAD checks passed for both insertion paths, the seating shoulder, rear cover and a 13 × 6.5 mm cable head. Nominal clearances are 0.15 mm at the tabs, 0.13 mm around the adapter and 0.13 mm to the cover. Tab ends sit 0.12 mm behind the port face. The exported STEP is one valid solid and the 14.4 × 8.35 × 5.8 mm STL is watertight. A Bambu Studio P1S test slice with a 0.4 mm nozzle, 0.16 mm layers and Arachne retained the lower edge and all four tabs without supports. Physical fit is untested.
+
+Rebuild with `work/mg996r_usb_insert.py` in CadQuery, run `work/mg996r_usb_insert_view.py` in Blender, then rerun the first script with `--sheet` to compose the preview.
+
 ## Current remaining parts for USB2
 
 [BedContact 3MF](Canary-91-BedContact.3mf) · [Side comparison](Canary-91-Side.png) · [Plate](Canary-91-BedContact.png) · [Body STL](Canary-91-BedFoot.stl) · [STEP](Canary-91-BedFoot.step)

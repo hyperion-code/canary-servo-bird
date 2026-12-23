@@ -2,6 +2,9 @@
 
 ## Active MG996R revision
 
+- Ian requested a filler between the curved USB-C adapter and the rectangular USB2 slot. The [one-piece insert](../../outputs/concepts/Canary-91-USB-Insert.png) seats inside the existing shell before the adapter goes in.
+- CAD and P1S slicing checks passed. Confirm the assumed R3 ends and dry-fit the [STL](../../outputs/concepts/Canary-91-USB-Insert.stl) before bonding.
+
 - Ian requested SCL on pin 0 and SDA on pin 1. The [Teensy firmware](../../work/Teensy_STCC4_Servo/README.md) keeps automatic CO₂ control, servo pin 23 and watchdog recovery. This supersedes the 21/22 wiring in earlier studies.
 - Flashed the Teensy 4.0 and verified changing CO₂ readings after warmup on pins 0 and 1.
 
