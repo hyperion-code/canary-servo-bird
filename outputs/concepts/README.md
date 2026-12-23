@@ -4,7 +4,13 @@ These are geometry-derived provisional concepts, not print-ready production
 CAD. Physical SG90, fastener, printer-fit, SEN0678, USB-adapter, wiring, and
 material checks are still required.
 
-## Remaining parts for USB2
+## Current remaining parts for USB2
+
+[BedContact 3MF](Canary-91-BedContact.3mf) · [Side comparison](Canary-91-Side.png) · [Plate](Canary-91-BedContact.png) · [Body STL](Canary-91-BedFoot.stl) · [STEP](Canary-91-BedFoot.step)
+
+Run mg996r_bedfoot.py then mg996r_remaining.py. The entire bridge and Ø13.4 boss ring meet the bed on the body plane. The raised shaft stays unchanged. The existing cap moves 7.6 mm along the access tunnel to a new seat, leaving its face 0.2 mm recessed. The added rear rib is removed. Tested the body as a single solid and watertight mesh, checked cap, wing, retainer, motor and USB2 housing for interference, and checked the packaged contact plane. Test the recessed cap and longer driver reach physically.
+
+## Historical remaining parts for USB2
 
 [Open plate](Canary-91-Remaining.3mf) · [Layout](Canary-91-Remaining.png) · [Cover STEP](Canary-91-Cover.step) · [Cover STL](Canary-91-Cover.stl)
 
@@ -28,7 +34,7 @@ One valid solid and one watertight mesh. Checked clearances against the compact 
 
 [Assembly](mg996r-compact.png) · [Bridge comparison](mg996r-bridge.png) · [Depth section](mg996r-z.png) · [Body STEP](mg996r-flush.step) · [Face-down STL](mg996r-flush.stl)
 
-The 91 × 56.3 mm straight enclosure is the preferred envelope study. The 1.8 mm bridge now extends 3.2 mm toward the servo to meet the rear flange at Z −3.2. The main body back is at Z 0. The original front profile and cap recess are preserved. The hub and bridge still need support when printed face down. Added volume is 229 mm³. Strength, dynamic clearance and cap fit need a physical test. This replaces the wing-side extension in e76bfd4.
+The 91 × 56.3 mm straight enclosure is the preferred envelope study. The following bridge is superseded by BedContact. The 1.8 mm bridge now extends 3.2 mm toward the servo to meet the rear flange at Z −3.2. The main body back is at Z 0. The original front profile and cap recess are preserved. The hub and bridge still need support when printed face down. Added volume is 229 mm³. Strength, dynamic clearance and cap fit need a physical test. This replaces the wing-side extension in e76bfd4.
 
 The new body is one valid solid and one watertight STL, with 0.55 mm retainer gap and 0.20 mm flange gap. No static overlap with the cap, motor, wing, retainer or deck. The added material stops below the free wing outside its shoulder. The straight housing passed the same envelope checks as the rounded version. Neither is a detailed print assembly. Existing 3MF packages still contain the earlier body.
 

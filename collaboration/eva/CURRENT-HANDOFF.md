@@ -2,6 +2,9 @@
 
 ## Active MG996R revision
 
+- Ian marked the gap under the foot in Studio. Use [BedContact](../../outputs/concepts/Canary-91-BedContact.3mf) in place of Remaining. [Side view](../../outputs/concepts/Canary-91-Side.png) verifies the boss and body sit on the same print plane.
+- Removed the rear rib and moved the cap seat. Servo socket and housing unchanged. Earlier bridge notes below are historical.
+
 - Ian requested the remaining parts in Studio. [Six-part plate](../../outputs/concepts/Canary-91-Remaining.png) excludes the main housing. New rear cover matches the USB2 seat and four pilots. Physical fit pending.
 
 - Ian reported an oversized USB slot on the first housing. [USB2](../../outputs/concepts/Canary-91-USB2.png) closes the rim around an 11.8 × 6.8 mm opening. Same motor and board locations.
