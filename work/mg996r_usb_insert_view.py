@@ -1,12 +1,14 @@
 """Render temporary CAD meshes from mg996r_usb_insert.py in Blender 5."""
 import math
 from pathlib import Path
+import sys
 import tempfile
 
 import bpy
 from mathutils import Vector
 
-tmp = Path(tempfile.gettempdir()) / "canary-91-usb-insert"
+sleeve = "--sleeve" in sys.argv
+tmp = Path(tempfile.gettempdir()) / ("canary-91-usb-sleeve" if sleeve else "canary-91-usb-insert")
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
 scene.render.engine = "CYCLES"
@@ -67,6 +69,27 @@ for loc, energy, size in [((-18, -24, 35), 2200, 23), ((22, -20, 12), 800, 17),
 bpy.ops.object.camera_add()
 camera = scene.camera = bpy.context.object
 camera.data.type = "ORTHO"
+if sleeve:
+    gold, teal = (1, .46, .014), (.012, .29, .26)
+    for name, area, x, y, h in [("short","old_area",-16.4,.95,5.92),
+                                ("sleeve","new_area",9.6,-4.05,18)]:
+        for item in (mesh(name,gold), mesh(area,teal)):
+            item.rotation_euler.x = -math.pi/2
+            item.location = (x,y,h)
+    bpy.ops.mesh.primitive_plane_add(size=500)
+    surface(bpy.context.object, (.58,.66,.65))
+    render("surfaces", (0,0,9), (0,-.34,1.25), 53, 1500, 750)
+    for obj in list(scene.objects):
+        if obj.type == "MESH":
+            bpy.data.objects.remove(obj, do_unlink=True)
+    mesh("sleeve",gold)
+    mesh("body",(.032,.043,.058))
+    mesh("shell",(.82,.82,.77))
+    mesh("cover",(.71,.78,.76))
+    scene.view_settings.exposure = 2.70
+    render("inside", (0,9,2), (.75,1.1,1.03), 45, 1440, 1080)
+    sys.exit(0)
+
 insert = mesh("insert", (1, .46, .014))
 insert.rotation_euler.x = -math.pi/2
 insert.location.z = 5.92

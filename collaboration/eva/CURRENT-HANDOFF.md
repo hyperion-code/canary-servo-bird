@@ -2,6 +2,9 @@
 
 ## Active MG996R revision
 
+- Ian requested a longer USB-C sleeve with more glue area on the inner wall. The [flanged sleeve](../../outputs/concepts/Canary-91-USB-Sleeve.png) reaches 18 mm and increases nominal contact from 33 to 232 mm² in the existing USB2 shell.
+- Use the [new STL](../../outputs/concepts/Canary-91-USB-Sleeve.stl) in place of the short insert. CAD and test slicing passed. Dry-fit before gluing. Ian switched to Teensy 4.1, so the bottom plate is unchanged and board fit remains open.
+
 - Ian requested a filler between the curved USB-C adapter and the rectangular USB2 slot. The [one-piece insert](../../outputs/concepts/Canary-91-USB-Insert.png) seats inside the existing shell before the adapter goes in.
 - CAD and P1S slicing checks passed. Confirm the assumed R3 ends and dry-fit the [STL](../../outputs/concepts/Canary-91-USB-Insert.stl) before bonding.
 

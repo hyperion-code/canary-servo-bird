@@ -38,14 +38,16 @@ def rounded(w, h, r, start, end, z=0):
     return wp.rect(w, h).extrude(start-end).edges("|Y").fillet(r).val()
 
 
-def build():
-    bore = rounded(WIDTH+2*BODY_GAP, HEIGHT+2*BODY_GAP, RADIUS+BODY_GAP, -1, BACK+1)
+def build(back=BACK, flange=None):
+    bore = rounded(WIDTH+2*BODY_GAP, HEIGHT+2*BODY_GAP, RADIUS+BODY_GAP, -1, back+1)
     # The curved upper shoulder stops against the actual ID. Relieve the
     # lower shoulder by 0.20 radially and 0.25 above the R41 cover ledge.
-    ring = rounded(14.4, RING_TOP-RING_BOTTOM, .75, 0, BACK, (RING_TOP+RING_BOTTOM)/2)
+    ring = rounded(14.4, RING_TOP-RING_BOTTOM, .75, 0, back, (RING_TOP+RING_BOTTOM)/2)
     def core(r, z):
         return cq.Solid.makeCylinder(r, 12, (0, FACE, z))
     ring = ring.intersect(core(43.2, -1.43).fuse(core(40.8, -5))).clean()
+    if flange is not None:
+        ring = ring.fuse(flange)
     # Only the corners have room for a reliable extrusion. The solid behind
     # them covers the narrow gaps on the flats without obstructing the plug.
     a, b = SLOT_W/2-SLOT_GAP, SLOT_H/2-SLOT_GAP
@@ -53,8 +55,8 @@ def build():
     x0, z0 = WIDTH/2-RADIUS, HEIGHT/2-RADIUS
     x = x0 + sqrt(r*r-(b-TAB_END-z0)**2)
     z = z0 + sqrt(r*r-(a-TAB_END-x0)**2)
-    stock = rounded(2*a, 2*b, .35, RECESS, BACK)
-    tabs = [stock.intersect(box(*sorted((i*x, i*6)), 0, BACK+1,
+    stock = rounded(2*a, 2*b, .35, RECESS, back)
+    tabs = [stock.intersect(box(*sorted((i*x, i*6)), 0, back+1,
                                 *sorted((j*z, j*4)))) for i,j in product((-1,1), repeat=2)]
     insert = ring.fuse(*tabs).cut(bore).clean()
     assert len(insert.Solids()) == 1 and insert.isValid()
@@ -73,7 +75,7 @@ def check(a, b, minimum, label):
     return gap
 
 
-def validate(part, shell, cover, adapter):
+def check_fit(part, shell, cover, adapter, slide):
     assert check(part, shell, 0, "housing stop") < 1e-5
     check(part, cover, .13, "cover")
     check(part, adapter, BODY_GAP, "adapter")
@@ -87,10 +89,15 @@ def validate(part, shell, cover, adapter):
     # Lower through the open back, then slide toward the port. The shoulder
     # lies inside the ID and moves away from it on retraction. Check the full
     # swept envelope of the four tabs independently of the stop.
-    check(shell, box(-7.2, 7.2, 5.12, 5+BACK, -18, RING_TOP), .5, "through open back")
-    check(shell, rounded(SLOT_W-2*SLOT_GAP, SLOT_H-2*SLOT_GAP, .35, RECESS, BACK+5),
+    check(shell, rounded(SLOT_W-2*SLOT_GAP, SLOT_H-2*SLOT_GAP, .35,
+                         RECESS, slide+part.BoundingBox().ymax),
           SLOT_GAP, "tab insertion")
-    check(shell, part.translate((0, 5, 0)), .5, "start of slide")
+    check(shell, part.translate((0, slide, 0)), .5, "start of slide")
+
+
+def validate(part, shell, cover, adapter):
+    check_fit(part, shell, cover, adapter, 5)
+    check(shell, box(-7.2, 7.2, 5.12, 5+BACK, -18, RING_TOP), .5, "through open back")
     # The closed back face is the bed contact. Every tab must project
     # entirely onto this face for support-free printing.
     base = max(part.Faces(), key=lambda f: f.Center().y)
@@ -99,18 +106,19 @@ def validate(part, shell, cover, adapter):
     assert part.cut(shadow).Volume() < 1e-6
 
 
-def export(part):
-    step, stl = (OUT / (NAME+ext) for ext in (".step", ".stl"))
+def export(part, name=NAME, back=BACK):
+    step, stl = (OUT / (name+ext) for ext in (".step", ".stl"))
     cq.exporters.export(part.translate(ORIGIN), str(step))
-    readback = local(NAME)
+    readback = local(name)
     assert readback.isValid() and len(readback.Solids()) == 1
-    assert abs(readback.Volume()-part.Volume()) < 1e-5
-    bed = part.rotate((0,0,0), (1,0,0), -90).translate((0,0,BACK))
+    # Use adaptive integration for the curved sides of the flared version.
+    assert abs(readback.Volume(tol=1e-7)-part.Volume(tol=1e-7)) < 1e-5
+    bed = part.rotate((0,0,0), (1,0,0), -90).translate((0,0,back))
     cq.exporters.export(bed, str(stl), tolerance=.003, angularTolerance=.04)
     m = trimesh.load_mesh(stl)
     assert m.is_volume and m.is_watertight and m.is_winding_consistent and m.body_count == 1
     assert abs(m.volume/part.Volume()-1) < .001
-    assert abs(m.bounds[0,2]) < .0001 and abs(m.extents[2]-(BACK-RECESS)) < .0001
+    assert abs(m.bounds[0,2]) < .0001 and abs(m.extents[2]-(back-RECESS)) < .0001
     print(f"STEP {part.Volume():.3f} mm³, STL {m.volume:.3f} mm³, bed XYZ {m.extents}")
 
 

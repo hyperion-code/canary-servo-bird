@@ -4,7 +4,21 @@ These are geometry-derived provisional concepts, not print-ready production
 CAD. Physical SG90, fastener, printer-fit, SEN0678, USB-adapter, wiring, and
 material checks are still required.
 
-## USB-C corner insert for the closed 91 mm housing
+## Flanged USB-C sleeve for the 91 mm housing
+
+[Installed view, glue area and section](Canary-91-USB-Sleeve.png) · [Print-oriented STL](Canary-91-USB-Sleeve.stl) · [Installed STEP](Canary-91-USB-Sleeve.step)
+
+Use this one-piece sleeve in place of the short insert below. It reaches 18 mm from the port face along the 24 mm adapter, leaving 6 mm exposed at the board end. The 28 mm wide flange follows the [USB2 housing](Canary-91-USB2.step) at R43.2. The curved faces share 231.67 mm² in CAD, up from 32.78 mm², excluding the opening and tabs. The teal highlight shows this nominal glue area. Actual coverage depends on printed fit and adhesive thickness.
+
+1. Print as oriented with the narrow inboard end flat on the bed and the four tabs up. Handle the thick sides because the edge next to the cover is only 0.42 mm thick.
+2. With the cover off and before installing the board or adapter, lower the sleeve into the housing about 5.5 mm inboard of its final position. Slide the tabs toward the port until the curved flange seats. The thin edge faces the cover.
+3. Dry-fit the adapter from outside. Check the cable, board alignment and cover closure before bonding. Apply glue to the curved face away from the opening. Keep the socket, bore and cover ledge clear.
+
+The STEP reimports as one valid solid. The STL is one watertight mesh, 28 × 12.35 × 17.88 mm. CAD checks passed for insertion, the 13 × 6.5 mm cable head, original housing and rear cover. Nominal gaps remain 0.13 mm around the adapter and to the cover, 0.15 mm at the tabs and 0.12 mm behind the port face. A P1S test slice with a 0.4 mm nozzle, 0.16 mm layers and Arachne kept the thin edge and all four tabs without supports. The adapter's R3 ends, printed fit, adhesive bond and full Teensy 4.1 layout still need verification.
+
+Rebuild with `work/mg996r_usb_sleeve.py` in CadQuery. Run Blender with `--python work/mg996r_usb_insert_view.py -- --sleeve`, then run the sleeve script with `--sheet` to assemble the preview.
+
+## Previous short USB-C corner insert for the closed 91 mm housing
 
 [Before and after](Canary-91-USB-Insert.png) · [Print-oriented STL](Canary-91-USB-Insert.stl) · [Installed STEP](Canary-91-USB-Insert.step)
 
