@@ -5,8 +5,9 @@ sketch in the [archived handoff](../../collaboration/ian/Teensy_STCC4_Servo/)
 uses different pins and boots into sweep. Its USB visualizer still works
 with the current firmware. No PC or serial connection is needed to run.
 
-The bench wiring uses 3.3 V and GND for the SEN0678, software SDA on 21,
-SCL on 22 and servo signal on 23. Use a separate servo supply with common
+The bench wiring uses 3.3 V and GND for the SEN0678, software SCL on 0
+(RX1), SDA on 1 (TX1) and servo signal on 23. Leave Serial1 disabled.
+USB Serial remains available. Use a separate servo supply with common
 ground. The automatic target stays at 0° below 1,000 ppm and 179° at or
 above 1,000 ppm. Telemetry shows commanded position. It cannot measure
 the shaft or detect a motor stall.

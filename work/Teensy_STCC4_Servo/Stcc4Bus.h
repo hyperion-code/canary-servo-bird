@@ -2,12 +2,12 @@
 
 #include <Arduino.h>
 
-// Single-controller, bit-banged I2C for the Teensy 4.0. The wires moved
-// three positions along the same header from SDA 18 and SCL 19.
+// Teensy 4.0 software I2C uses the RX1/TX1 pins. Keep Serial1 disabled.
+// The visualizer uses USB Serial independently.
 namespace Stcc4Bus {
 
-constexpr uint8_t kSda = 21;
-constexpr uint8_t kScl = 22;
+constexpr uint8_t kScl = 0;
+constexpr uint8_t kSda = 1;
 constexpr uint32_t kHalfPeriodUs = 5;
 constexpr uint32_t kStretchTimeoutUs = 2000;
 

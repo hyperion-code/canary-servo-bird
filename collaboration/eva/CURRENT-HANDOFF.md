@@ -2,6 +2,9 @@
 
 ## Active MG996R revision
 
+- Ian requested SCL on pin 0 and SDA on pin 1. The [Teensy firmware](../../work/Teensy_STCC4_Servo/README.md) keeps automatic CO₂ control, servo pin 23 and watchdog recovery. This supersedes the 21/22 wiring in earlier studies.
+- Flashed the Teensy 4.0 and verified changing CO₂ readings after warmup on pins 0 and 1.
+
 - Ian marked the gap under the foot in Studio. Use [BedContact](../../outputs/concepts/Canary-91-BedContact.3mf) in place of Remaining. [Side view](../../outputs/concepts/Canary-91-Side.png) verifies the boss and body sit on the same print plane.
 - Removed the rear rib and moved the cap seat. Servo socket and housing unchanged. Earlier bridge notes below are historical.
 
@@ -26,10 +29,10 @@
 - Ian asked about shrinking the pins-down base. [Diameter study](../../outputs/concepts/mg996r-diameter.png) shows Ø108 with seven full positions per row or Ø104 with six. Ø100 leaves only 0.85 mm at the wall.
 - Study only. Existing prints unchanged. Check cable exit by the lower post before committing to a smaller shell.
 
-- Ian moved the sensor leads and requested automatic CO₂ control at boot. The [Teensy sketch](../../work/Teensy_STCC4_Servo/Teensy_STCC4_Servo.ino) uses bit-banged SDA 21 and SCL 22. Servo signal stays on 23.
+- Ian's previous bench build used bit-banged SDA 21 and SCL 22 with automatic CO₂ control at boot.
 - Ian reported CO₂ stuck at 390 ppm. Sensor 0x64 passed self-test. Conditioning and restarting measurement restored changing, CRC-checked CO₂ readings on pins 21/22.
 - Ian requested unattended recovery. The [flashed firmware](../../work/Teensy_STCC4_Servo/README.md) retries sensor faults throughout operation, with bounded delays. A hardware watchdog reset was verified at 8.03 seconds.
-- Automatic mode ignores the 390 ppm startup placeholder. Valid readings command 0° below 1,000 ppm and 179° at or above it. Pins remain 21/22/23 for the existing bench build.
+- Automatic mode ignores the 390 ppm startup placeholder. Valid readings command 0° below 1,000 ppm and 179° at or above it.
 - Ian proposed pins toward the servo and bonding the Teensy to the motor. [Pins-down layout](../../outputs/concepts/mg996r-pins-down.png) reduces total depth to 58.3 mm with a 7.5 mm ring and 3.2 mm insulating spacer.
 - Seven positions per row leave 5.82 mm jumper clearance and fit the new wiring. Nine leave 0.74 mm and retain access to hardware I²C. Verify wiring and bond area first.
 - This version has its own USB notch and provisional M3 × 16 lid screws. The pins-up option below remains available.

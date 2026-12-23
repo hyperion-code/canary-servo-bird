@@ -46,6 +46,7 @@ struct Monitor {
 struct Transfer { std::string drive, reply; };
 std::deque<Transfer> transfers;
 bool sda = true, scl = true, started = false, releasedBySensor = true;
+constexpr int expectedScl = 0, expectedSda = 1;
 bool clockStuck = false;
 int stuckDataPulses = 0;
 size_t edge = 0;
@@ -67,10 +68,10 @@ void expectWrite(int address, std::initializer_list<int> data, bool ack = true) 
 }
 void pinMode(int pin, int mode) {
   if (pin == 23) { assert(mode == OUTPUT); return; }
-  assert(pin == 21 || pin == 22);
+  assert(pin == expectedScl || pin == expectedSda);
   assert(mode == INPUT || mode == INPUT_PULLUP || mode == OUTPUT_OPENDRAIN);
   bool released = mode != OUTPUT_OPENDRAIN;
-  if (pin == 21) {
+  if (pin == expectedSda) {
     if (scl && sda && !released) {
       assert(!started && !transfers.empty());
       started = true;
@@ -94,9 +95,10 @@ void pinMode(int pin, int mode) {
 }
 void digitalWrite(int pin, int value) { assert(pin == 23 && value == LOW); }
 void digitalWriteFast(int pin, int value) {
-  assert((pin == 21 || pin == 22) && value == LOW);
+  assert((pin == expectedScl || pin == expectedSda) && value == LOW);
 }
 bool digitalReadFast(int pin) {
-  return pin == 22 ? scl && !clockStuck
-                   : sda && !stuckDataPulses && (!started || releasedBySensor);
+  assert(pin == expectedScl || pin == expectedSda);
+  return pin == expectedScl ? scl && !clockStuck
+                            : sda && !stuckDataPulses && (!started || releasedBySensor);
 }

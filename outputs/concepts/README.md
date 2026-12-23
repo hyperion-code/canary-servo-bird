@@ -46,7 +46,7 @@ Run work/mg996r_slim.py and work/mg996r_flush.py, then work/mg996r_studio.py in 
 
 Both envelopes passed single-solid, watertight mesh, volume, modeled component interference and vent probe checks. The rounded study leaves 1.43 mm behind the chip envelope and 0.78 mm from leads to motor. The imported sensor screws faced backwards. This study puts the heads outside the PCB and checks engagement in the 2.85 mm pilots. Earlier STEP files remain unchanged.
 
-Render study only. The rear plate is represented by the closed back, with posts checked separately. Plate attachment, servo supports, sensor wiring and physical fits still need detailing. Four full header positions per side require remapping both I2C lines. Run work/mg996r_slim.py with CadQuery and trimesh, then run mg996r_studio.py in Blender with CANARY_TMP set to the temporary mesh directory and -- --slim, then mg996r_captions.py --slim.
+Render study only. The rear plate is represented by the closed back, with posts checked separately. Plate attachment, servo supports, sensor wiring and physical fits still need detailing. Four full header positions per side retain SCL 0, SDA 1 and servo 23. Run work/mg996r_slim.py with CadQuery and trimesh, then run mg996r_studio.py in Blender with CANARY_TMP set to the temporary mesh directory and -- --slim, then mg996r_captions.py --slim.
 
 [Same-scale fronts](mg996r-studio-front.png) · [Ø92 oblique](mg996r-studio-92.png) · [Open backs](mg996r-studio-inside.png)
 
@@ -64,9 +64,10 @@ The views omit wiring and fine support features. Colors are illustrative.
 
 All dimensions in mm. Wall checks exclude the through-wall adapter and posts.
 The sensor cable bend, support ribs, mounting pattern and physical tolerances
-need review. Bit-banged SDA 21 needs the sixth position and SCL 22 the fifth
-from USB. Retain servo 23 on the fourth. Move SDA for Ø96 and both I²C lines
-for Ø92 if shortening headers as depicted. No smaller plates released.
+need review. The current software I²C mapping uses SCL 0 and SDA 1 on the
+opposite row from servo 23. All three signals fit the first four header
+positions per row. The original comparison assumed SDA 21 and SCL 22.
+No smaller plates were released in that study.
 
 Rebuild with `work/mg996r_render_mesh.py` in CadQuery, set CANARY_TMP to the
 canary_diam_studio directory under the system temp folder, run Blender 5.3
@@ -88,7 +89,7 @@ remain at their original diameters. Keep the 24 mm adapter, centered motor,
 Units are mm. The comparison turns the sensor sideways and shifts four closing posts. The component and post envelopes
 clear in CAD. The wall gap excludes the through-wall adapter and posts.
 Confirm Gravity cable exit near the lower post, wire bends, sensor vents,
-mounts and back plate geometry before building. The five-position layout needs an alternate SDA pin.
+mounts and back plate geometry before building. The five-position layout retains SCL 0 and SDA 1.
 
 ## Pins-down option for the original Ø116 shell
 
@@ -112,9 +113,9 @@ Check cable bends and operation before any irreversible change.
 - Counting from USB on both rows, the first seven positions leave 5.82 mm
   between the 16 mm jumper envelope and servo. This retains pin 23 but loses
   header access to pins 18 and 19. The [active firmware](../../work/Teensy_STCC4_Servo/Teensy_STCC4_Servo.ino)
-  uses software I²C with SDA on 21 and SCL on 22. Confirm live sensor
+  uses software I²C with SCL on 0 and SDA on 1. Confirm live sensor
   readings before trimming.
-- Retaining nine positions leaves 0.74 mm and preserves both I²C pins.
+- Retaining nine positions leaves 0.74 mm and preserves the original hardware I²C pins.
   See the [PJRC pinout](https://www.pjrc.com/teensy/card10a_rev2_web.pdf).
 - Short ends are modeled at 3 mm maximum from PCB including plastic, giving
   0.5 mm to the case. Component envelope clears the lid by 3.43 mm.
