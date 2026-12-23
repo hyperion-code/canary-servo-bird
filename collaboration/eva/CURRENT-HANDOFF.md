@@ -2,6 +2,8 @@
 
 ## Active MG996R revision
 
+- Ian requested the remaining parts in Studio. [Six-part plate](../../outputs/concepts/Canary-91-Remaining.png) excludes the main housing. New rear cover matches the USB2 seat and four pilots. Physical fit pending.
+
 - Ian reported an oversized USB slot on the first housing. [USB2](../../outputs/concepts/Canary-91-USB2.png) closes the rim around an 11.8 × 6.8 mm opening. Same motor and board locations.
 - Base only for the second P1S fit test. Check adapter insertion and glue clearance after printing.
 

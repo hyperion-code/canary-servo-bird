@@ -4,6 +4,12 @@ These are geometry-derived provisional concepts, not print-ready production
 CAD. Physical SG90, fastener, printer-fit, SEN0678, USB-adapter, wiring, and
 material checks are still required.
 
+## Remaining parts for USB2
+
+[Open plate](Canary-91-Remaining.3mf) · [Layout](Canary-91-Remaining.png) · [Cover STEP](Canary-91-Cover.step) · [Cover STL](Canary-91-Cover.stl)
+
+Run work/mg996r_remaining.py to rebuild the neutral six-object plate. The Ø85.9 × 2.2 mm rear cover seats in the Ø86.4 recess with 0.25 mm radial clearance. Four Ø3.4 through holes with Ø6.4 × 1.0 recesses match the housing pilots at X ±26, Y ±18. Use low-profile heads that fit those recesses. Two keyholes and strip outlines face outward. Checked seating, alignment, mesh topology and plate spacing. Hardware, strip size and printed fit are provisional.
+
 ## Current housing with closed port
 
 [Port comparison](Canary-91-USB2.png) · [STL](Canary-91-USB2.stl) · [STEP](Canary-91-USB2.step)
