@@ -119,19 +119,19 @@ int main() {
   checkReportedCo2(390);  // Bypass stays visible, with no automatic movement.
   sample(380);
   assert(latestRawCo2Ppm == 380 && sensorSampleOk);
-  checkReportedCo2(130);
+  checkReportedCo2(380);
   sample(640, 0x0100);
   assert(!awaitingLiveCo2 && !health.suspect);
-  checkReportedCo2(390);  // An adjusted 390 is a valid live reading.
-  sample(1249);
+  checkReportedCo2(640);
+  sample(999);
   checkReportedCo2(999);
   assert(servo.active && servo.angle == 0);
-  sample(1250);
+  sample(1000);
   checkReportedCo2(1000);
   assert(servo.angle == 170);
   sample(0);
   assert(!sensorSampleOk && servo.angle == 170);
-  sample(1250);
+  sample(1000);
   for (int i = 0; i < 3; ++i) {
     sample(450, 0, i);
     assert(!sensorSampleOk && servo.angle == 170);

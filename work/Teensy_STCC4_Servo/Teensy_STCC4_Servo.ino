@@ -17,7 +17,7 @@ constexpr int kServoMaxDegrees = 170;
 constexpr int kServoHoldMinDegrees = 0;
 constexpr int kHoldInputMaxDegrees = 180;  // Older USB clients use a 0-180 slider.
 // Manual adjustment for this Canary. Set to zero for unadjusted readings.
-constexpr int kCo2OffsetPpm = -250;
+constexpr int kCo2OffsetPpm = 0;
 constexpr int16_t kCo2ThresholdPpm = 1000;
 constexpr int kCo2BelowThresholdDegrees = 0;
 constexpr int kCo2AtOrAboveThresholdDegrees = kServoMaxDegrees;

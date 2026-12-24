@@ -8,24 +8,24 @@ with the current firmware. No PC or serial connection is needed to run.
 The bench wiring uses 3.3 V and GND for the SEN0678, software SCL on 0
 (RX1), SDA on 1 (TX1) and servo signal on 23. Leave Serial1 disabled.
 USB Serial remains available. Use a separate servo supply with common
-ground. The automatic target stays at 0° below 1,000 adjusted ppm and 170°
-at or above that threshold. Sweep alternates between 8° and 170°. All modes
+ground.
+
+## Default behavior
+
+Canary starts in automatic CO₂ mode with a **0 ppm offset**. It commands
+0° below 1,000 ppm and 170° at or above 1,000 ppm once live readings begin.
+Sweep alternates between 8° and 170°. All modes
 limit the commanded angle to 170°. Older visualizers can request a manual
 hold of 171° through 180°, which the firmware caps at 170°. Telemetry shows
 the command. It cannot measure shaft travel or detect a motor stall.
 
 ## Manual CO₂ adjustment
 
-This build subtracts **250 ppm** from each live reading before reporting
-`co2_ppm` over USB and choosing the automatic servo target. A sensor reading
-of 1,249 ppm reports 999 ppm and commands 0°. A reading of 1,250 ppm reports
-1,000 ppm and commands 170°. Leave any additional display offset at zero.
-
-This is a manual setting for the prototype. The outdoor check did not
-establish a 250 ppm sensor error. A raw 430 ppm will display as 180 ppm,
-below the sensor's specified output range. Use the raw value for air
-quality comparisons. Set `kCo2OffsetPpm` to zero and rebuild to remove
-the adjustment. The firmware leaves the sensor's own calibration intact.
+Leave `kCo2OffsetPpm` at zero for new boards. The earlier −250 ppm adjustment
+was specific to one prototype. If a board needs an offset, set it in that
+board's build. The firmware adds it once to each live CO₂ reading and uses
+the result for both USB telemetry and automatic servo control. Leave the
+visualizer offset at zero. This setting leaves the sensor's calibration intact.
 
 CRC checks, range validation, the 390 ppm startup placeholder and fault
 recovery all operate on the original sensor data. Missing measurements

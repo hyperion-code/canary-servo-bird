@@ -5,8 +5,7 @@
 - Ian requested a 170° servo limit. The [firmware](../../work/Teensy_STCC4_Servo/README.md) now caps automatic, sweep and manual hold commands at 170°. The 1,000 ppm threshold is unchanged.
 - Flashed the connected Teensy with its existing zero offset. Host tests cover the endpoint and older 180° requests. Physical travel still needs measurement.
 
-- Ian requested an outdoor CO₂ check and a manual −250 ppm adjustment. The [Teensy firmware](../../work/Teensy_STCC4_Servo/README.md) applies it once to live readings for both the display and servo. The 1,000 ppm switch now corresponds to 1,250 raw ppm.
-- The outdoor readings approached normal background on their own. Treat the offset as a prototype setting. Set `kCo2OffsetPpm` to zero for unadjusted measurements.
+- Ian chose this configuration as the default for new builds. Automatic mode starts with zero offset, commands 0° at 999 ppm and switches to 170° at 1,000 ppm. The earlier −250 ppm adjustment was for one prototype only.
 
 - Ian requested a 0.40 mm cover that exposes only USB-C and the thinnest continuous walls between pegs. The [flush sleeve](../../outputs/concepts/Canary-91-USB-Face.png) keeps the curved flange. Load the adapter from inside and allow for the 0.40 mm inward shift.
 - Use the [P1S project](../../outputs/concepts/Canary-91-USB-Face.3mf) for the single-line walls. Remove support from inside. Check cable seating and Teensy 4.1 fit before bonding.
