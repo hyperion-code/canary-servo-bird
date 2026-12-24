@@ -2,6 +2,9 @@
 
 ## Active MG996R revision
 
+- Ian reported another stalled reading. The [Canary firmware](../../work/Teensy_STCC4_Servo/README.md) now restarts measurement first, then escalates to conditioning and a soft reset on the dedicated sensor bus. Automatic 0°/170° control, 1,000 ppm and zero offset are unchanged.
+- A bench interruption recovered 5.2 seconds after the first read error. The [monitor](../../work/Teensy_STCC4_Servo/monitor.py) shows recovery counts and reconnects to the same board when USB data stops advancing. Physical servo movement remains unverified.
+
 - Ian requested a 170° servo limit. The [firmware](../../work/Teensy_STCC4_Servo/README.md) now caps automatic, sweep and manual hold commands at 170°. The 1,000 ppm threshold is unchanged.
 - Flashed the connected Teensy with its existing zero offset. Host tests cover the endpoint and older 180° requests. Physical travel still needs measurement.
 

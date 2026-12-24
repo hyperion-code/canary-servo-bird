@@ -14,6 +14,8 @@ constexpr int WDOG_WCR_SRS = 16, WDOG_WCR_WDA = 32, WDOG_WCR_WDBG = 2, WDOG_WCR_
 constexpr uint16_t WDOG_WCR_WT(int n) { return uint16_t(n << 8); }
 constexpr int CCM_CCGR3_WDOG1(int n) { return n << 16; }
 int CCM_CCGR3, WDOG1_WMCR, WDOG1_WCR, WDOG1_WSR;
+constexpr int WDOG_WRSR_TOUT = 2;
+int WDOG1_WRSR = 0;
 void noInterrupts() {}
 void interrupts() {}
 

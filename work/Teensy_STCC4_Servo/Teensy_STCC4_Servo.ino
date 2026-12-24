@@ -36,13 +36,17 @@ constexpr uint16_t kStcc4StartContinuousCommand = 0x218B;
 constexpr uint16_t kStcc4StopContinuousCommand = 0x3F86;
 constexpr uint16_t kStcc4ConditionCommand = 0x29BC;
 constexpr uint16_t kStcc4ReadMeasurementCommand = 0xEC05;
+// Pins 0/1 form a dedicated sensor bus. Sensirion's soft reset is a
+// general call, so disable this fallback before sharing those lines.
+constexpr bool kDedicatedSensorBus = true;
+constexpr uint32_t kResetIntervalMs = 25;
 constexpr uint32_t kWakeIntervalMs = 10;
 constexpr uint32_t kMeasurementReadyIntervalMs = 2;
 constexpr uint32_t kMeasurementNackRetryMs = 150;
 constexpr uint32_t kStopIntervalMs = 1300;
 constexpr uint32_t kConditionIntervalMs = 22500;
-constexpr uint32_t kSampleIntervalMs = 2000;
-constexpr uint32_t kSensorRetryIntervalMs = 5000;
+constexpr uint32_t kSampleIntervalMs = 1200;
+constexpr uint32_t kSensorRetryIntervalMs = 2000;
 constexpr uint32_t kTelemetryIntervalMs = 200;
 constexpr size_t kCommandMaxLength = 32;
 
@@ -65,6 +69,7 @@ bool commandOverflow = false;
 
 enum class SensorState : uint8_t {
   kSearching,
+  kWaitingAfterReset,
   kWaitingAfterWake,
   kWaitingAfterConditioning,
   kActive,
@@ -86,7 +91,14 @@ SensorHealth health;
 const char *lastSensorError = "not_found";
 bool sensorSampleOk = false;
 bool awaitingLiveCo2 = true;
-bool conditionAfterStop = false;
+bool resetPending = false;
+bool healthRequested = false;
+bool watchdogBoot = false;
+uint32_t recoveryCount = 0;
+uint32_t resetAttempts = 0;
+uint32_t liveSamples = 0;
+uint32_t lastLiveMs = 0;
+const char *lastRecovery = "none";
 int16_t latestRawCo2Ppm = 0;
 float latestTemperatureC = 0.0f;
 float latestHumidityPercent = 0.0f;
@@ -229,12 +241,44 @@ void emitTelemetry(uint32_t now) {
       servoModeName(), error);
 }
 
+const char *sensorPhase() {
+  switch (sensorState) {
+    case SensorState::kSearching: return "search";
+    case SensorState::kWaitingAfterReset: return "reset";
+    case SensorState::kWaitingAfterWake: return "wake";
+    case SensorState::kWaitingAfterStop: return "stop";
+    case SensorState::kWaitingAfterConditioning: return "conditioning";
+    case SensorState::kActive:
+    case SensorState::kWaitingForMeasurementRead:
+      if (health.failures) return "retry";
+      if (awaitingLiveCo2) return health.warming ? "warmup" : "checking";
+      return "live";
+  }
+  return "unknown";
+}
+
+// Opt-in only. Legacy visualizers still receive exactly the v1 stream.
+void emitHealth(uint32_t now) {
+  Serial.printf(
+      "{\"health\":1,\"ms\":%lu,\"phase\":\"%s\",\"reason\":\"%s\","
+      "\"level\":%u,\"recoveries\":%lu,\"resets\":%lu,\"live\":%lu,"
+      "\"last_live_ms\":%lu,\"watchdog_boot\":%s}\n",
+      static_cast<unsigned long>(now), sensorPhase(), lastRecovery,
+      static_cast<unsigned>(health.level), static_cast<unsigned long>(recoveryCount),
+      static_cast<unsigned long>(resetAttempts), static_cast<unsigned long>(liveSamples),
+      static_cast<unsigned long>(lastLiveMs), watchdogBoot ? "true" : "false");
+}
+
 void serviceTelemetry(uint32_t now) {
   if (!due(now, nextTelemetryMs)) {
     return;
   }
   nextTelemetryMs = now + kTelemetryIntervalMs;
   emitTelemetry(now);
+  if (healthRequested && Serial && Serial.availableForWrite() >= 256) {
+    healthRequested = false;
+    emitHealth(now);
+  }
 }
 
 void ensureServoAttached() {
@@ -295,6 +339,10 @@ bool parseHoldDegrees(const char *command, int *degrees) {
 }
 
 void handleCommand(const char *command) {
+  if (strcmp(command, "HEALTH?") == 0) {
+    healthRequested = true;
+    return;
+  }
   if (strcmp(command, "SERVO:SWEEP") == 0) {
     ensureServoAttached();
     servoMode = ServoMode::kSweep;
@@ -331,6 +379,7 @@ void handleCommand(const char *command) {
 
 void serviceSerialCommands() {
   if (!Serial) {
+    healthRequested = false;
     commandLength = 0;
     commandOverflow = false;
     return;
@@ -384,11 +433,19 @@ void returnToSearch(uint32_t now, const char *error, uint32_t retryMs) {
   nextSensorActionMs = now + retryMs;
 }
 
+void recoverSensor(uint32_t now, const char *error, const char *reason) {
+  ++recoveryCount;
+  lastRecovery = reason;
+  const uint32_t retryMs = health.restartDelay();
+  resetPending = kDedicatedSensorBus && health.level >= 3;
+  returnToSearch(now, error, retryMs);
+}
+
 void failedMeasurement(uint32_t now, const char *error) {
   sensorSampleOk = false;
   lastSensorError = error;
   if (health.failedSample()) {
-    returnToSearch(now, error, health.restartDelay());
+    recoverSensor(now, error, error);
   } else {
     sensorState = SensorState::kActive;
     nextSensorActionMs = now + kSampleIntervalMs;
@@ -398,6 +455,7 @@ void failedMeasurement(uint32_t now, const char *error) {
 void serviceSensor(uint32_t now) {
   if (!due(now, nextSensorActionMs)) return;
   switch (sensorState) {
+    case SensorState::kWaitingAfterReset:
     case SensorState::kSearching: {
       Stcc4Bus::begin();
       const char *discoveryError = nullptr;
@@ -406,6 +464,18 @@ void serviceSensor(uint32_t now) {
         break;
       }
 
+      if (resetPending) {
+        // STCC4 datasheet 3.4.10. A NACK on the reset byte is expected.
+        // Verify by rediscovering the sensor after the reset interval.
+        resetPending = false;
+        ++resetAttempts;
+        (void)sendCommand8(0x00, 0x06);
+        Stcc4Bus::release();
+        sensorAddress = 0;
+        sensorState = SensorState::kWaitingAfterReset;
+        nextSensorActionMs = millis() + kResetIntervalMs;
+        break;
+      }
       // A sleeping STCC4 can NACK the wake byte. Check the next command.
       (void)sendCommand8(sensorAddress, kStcc4WakeCommand);
 
@@ -420,7 +490,7 @@ void serviceSensor(uint32_t now) {
       // If STOP fails, rediscover both addresses instead of trapping the
       // firmware on an unplugged sensor or starting over a running session.
       if (!sendCommand16(sensorAddress, kStcc4StopContinuousCommand)) {
-        returnToSearch(now, "read_failed", kSensorRetryIntervalMs);
+        recoverSensor(now, "read_failed", "stop_failed");
         break;
       }
       sensorState = SensorState::kWaitingAfterStop;
@@ -428,12 +498,11 @@ void serviceSensor(uint32_t now) {
       break;
 
     case SensorState::kWaitingAfterStop:
-      if (conditionAfterStop) {
+      if (health.level == 2 || health.level >= 4) {
         if (!sendCommand16(sensorAddress, kStcc4ConditionCommand)) {
-          returnToSearch(now, "start_failed", health.restartDelay());
+          recoverSensor(now, "start_failed", "condition_failed");
           break;
         }
-        conditionAfterStop = false;
         sensorState = SensorState::kWaitingAfterConditioning;
         nextSensorActionMs = millis() + kConditionIntervalMs;
         break;
@@ -441,7 +510,7 @@ void serviceSensor(uint32_t now) {
       [[fallthrough]];
     case SensorState::kWaitingAfterConditioning:
       if (!sendCommand16(sensorAddress, kStcc4StartContinuousCommand)) {
-        returnToSearch(now, "start_failed", health.restartDelay());
+        recoverSensor(now, "start_failed", "start_failed");
         break;
       }
 
@@ -500,11 +569,11 @@ void serviceSensor(uint32_t now) {
                              temperatureC == latestTemperatureC &&
                              humidityPercent == latestHumidityPercent &&
                              status == latestSensorStatus;
-      const auto resultHealth = health.observe(now, co2Ppm, status, identical);
+      const auto resultHealth = health.observe(now, co2Ppm, status, identical,
+                                               temperatureC, humidityPercent);
       awaitingLiveCo2 = resultHealth != SensorHealth::Result::kLive;
       if (resultHealth == SensorHealth::Result::kStalled) {
-        conditionAfterStop = true;
-        returnToSearch(now, "no_sample", health.restartDelay());
+        recoverSensor(now, "no_sample", health.stallReason);
         break;
       }
 
@@ -514,6 +583,10 @@ void serviceSensor(uint32_t now) {
       latestSensorStatus = status;
       sensorSampleOk = resultHealth != SensorHealth::Result::kSuspect;
       lastSensorError = sensorSampleOk ? nullptr : "no_sample";
+      if (!awaitingLiveCo2) {
+        ++liveSamples;
+        lastLiveMs = now;
+      }
       applyCo2ServoPosition();
       sensorState = SensorState::kActive;
       nextSensorActionMs = now + kSampleIntervalMs;
@@ -540,6 +613,7 @@ void setup() {
   nextSensorActionMs = now;
   nextTelemetryMs = now;
   LoopWatchdog::begin();
+  watchdogBoot = (WDOG1_WRSR & WDOG_WRSR_TOUT) != 0;
 }
 
 void loop() {

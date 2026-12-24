@@ -7,10 +7,21 @@ void step() {
   assert(transfers.empty() && !started && sda && scl);
 }
 
-void discover(int address, bool stopOk = true) {
-  assert(sensorState == SensorState::kSearching);
+void discover(int address, bool stopOk = true, bool startOk = true, bool conditionOk = true) {
+  assert(sensorState == SensorState::kSearching || sensorState == SensorState::kWaitingAfterReset);
   expectWrite(0x64, {}, address == 0x64);
   expectWrite(0x65, {}, address == 0x65);
+  if (address && resetPending) {
+    expectWrite(0, {0x06}, false);  // The reset byte is not acknowledged.
+    const auto resets = resetAttempts;
+    step();
+    assert(!resetPending && resetAttempts == resets + 1);
+    assert(sensorState == SensorState::kWaitingAfterReset && sensorAddress == 0);
+    assert(nextSensorActionMs - tick >= 10);
+    serviceSensor(nextSensorActionMs - 1);
+    discover(address, stopOk, startOk, conditionOk);
+    return;
+  }
   if (address) expectWrite(address, {0}, false);  // Wake byte may NACK.
   step();
   if (!address) {
@@ -24,15 +35,23 @@ void discover(int address, bool stopOk = true) {
     return;
   }
   assert(nextSensorActionMs - tick >= 1200);
-  if (conditionAfterStop) {
-    expectWrite(address, {0x29, 0xBC});
+  if (health.level == 2 || health.level >= 4) {
+    expectWrite(address, {0x29, 0xBC}, conditionOk);
     step();
+    if (!conditionOk) {
+      assert(sensorState == SensorState::kSearching);
+      return;
+    }
     assert(nextSensorActionMs - tick >= 22000);
     serviceSensor(nextSensorActionMs - 1);
     assert(sensorState == SensorState::kWaitingAfterConditioning);
   }
-  expectWrite(address, {0x21, 0x8B});
+  expectWrite(address, {0x21, 0x8B}, startOk);
   step();
+  if (!startOk) {
+    assert(sensorState == SensorState::kSearching);
+    return;
+  }
   assert(sensorState == SensorState::kActive && sensorAddress == address);
 }
 
@@ -61,20 +80,44 @@ void testLongRun() {
   SensorHealth h;
   uint32_t now = UINT32_MAX - 12345;
   h.start(now);
-  // Five simulated years at the production sample interval. Constant CO2
-  // with a changing environmental word must survive multiple clock wraps.
-  for (uint32_t i = 0; i < 5u * 365 * 43200; ++i) {
-    now += 2000;
-    assert(h.observe(now, 390, 0, false) ==
-           (i < 9 ? SensorHealth::Result::kBypass : SensorHealth::Result::kLive));
-    assert(h.warming == (i < 9));
+  // Five years including multiple clock wraps. 390 after a live sample can be real.
+  assert(h.observe(now, 415, 0, false, 21, 45) == SensorHealth::Result::kLive);
+  for (uint32_t i = 0; i < 5u * 365 * (86400000 / kSampleIntervalMs); ++i) {
+    now += kSampleIntervalMs;
+    assert(h.observe(now, 390, 0, false, 21, 45 + (i & 1)) == SensorHealth::Result::kLive);
+    assert(h.warming == ((i + 1u) * uint64_t(kSampleIntervalMs) < SensorHealth::kWarmupMs));
   }
-  for (int i = 0; i < 40; ++i) assert(h.restartDelay() <= 300000);
-  assert(h.restartDelay() == 300000);
+  for (int i = 0; i < 40; ++i) assert(h.restartDelay() <= 30000);
+  assert(h.restartDelay() == 30000);
   h.start(now);
-  h.observe(now, 500, 0, false);
-  h.observe(now + 60000, 503, 0, false);
-  assert(h.restartDelay() == 0);
+  h.observe(now, 500, 0, false, 20, 43);
+  h.observe(now + 60000, 503, 0, false, 20, 44);
+  assert(h.backoffMs == 0 && h.level == 0);
+}
+
+void testChannelHealth() {
+  using R = SensorHealth::Result;
+  SensorHealth h;
+  const uint32_t t = UINT32_MAX - 19000;
+  h.start(t);
+  assert(h.observe(t + 1000, 390, 0, false, 20, 40) == R::kBypass);
+  assert(h.observe(t + 21000, 390, 0, false, 21, 42) == R::kSuspect);
+  assert(h.observe(t + 28000, 390, 256, false, 22, 43) == R::kStalled);
+  h.start(t);
+  assert(h.observe(t, 401, 256, false, 20, 40) == R::kLive);
+  assert(h.observe(t + 1, 390, 256, false, 20, 42) == R::kSuspect);
+  assert(h.observe(t + 12001, 390, 256, false, 20, 44) == R::kStalled);
+  h.start(t);
+  assert(h.observe(t, 380, 256, false, 20, 40) == R::kLive);
+  assert(h.observe(t + 180000, 380, 256, false, 23, 59) == R::kLive);
+  assert(h.observe(t + 181000, 620, 0, false, 23, 59) == R::kLive);
+  assert(h.observe(t + 361000, 620, 0, false, 23, 69) == R::kStalled);
+  h.start(t);
+  for (int i = 0; i < 3; ++i) {
+    assert(!h.failedSample());
+    assert(h.failedSample() == (i == 2));
+    if (i < 2) h.observe(t + i, 420, 0, false, 22, 50);
+  }
 }
 
 void checkReportedCo2(int expected) {
@@ -106,14 +149,24 @@ int main() {
   expectWrite(0x65, {});
   step();
   assert(strcmp(lastSensorError, "ambiguous_address") == 0);
-  discover(0x64, false);
   discover(0x65);
-  for (int cycle = 0; cycle < 2; ++cycle) {
-    for (int i = 0; i < 15; ++i) sample(390, 0x0100, -1, 16000 + i);
-    assert(conditionAfterStop && !sensorSampleOk && !servo.active);
-    assert(nextSensorActionMs - tick == (cycle == 0 ? 0u : 5000u));
+  // Keep returning startup CO2 even as status and RH change. The first retry
+  // is immediate. A reset needs a single responder, even after escalation.
+  for (int cycle = 1; cycle <= 4; ++cycle) {
+    for (int i = 0; i < 24; ++i) sample(390, i % 2 ? 0x0100 : 0, -1, 16000 + i);
+    assert(sensorState == SensorState::kSearching && !sensorSampleOk && !servo.active);
+    assert(health.level == cycle && resetPending == (cycle >= 3));
+    assert(nextSensorActionMs - tick == (cycle <= 2 ? 0u : cycle == 3 ? 5000u : 10000u));
+    if (cycle == 3) {
+      discover(0);
+      expectWrite(0x64, {});
+      expectWrite(0x65, {});
+      step();
+      assert(resetAttempts == 0 && resetPending && sensorState == SensorState::kSearching);
+    }
     discover(0x64);
   }
+  assert(resetAttempts == 2 && recoveryCount == 4);
   sample(390);
   assert(!servo.active);
   checkReportedCo2(390);  // Bypass stays visible, with no automatic movement.
@@ -151,13 +204,22 @@ int main() {
   sample(430);
   assert(servo.angle == 0 && health.failures == 0);
   sample(415, 0x0100);
-  assert(sensorSampleOk && !conditionAfterStop);
-  for (int i = 0; i < 16; ++i) sample(390, 0x0100, -1, 17000 + i);
-  assert(conditionAfterStop);
+  assert(sensorSampleOk && !health.suspect);
+  for (int i = 0; i < 55; ++i) sample(450 + i);
+  assert(health.level == 0 && health.backoffMs == 0);
+  for (int i = 0; i < 11; ++i) sample(390, 0x0100, -1, 17000 + i);
+  assert(!sensorSampleOk && health.level == 1);
+  handleCommand("SERVO:HOLD:35");
+  discover(0x64, false);
+  discover(0x64, true, true, false);
+  discover(0x64, true, false);
+  assert(health.level == 4 && !sensorSampleOk && servo.angle == 35);
   discover(0x64);
+  sample(1500);
+  assert(servoMode == ServoMode::kHold && servo.angle == 35);
   handleCommand("SERVO:OFF");
-  for (int i = 0; i <= 150; ++i) sample(1300);
-  assert(!servo.active && conditionAfterStop && !sensorSampleOk);
+  for (int i = 0; i < 39; ++i) sample(1300);
+  assert(!servo.active && sensorState == SensorState::kSearching && !sensorSampleOk);
   discover(0x64);
   sample(1450);
   assert(!servo.active && sensorSampleOk);
@@ -189,6 +251,18 @@ int main() {
   Serial.space = 256;
   emitTelemetry(tick);
   assert(Serial.output.find("\"sensor_ok\":true") != std::string::npos);
+  assert(Serial.output.find("health") == std::string::npos);
+  Serial.output.clear();
+  handleCommand("HEALTH?");
+  handleCommand("HEALTH?");
+  Serial.space = 0;
+  serviceTelemetry(nextTelemetryMs);
+  assert(Serial.output.empty() && healthRequested);
+  Serial.space = 512;
+  serviceTelemetry(nextTelemetryMs);
+  assert(!healthRequested && Serial.output.find("\"health\":1") != std::string::npos);
+  assert(servoMode == ServoMode::kCo2 && servo.angle == 170);
+  testChannelHealth();
   testLongRun();
   puts("PASS: bus, retries, conditioning, hot-plug, CRC, CO2 offset, servo, USB and rollover");
 }

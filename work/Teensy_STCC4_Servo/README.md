@@ -36,14 +36,30 @@ still report null. Temperature, humidity and manual servo modes are unchanged.
 | Condition | Firmware response |
 | --- | --- |
 | SDA held low or SCL stretched | Try up to nine recovery clocks for SDA. Bound each SCL wait to 2 ms. |
-| Missing or ambiguous sensor | Release both pins between searches and probe 0x64 and 0x65 every 5 seconds. Require a single responder. |
+| Missing or ambiguous sensor | Release both pins between searches and probe 0x64 and 0x65 every 2 seconds. Require a single responder. |
 | Read not ready | Retry the read once after 150 ms without repeating the measurement command. |
-| Transfer error, bad CRC or CO₂ outside the sensor output range | Withhold the sample. After three consecutive failed cycles, rediscover the device and restart measurement. |
-| 390 ppm during startup | Withhold automatic movement on the startup placeholder. The warmup indicator expires after about 20 seconds. |
-| 390 ppm together with status 0x0100 for 30 seconds, or all four measurement words frozen for 5 minutes | Stop, condition for 22.5 seconds and resume continuous measurement. This combination was observed on the bench. The status word alone does not establish a fault. |
-| Repeated recovery failures | Retry after increasing delays up to 5 minutes. A minute of good samples clears the delay. No per-boot attempt limit. |
+| Transfer error, bad CRC or CO₂ outside the output range | Withhold the reading. Recover after three consecutive failed cycles or six failures in ten cycles. |
+| Only 390 ppm since measurement started | Ignore the placeholder for control. Mark it unavailable after 20 seconds and recover at 28 seconds, regardless of status. |
+| 390 ppm with status 0x0100 after live data | Withhold the suspect reading. Recover if the combination persists for 12 seconds. The status word alone also occurs with changing readings. |
+| All four measurement words identical for 45 seconds | Recover even when the sensor still acknowledges requests. |
+| CO₂ unchanged above 380 ppm for three minutes | Recover if temperature also changed by at least 2 °C or humidity by eight percentage points over that interval. This heuristic excludes the 380 ppm floor. |
 | Stalled main loop or timebase | WDOG1 resets the board after about 8 seconds. A reboot returns to CO₂ mode. |
 | USB host stops reading or floods commands | Skip telemetry when buffers fill and limit incoming processing to 64 bytes per loop. |
+
+Measurement cycles run about 1.2 seconds apart. The first recovery
+rediscovers the sensor and restarts continuous measurement. The second
+adds 22.5 seconds of sensor conditioning. The third tries a soft reset
+before restarting. Further attempts combine the reset and conditioning.
+Stop, conditioning and start failures also advance this sequence. Retries
+use delays of 0, 0, 5, 10, 20 and then 30 seconds until one minute of
+uninterrupted live samples clears the escalation level.
+
+**Keep pins 0 and 1 dedicated to this sensor.** The soft reset uses an
+I²C general call that can reset other compatible devices on the same wires.
+Set `kDedicatedSensorBus` to `false` before sharing those pins. The firmware
+requires exactly one responding STCC4 address before attempting the reset
+and checks for the sensor again afterwards. See the [Sensirion STCC4
+datasheet, sections 3.4.9 and 3.4.10](https://sensirion.com/media/documents/6AED4B15/69295E41/CD_DS_STCC4_D1.pdf#page=11).
 
 During sensor recovery the servo holds its last automatic target if already
 attached. Manual modes survive sensor recovery. A processor reset starts a
@@ -58,6 +74,27 @@ passages clear. For long-term accuracy, follow [Sensirion's fresh-air and
 warmup guidance](https://sensirion.com/media/documents/6AED4B15/684A889C/CD_DS_STCC4_D1_3.pdf#page=3).
 The watchdog uses [i.MX RT1060 WDOG1, chapter 57](https://www.pjrc.com/teensy/IMXRT1060RM_rev3_annotations.pdf#page=3253).
 
+## Live monitor
+
+Run the following from this folder with Python 3.10 or later, Tk and
+pyserial. Substitute the USB serial number reported by the first command.
+
+```powershell
+python -m serial.tools.list_ports -v
+python monitor.py --serial 9409350 --log "$env:TEMP\canary-9409350.log"
+```
+
+The monitor uses the archived viewer's controls and strict v1 parser.
+It clears stale cards and retries the same USB identity after three seconds
+without advancing telemetry. Queued commands are dropped on disconnect.
+The optional local log rotates at 2 MB and keeps two backups.
+
+Send `HEALTH?` followed by a newline for a separate diagnostic record.
+It reports the current phase, last recovery reason, escalation level,
+recovery count, soft reset attempts, count and timestamp of live readings,
+and watchdog boot flag. Counts start over on a Teensy reboot. The regular
+v1 stream is unchanged for clients that do not request diagnostics.
+
 ## Verification
 
 Build with Teensyduino for Teensy 4.0, USB Serial. The bench build used
@@ -71,6 +108,7 @@ Windows with a Visual Studio developer shell, use the following commands.
 ```powershell
 cl.exe /nologo /std:c++17 /O2 /EHsc /W4 /Itests tests/recovery.cpp "/Fo$env:TEMP\canary-test.obj" "/Fe$env:TEMP\canary-test.exe"
 & "$env:TEMP\canary-test.exe"
+python -m unittest discover -s tests
 python -m unittest discover -s ../../collaboration/ian/Teensy_STCC4_Servo -p test_telemetry.py
 ```
 
@@ -80,3 +118,9 @@ updates. It does not measure electrical timing or physical servo travel.
 On the bench a temporary diagnostic held pin 23 low and withheld watchdog
 service once. USB dropped after 8.03 seconds, then WDOG1 reported a timeout
 reset. The production sketch has no command to trigger this diagnostic.
+
+A separate bench build stopped continuous measurement once after the
+first good sample with automatic servo movement disabled. It reported a
+read failure at 6.624 seconds uptime and a fresh measurement at 11.824
+seconds. The first restart succeeded without a reset. Deeper recovery
+stages were exercised in simulation. The release omits fault injection.

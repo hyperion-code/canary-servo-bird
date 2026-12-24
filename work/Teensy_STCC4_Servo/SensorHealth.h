@@ -2,69 +2,117 @@
 
 #include <stdint.h>
 
-// All timers expire or re-arm within minutes. Never compare a live sensor
-// to its boot timestamp again once warmup has ended (millis wraps in 49.7 d).
+// Timeouts use unsigned elapsed time, including across millis() rollover.
 struct SensorHealth {
   enum class Result { kLive, kBypass, kSuspect, kStalled };
   static constexpr uint32_t kWarmupMs = 20000;
-  static constexpr uint32_t kSuspectMs = 30000;
-  static constexpr uint32_t kFrozenFrameMs = 300000;
+  static constexpr uint32_t kStartupLimitMs = 28000;
+  static constexpr uint32_t kSuspectMs = 12000;
+  static constexpr uint32_t kFrozenFrameMs = 45000;
+  static constexpr uint32_t kFlatMs = 180000;
   static constexpr uint32_t kStableMs = 60000;
-  static constexpr uint32_t kMaxBackoffMs = 300000;
-  static constexpr uint8_t kFailureLimit = 3;
+  static constexpr uint32_t kMaxBackoffMs = 30000;
 
   bool warming = false;
   bool haveFrame = false;
+  bool haveLive = false;
   bool suspect = false;
   bool stable = false;
   uint8_t failures = 0;
+  uint16_t recentErrors = 0;
   uint32_t started = 0;
   uint32_t lastChange = 0;
   uint32_t suspectSince = 0;
   uint32_t stableSince = 0;
+  uint32_t flatSince = 0;
+  int16_t flatPpm = 0;
+  float flatTemp = 0;
+  float flatRh = 0;
+  uint8_t level = 0;
   uint32_t backoffMs = 0;
+  const char *stallReason = "none";
 
   void start(uint32_t now) {
     started = now;
     warming = true;
-    haveFrame = suspect = stable = false;
+    haveFrame = haveLive = suspect = stable = false;
     failures = 0;
+    recentErrors = 0;
+    // Escalation survives rediscovery until a full minute of healthy readings.
   }
 
-  // Count failed measurement cycles, not individual bus attempts.
+  // Count measurement cycles, not bus attempts or the 5 Hz USB reports.
   bool failedSample() {
     stable = false;
-    return ++failures >= kFailureLimit;
+    recentErrors = ((recentErrors << 1) | 1u) & 0x3FFu;
+    int count = 0;
+    for (auto bits = recentErrors; bits; bits >>= 1) count += bits & 1u;
+    return ++failures >= 3 || count >= 6;
   }
 
   uint32_t restartDelay() {
+    stable = false;
+    if (level < 4) ++level;
     const uint32_t delayMs = backoffMs;
-    backoffMs = backoffMs == 0 ? 5000 : backoffMs * 2;
-    if (backoffMs > kMaxBackoffMs) backoffMs = kMaxBackoffMs;
+    if (level >= 2) {
+      backoffMs = backoffMs ? backoffMs * 2 : 5000;
+      if (backoffMs > kMaxBackoffMs) backoffMs = kMaxBackoffMs;
+    }
     return delayMs;
   }
 
-  Result observe(uint32_t now, int16_t ppm, uint16_t status, bool identical) {
+  Result stalled(const char *reason) {
+    stallReason = reason;
+    return Result::kStalled;
+  }
+
+  Result observe(uint32_t now, int16_t ppm, uint16_t status, bool identical,
+                 float temp, float rh) {
     failures = 0;
+    recentErrors = (recentErrors << 1) & 0x3FFu;
     if (warming && now - started >= kWarmupMs) warming = false;
     if (!haveFrame || !identical) lastChange = now;
-    if (now - lastChange >= kFrozenFrameMs) return Result::kStalled;
+    if (now - lastChange >= kFrozenFrameMs) return stalled("frozen_frame");
 
-    // On this board 390 ppm + 0x0100 persisted while T/RH still changed.
-    // Neither that status alone nor a flat CO2 trend proves a fault.
-    const bool signature = ppm == 390 && status == 0x0100;
-    if (signature && !suspect) suspectSince = haveFrame ? now : started;
+    // Look for a frozen CO2 channel even if other words keep changing.
+    // Never infer a fault from stable room air or the 380 ppm output floor.
+    if (!haveFrame || ppm != flatPpm) {
+      flatSince = now;
+      flatPpm = ppm;
+      flatTemp = temp;
+      flatRh = rh;
+    } else if (now - flatSince >= kFlatMs) {
+      const float dt = temp - flatTemp, dh = rh - flatRh;
+      if (ppm > 380 && (dt >= 2 || dt <= -2 || dh >= 8 || dh <= -8))
+        return stalled("flat_co2");
+      flatSince = now;
+      flatTemp = temp;
+      flatRh = rh;
+    }
     haveFrame = true;
-    suspect = signature;
-    if (suspect || (warming && ppm == 390)) {
-      stable = false;
-      if (suspect && now - suspectSince >= kSuspectMs) return Result::kStalled;
+
+    // Bypass can persist with either status word. Never promote the startup
+    // placeholder to a live sample just because twenty seconds have elapsed.
+    if (!haveLive && ppm == 390) {
+      if (now - started >= kStartupLimitMs) return stalled("startup_390");
       return warming ? Result::kBypass : Result::kSuspect;
     }
-
+    // 0x0100 alone occurs with normal measurements, too.
+    if (ppm == 390 && status == 0x0100) {
+      if (!suspect) suspectSince = now;
+      suspect = true;
+      stable = false;
+      if (now - suspectSince >= kSuspectMs) return stalled("stuck_390");
+      return Result::kSuspect;
+    }
+    suspect = false;
+    haveLive = true;
     if (!stable) stableSince = now;
     stable = true;
-    if (backoffMs && now - stableSince >= kStableMs) backoffMs = 0;
+    if (level && now - stableSince >= kStableMs) {
+      level = 0;
+      backoffMs = 0;
+    }
     return Result::kLive;
   }
 };
