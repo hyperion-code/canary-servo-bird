@@ -16,6 +16,8 @@ constexpr int kServoMinDegrees = 8;
 constexpr int kServoMaxDegrees = 179;
 constexpr int kServoHoldMinDegrees = 0;
 constexpr int kServoHoldMaxDegrees = 180;
+// Manual adjustment for this Canary. Set to zero for unadjusted readings.
+constexpr int kCo2OffsetPpm = -250;
 constexpr int16_t kCo2ThresholdPpm = 1000;
 constexpr int kCo2BelowThresholdDegrees = 0;
 constexpr int kCo2AtOrAboveThresholdDegrees = 179;
@@ -85,7 +87,7 @@ const char *lastSensorError = "not_found";
 bool sensorSampleOk = false;
 bool awaitingLiveCo2 = true;
 bool conditionAfterStop = false;
-int16_t latestCo2Ppm = 0;
+int16_t latestRawCo2Ppm = 0;
 float latestTemperatureC = 0.0f;
 float latestHumidityPercent = 0.0f;
 uint16_t latestSensorStatus = 0;
@@ -175,6 +177,11 @@ bool sensorIsWarmingUp() {
          health.warming;
 }
 
+int reportedCo2Ppm() {
+  // The startup bypass value is a sensor placeholder, not a measurement.
+  return awaitingLiveCo2 ? latestRawCo2Ppm : latestRawCo2Ppm + kCo2OffsetPpm;
+}
+
 const char *servoModeName() {
   switch (servoMode) {
     case ServoMode::kSweep:
@@ -202,7 +209,7 @@ void emitTelemetry(uint32_t now) {
         "\"status\":%u,\"servo_deg\":%d,\"servo_mode\":\"%s\","
         "\"error\":null}\n",
         static_cast<unsigned long>(now),
-        sensorIsWarmingUp() ? "true" : "false", latestCo2Ppm,
+        sensorIsWarmingUp() ? "true" : "false", reportedCo2Ppm(),
         static_cast<double>(latestTemperatureC),
         static_cast<double>(latestHumidityPercent),
         static_cast<unsigned int>(latestSensorStatus), servoDegrees,
@@ -247,8 +254,8 @@ void applyCo2ServoPosition() {
   }
 
   const int targetDegrees =
-      latestCo2Ppm >= kCo2ThresholdPpm ? kCo2AtOrAboveThresholdDegrees
-                                       : kCo2BelowThresholdDegrees;
+      reportedCo2Ppm() >= kCo2ThresholdPpm ? kCo2AtOrAboveThresholdDegrees
+                                           : kCo2BelowThresholdDegrees;
   if (servoAttached && servoDegrees == targetDegrees) {
     return;
   }
@@ -489,7 +496,7 @@ void serviceSensor(uint32_t now) {
 
       // Compare all four words. Temperature and RH use deterministic
       // conversions with enough precision to distinguish adjacent raw values.
-      const bool identical = co2Ppm == latestCo2Ppm &&
+      const bool identical = co2Ppm == latestRawCo2Ppm &&
                              temperatureC == latestTemperatureC &&
                              humidityPercent == latestHumidityPercent &&
                              status == latestSensorStatus;
@@ -501,7 +508,7 @@ void serviceSensor(uint32_t now) {
         break;
       }
 
-      latestCo2Ppm = co2Ppm;
+      latestRawCo2Ppm = co2Ppm;
       latestTemperatureC = temperatureC;
       latestHumidityPercent = humidityPercent;
       latestSensorStatus = status;

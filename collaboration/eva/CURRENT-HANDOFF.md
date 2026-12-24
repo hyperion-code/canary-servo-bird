@@ -2,6 +2,9 @@
 
 ## Active MG996R revision
 
+- Ian requested an outdoor CO₂ check and a manual −250 ppm adjustment. The [Teensy firmware](../../work/Teensy_STCC4_Servo/README.md) applies it once to live readings for both the display and servo. The 1,000 ppm switch now corresponds to 1,250 raw ppm.
+- The outdoor readings approached normal background on their own. Treat the offset as a prototype setting. Set `kCo2OffsetPpm` to zero for unadjusted measurements.
+
 - Ian requested a 0.40 mm cover that exposes only USB-C and the thinnest continuous walls between pegs. The [flush sleeve](../../outputs/concepts/Canary-91-USB-Face.png) keeps the curved flange. Load the adapter from inside and allow for the 0.40 mm inward shift.
 - Use the [P1S project](../../outputs/concepts/Canary-91-USB-Face.3mf) for the single-line walls. Remove support from inside. Check cable seating and Teensy 4.1 fit before bonding.
 

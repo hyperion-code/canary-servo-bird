@@ -77,6 +77,18 @@ void testLongRun() {
   assert(h.restartDelay() == 0);
 }
 
+void checkReportedCo2(int expected) {
+  Serial.connected = true;
+  Serial.space = 256;
+  Serial.output.clear();
+  emitTelemetry(tick);
+  const std::string field = "\"co2_ppm\":" + std::to_string(expected) + ",";
+  assert(Serial.output.find(field) != std::string::npos);
+  Serial.output.clear();
+  Serial.connected = false;
+  Serial.space = 0;
+}
+
 int main() {
   tick = UINT32_MAX - 1500;
   setup();
@@ -104,13 +116,22 @@ int main() {
   }
   sample(390);
   assert(!servo.active);
-  sample(999);
+  checkReportedCo2(390);  // Bypass stays visible, with no automatic movement.
+  sample(380);
+  assert(latestRawCo2Ppm == 380 && sensorSampleOk);
+  checkReportedCo2(130);
+  sample(640, 0x0100);
+  assert(!awaitingLiveCo2 && !health.suspect);
+  checkReportedCo2(390);  // An adjusted 390 is a valid live reading.
+  sample(1249);
+  checkReportedCo2(999);
   assert(servo.active && servo.angle == 0);
-  sample(1000);
+  sample(1250);
+  checkReportedCo2(1000);
   assert(servo.angle == 179);
   sample(0);
   assert(!sensorSampleOk && servo.angle == 179);
-  sample(1000);
+  sample(1250);
   for (int i = 0; i < 3; ++i) {
     sample(450, 0, i);
     assert(!sensorSampleOk && servo.angle == 179);
@@ -138,7 +159,7 @@ int main() {
   for (int i = 0; i <= 150; ++i) sample(1300);
   assert(!servo.active && conditionAfterStop && !sensorSampleOk);
   discover(0x64);
-  sample(1200);
+  sample(1450);
   assert(!servo.active && sensorSampleOk);
   handleCommand("SERVO:CO2");
   assert(servo.active && servo.angle == 179);
@@ -156,5 +177,5 @@ int main() {
   emitTelemetry(tick);
   assert(Serial.output.find("\"sensor_ok\":true") != std::string::npos);
   testLongRun();
-  puts("PASS: bus, retries, repeated conditioning, hot-plug, CRC, servo, USB and rollover");
+  puts("PASS: bus, retries, conditioning, hot-plug, CRC, CO2 offset, servo, USB and rollover");
 }
