@@ -128,13 +128,13 @@ int main() {
   assert(servo.active && servo.angle == 0);
   sample(1250);
   checkReportedCo2(1000);
-  assert(servo.angle == 179);
+  assert(servo.angle == 170);
   sample(0);
-  assert(!sensorSampleOk && servo.angle == 179);
+  assert(!sensorSampleOk && servo.angle == 170);
   sample(1250);
   for (int i = 0; i < 3; ++i) {
     sample(450, 0, i);
-    assert(!sensorSampleOk && servo.angle == 179);
+    assert(!sensorSampleOk && servo.angle == 170);
   }
   assert(sensorState == SensorState::kSearching);
   discover(0);
@@ -147,7 +147,7 @@ int main() {
   }
   assert(health.failures == 1 && sensorState == SensorState::kActive);
   sample(430, 0, 3);
-  assert(!sensorSampleOk && servo.angle == 179);
+  assert(!sensorSampleOk && servo.angle == 170);
   sample(430);
   assert(servo.angle == 0 && health.failures == 0);
   sample(415, 0x0100);
@@ -162,7 +162,20 @@ int main() {
   sample(1450);
   assert(!servo.active && sensorSampleOk);
   handleCommand("SERVO:CO2");
-  assert(servo.active && servo.angle == 179);
+  assert(servo.active && servo.angle == 170);
+  handleCommand("SERVO:HOLD:169");
+  assert(servo.angle == 169);
+  handleCommand("SERVO:HOLD:181");
+  assert(servo.angle == 169);
+  handleCommand("SERVO:HOLD:180");
+  assert(servo.angle == 170 && servoDegrees == 170);
+  handleCommand("SERVO:SWEEP");
+  serviceServo(nextServoCommandMs);
+  assert(servo.angle == 8);
+  serviceServo(nextServoCommandMs);
+  assert(servo.angle == 170);
+  handleCommand("SERVO:CO2");
+  assert(servoMode == ServoMode::kCo2 && servo.angle == 170);
   Serial.connected = true;
   Serial.input.assign(200, 'a');
   serviceSerialCommands();

@@ -13,14 +13,14 @@ namespace {
 
 constexpr uint8_t kServoPin = 23;
 constexpr int kServoMinDegrees = 8;
-constexpr int kServoMaxDegrees = 179;
+constexpr int kServoMaxDegrees = 170;
 constexpr int kServoHoldMinDegrees = 0;
-constexpr int kServoHoldMaxDegrees = 180;
+constexpr int kHoldInputMaxDegrees = 180;  // Older USB clients use a 0-180 slider.
 // Manual adjustment for this Canary. Set to zero for unadjusted readings.
 constexpr int kCo2OffsetPpm = -250;
 constexpr int16_t kCo2ThresholdPpm = 1000;
 constexpr int kCo2BelowThresholdDegrees = 0;
-constexpr int kCo2AtOrAboveThresholdDegrees = 179;
+constexpr int kCo2AtOrAboveThresholdDegrees = kServoMaxDegrees;
 // Conservative wide-range SG90 calibration. This stays above the nominal
 // 500 us extreme while still providing substantially more travel than the
 // standard 1000-2000 us range.
@@ -286,11 +286,11 @@ bool parseHoldDegrees(const char *command, int *degrees) {
     }
     value = value * 10 + (digits[index] - '0');
   }
-  if (value < kServoHoldMinDegrees || value > kServoHoldMaxDegrees) {
+  if (value < kServoHoldMinDegrees || value > kHoldInputMaxDegrees) {
     return false;
   }
 
-  *degrees = value;
+  *degrees = value > kServoMaxDegrees ? kServoMaxDegrees : value;
   return true;
 }
 

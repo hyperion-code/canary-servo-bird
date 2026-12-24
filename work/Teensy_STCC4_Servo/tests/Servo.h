@@ -7,6 +7,6 @@ struct Servo {
     assert(pin == 23 && low == 600 && high == 2400);
     active = true;
   }
-  void write(int n) { assert(active); angle = n; }
+  void write(int n) { assert(active && n >= 0 && n <= 170); angle = n; }
   void detach() { active = false; }
 };
