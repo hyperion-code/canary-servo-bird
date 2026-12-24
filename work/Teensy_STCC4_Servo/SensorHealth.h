@@ -9,7 +9,8 @@ struct SensorHealth {
   static constexpr uint32_t kStartupLimitMs = 28000;
   static constexpr uint32_t kSuspectMs = 12000;
   static constexpr uint32_t kFrozenFrameMs = 45000;
-  static constexpr uint32_t kFlatMs = 180000;
+  static constexpr uint32_t kFlatMs = 45000;
+  static constexpr uint32_t kResponseMs = 15000;
   static constexpr uint32_t kStableMs = 60000;
   static constexpr uint32_t kMaxBackoffMs = 30000;
 
@@ -17,6 +18,7 @@ struct SensorHealth {
   bool haveFrame = false;
   bool haveLive = false;
   bool suspect = false;
+  bool waitingForChange = false;
   bool stable = false;
   uint8_t failures = 0;
   uint16_t recentErrors = 0;
@@ -25,6 +27,7 @@ struct SensorHealth {
   uint32_t suspectSince = 0;
   uint32_t stableSince = 0;
   uint32_t flatSince = 0;
+  uint32_t disturbanceMs = 0;
   int16_t flatPpm = 0;
   float flatTemp = 0;
   float flatRh = 0;
@@ -36,6 +39,7 @@ struct SensorHealth {
     started = now;
     warming = true;
     haveFrame = haveLive = suspect = stable = false;
+    waitingForChange = false;
     failures = 0;
     recentErrors = 0;
     // Escalation survives rediscovery until a full minute of healthy readings.
@@ -74,20 +78,23 @@ struct SensorHealth {
     if (!haveFrame || !identical) lastChange = now;
     if (now - lastChange >= kFrozenFrameMs) return stalled("frozen_frame");
 
-    // Look for a frozen CO2 channel even if other words keep changing.
-    // Never infer a fault from stable room air or the 380 ppm output floor.
+    // Remember a brief excursion even when humidity returns to baseline.
+    // Allow for sensor lag. Any CO2 change cancels this test.
     if (!haveFrame || ppm != flatPpm) {
+      waitingForChange = false;
       flatSince = now;
       flatPpm = ppm;
       flatTemp = temp;
       flatRh = rh;
-    } else if (now - flatSince >= kFlatMs) {
+    } else if (ppm > 380) {
       const float dt = temp - flatTemp, dh = rh - flatRh;
-      if (ppm > 380 && (dt >= 2 || dt <= -2 || dh >= 8 || dh <= -8))
+      if (!waitingForChange && (dt >= 2 || dt <= -2 || dh >= 8 || dh <= -8)) {
+        waitingForChange = true;
+        disturbanceMs = now;
+      }
+      if (waitingForChange && now - flatSince >= kFlatMs &&
+          now - disturbanceMs >= kResponseMs)
         return stalled("flat_co2");
-      flatSince = now;
-      flatTemp = temp;
-      flatRh = rh;
     }
     haveFrame = true;
 
@@ -97,16 +104,24 @@ struct SensorHealth {
       if (now - started >= kStartupLimitMs) return stalled("startup_390");
       return warming ? Result::kBypass : Result::kSuspect;
     }
-    // 0x0100 alone occurs with normal measurements, too.
-    if (ppm == 390 && status == 0x0100) {
-      if (!suspect) suspectSince = now;
-      suspect = true;
+    // Keep an isolated 390 after live data visible without moving the
+    // servo. Changing status alone cannot clear a continuous 390 plateau.
+    if (ppm == 390 && (status == 0x0100 || suspect)) {
       stable = false;
+      if (!suspect) {
+        suspectSince = now;
+        suspect = true;
+        return Result::kLive;
+      }
       if (now - suspectSince >= kSuspectMs) return stalled("stuck_390");
       return Result::kSuspect;
     }
     suspect = false;
     haveLive = true;
+    if (waitingForChange) {
+      stable = false;
+      return Result::kLive;
+    }
     if (!stable) stableSince = now;
     stable = true;
     if (level && now - stableSince >= kStableMs) {

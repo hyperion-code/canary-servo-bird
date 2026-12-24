@@ -40,9 +40,9 @@ still report null. Temperature, humidity and manual servo modes are unchanged.
 | Read not ready | Retry the read once after 150 ms without repeating the measurement command. |
 | Transfer error, bad CRC or CO₂ outside the output range | Withhold the reading. Recover after three consecutive failed cycles or six failures in ten cycles. |
 | Only 390 ppm since measurement started | Ignore the placeholder for control. Mark it unavailable after 20 seconds and recover at 28 seconds, regardless of status. |
-| 390 ppm with status 0x0100 after live data | Withhold the suspect reading. Recover if the combination persists for 12 seconds. The status word alone also occurs with changing readings. |
+| 390 ppm with status 0x0100 after live data | Show the first sample and hold the last automatic target. Withhold repeats and recover if CO₂ stays at 390 for 12 seconds even if status changes. A different CO₂ reading clears the check. |
 | All four measurement words identical for 45 seconds | Recover even when the sensor still acknowledges requests. |
-| CO₂ unchanged above 380 ppm for three minutes | Recover if temperature also changed by at least 2 °C or humidity by eight percentage points over that interval. This heuristic excludes the 380 ppm floor. |
+| CO₂ unchanged above 380 ppm for at least 45 seconds | If temperature shifts by at least 2 °C or humidity by eight percentage points from the start of the plateau, allow at least 15 seconds from that shift for CO₂ to respond. Any CO₂ change cancels the check. The heuristic remembers brief excursions and excludes the 380 ppm floor. |
 | Stalled main loop or timebase | WDOG1 resets the board after about 8 seconds. A reboot returns to CO₂ mode. |
 | USB host stops reading or floods commands | Skip telemetry when buffers fill and limit incoming processing to 64 bytes per loop. |
 
@@ -124,3 +124,11 @@ first good sample with automatic servo movement disabled. It reported a
 read failure at 6.624 seconds uptime and a fresh measurement at 11.824
 seconds. The first restart succeeded without a reset. Deeper recovery
 stages were exercised in simulation. The release omits fault injection.
+
+On Teensy 940911, the initial recovery build reported 2,972 ppm and a
+170° command during a breath test. The command changed from 170° at
+1,044 ppm to 0° at 986 ppm. The follow-up build keeps isolated 390 ppm
+readings visible and checks for a delayed response after a temperature or
+humidity change. After upload it reported 4,787 ppm with a 170° command,
+then 947 ppm with a 0° command. Host tests cover both cases, a persistent 390 ppm value
+with changing status and a near-floor plateau with normal room drift.

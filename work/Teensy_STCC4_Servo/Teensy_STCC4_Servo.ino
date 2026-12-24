@@ -293,7 +293,8 @@ void ensureServoAttached() {
 }
 
 void applyCo2ServoPosition() {
-  if (servoMode != ServoMode::kCo2 || !sensorSampleOk || awaitingLiveCo2) {
+  if (servoMode != ServoMode::kCo2 || !sensorSampleOk || awaitingLiveCo2 ||
+      health.suspect) {
     return;
   }
 

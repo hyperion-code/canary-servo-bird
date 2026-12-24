@@ -105,13 +105,29 @@ void testChannelHealth() {
   assert(h.observe(t + 28000, 390, 256, false, 22, 43) == R::kStalled);
   h.start(t);
   assert(h.observe(t, 401, 256, false, 20, 40) == R::kLive);
-  assert(h.observe(t + 1, 390, 256, false, 20, 42) == R::kSuspect);
+  assert(h.observe(t + 1, 390, 256, false, 20, 42) == R::kLive && h.suspect);
+  assert(h.observe(t + 1201, 390, 0, false, 20, 42) == R::kSuspect);
   assert(h.observe(t + 12001, 390, 256, false, 20, 44) == R::kStalled);
   h.start(t);
   assert(h.observe(t, 380, 256, false, 20, 40) == R::kLive);
   assert(h.observe(t + 180000, 380, 256, false, 23, 59) == R::kLive);
   assert(h.observe(t + 181000, 620, 0, false, 23, 59) == R::kLive);
-  assert(h.observe(t + 361000, 620, 0, false, 23, 69) == R::kStalled);
+  assert(h.observe(t + 361000, 620, 0, false, 23, 69) == R::kLive);
+  assert(h.observe(t + 376000, 620, 0, false, 23, 59) == R::kStalled);
+  assert(strcmp(h.stallReason, "flat_co2") == 0);
+  h.start(t);
+  // A low plateau with normal drift can last a minute on the bench.
+  assert(h.observe(t, 382, 256, false, 23, 27) == R::kLive);
+  assert(h.observe(t + 60000, 382, 256, false, 21.8f, 25) == R::kLive);
+  assert(h.observe(t + 61000, 382, 256, false, 23, 41) == R::kLive);
+  assert(h.observe(t + 75999, 382, 256, false, 23, 26) == R::kLive);
+  assert(h.observe(t + 76000, 401, 256, false, 23, 27) == R::kLive);
+  assert(!h.waitingForChange);
+  h.start(t);
+  assert(h.observe(t, 515, 0, false, 20, 30) == R::kLive);
+  assert(h.observe(t + 5000, 515, 0, false, 22, 30) == R::kLive);
+  assert(h.observe(t + 44999, 515, 0, false, 20, 30) == R::kLive);
+  assert(h.observe(t + 45000, 515, 0, false, 20, 30) == R::kStalled);
   h.start(t);
   for (int i = 0; i < 3; ++i) {
     assert(!h.failedSample());
@@ -182,6 +198,13 @@ int main() {
   sample(1000);
   checkReportedCo2(1000);
   assert(servo.angle == 170);
+  sample(390, 0x0100);
+  checkReportedCo2(390);
+  assert(health.suspect && servo.angle == 170);
+  handleCommand("SERVO:CO2");
+  assert(servo.angle == 170);
+  sample(1001, 0x0100);
+  assert(!health.suspect && servo.angle == 170);
   sample(0);
   assert(!sensorSampleOk && servo.angle == 170);
   sample(1000);
